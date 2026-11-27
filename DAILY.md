@@ -61,6 +61,10 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 - Never commit `out/`.
 - Push to the default branch (`git push origin HEAD:main`), so tomorrow's run sees the updated queue. If the push is refused, report it; don't use `gh pr`/`gh release` (GraphQL and releases are blocked in cloud sessions; use `gh api` REST if needed).
 
+## 8b. Update the hub page
+- The hub at https://claude.ai/artifact/1DQkSBQeCYT1uMW3f7sFxa shows the queue. After pushing, update it with the `ArtifactData` tool (load it with ToolSearch): `get` collection `hub`, doc_id `state` to read its `version`, then `set` it (pass `if_version`) with `{updated: "<today, Europe/Istanbul>", queue: <topics.json queue>, recent: <topics.json done, newest first, fields slug,title,date,format,youtube>}`.
+- If the tool is unavailable or the write fails, say so in the report and carry on.
+
 ## 9. Report (final message, ready to paste)
 - YouTube link (or the upload error).
 - MP4 download link (the raw URL from step 6), for posting to Instagram by hand.
