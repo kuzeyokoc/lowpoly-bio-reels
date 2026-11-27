@@ -36,13 +36,14 @@ All on-screen text and captions are in English.
 - Run `python3 render.py episodes/<slug>.js --preview` and look at `out/<slug>/check.png`.
 - Fix any text overflow, hidden or offscreen actors, empty-looking frames, or page errors, then preview again. For loops, confirm frame 0 matches the last frame.
 - Run the full render: `python3 render.py episodes/<slug>.js`.
+- Then render the Turkish version: `python3 render.py episodes/<slug>.js --lang tr`, and check one of its frames for text overflow.
 - Grab 2 frames with ffmpeg and look at them. Check the audio with `ffmpeg -i out/<slug>/<slug>.mp4 -af volumedetect -f null -`: the mean should be around -15 to -20 dB.
 - If the render fails, debug and retry, up to 3 attempts.
 
 ## 6. Upload the video to GitHub (videos branch)
 GitHub Releases can't be created from cloud sessions, so videos live on the `videos` branch (MP4s only, never merged into main).
 - `git fetch origin videos && git worktree add /tmp/videos FETCH_HEAD` (if the branch doesn't exist yet: `git worktree add --orphan -b videos /tmp/videos`).
-- Copy `out/<slug>/<slug>.mp4` and `out/<slug>/thumb.png` (as `<slug>.png`) into `/tmp/videos`, commit, and `git -C /tmp/videos push origin HEAD:videos`.
+- Copy `out/<slug>/<slug>.mp4`, `out/<slug>-tr/<slug>-tr.mp4` and `out/<slug>/thumb.png` (as `<slug>.png`) into `/tmp/videos`, commit, and `git -C /tmp/videos push origin HEAD:videos`.
 - The public video URL is `https://raw.githubusercontent.com/<owner>/<repo>/<sha>/<slug>.mp4`, where `<sha>` is `git -C /tmp/videos rev-parse HEAD` after the push (the `videos/` branch URL can 404 for minutes after a push). Get owner/repo from `git remote get-url origin`.
 - Check it with `curl -sIL <url>`: it should end in HTTP 200 with a size matching the file.
 - This URL is also the MP4 download link for Instagram.
@@ -82,7 +83,7 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 
 ## 9. Report (final message, ready to paste)
 - YouTube link (or the upload error).
-- MP4 download link (the raw URL from step 6), for posting to Instagram by hand.
+- MP4 download links (the raw URLs from step 6) for the English and the Turkish version, for posting to Instagram by hand.
 - Instagram caption + hashtags, in English and in Turkish.
 - Sources list.
 

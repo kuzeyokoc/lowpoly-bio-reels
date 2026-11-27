@@ -66,6 +66,21 @@ It defines `const EPISODE = {...}` (no import or export). Use `episodes/how-a-cu
 - `setup(E)` builds meshes once and stores them in `E.state`. `update(E,t)` must be a pure function of t: set every position, scale and visibility
   from t alone. Accumulators across frames are not allowed (precompute tables in setup if needed, like the flow integral in the reference).
 
+## Turkish version (every episode)
+Every episode also carries a `tr` block with natural Turkish text (not word-for-word; same punch, same limits: hook lines max 13
+characters, caption HEAD max 17, body max 3 lines of 24). Write it in normal case; the engine uppercases it the Turkish way (i -> İ).
+```js
+tr: {
+  title: 'Bir Kesik Kanaması Nasıl Durur?',
+  hook: { lines: ['KANAMA NASIL', 'DURUR?'] },
+  captions: [['YARALANMA', 'Kesik *damar* duvarını yırtar.'], ...],   // same order and count as `captions`; times are reused
+  end: { word: 'HEMOSTAZ', sub: 'Kasıl, *tıka*, *pıhtılaş*.' },
+  labels: { PLATELETS: 'TROMBOSİT', FIBRIN: 'FİBRİN' },              // every E.tag / E.counter text used in update()
+  post: { caption: '...', hashtags: ['#shorts', '#biyoloji', ...] },
+},
+```
+Render it with `python3 render.py episodes/<slug>.js --lang tr` (output `out/<slug>-tr/`). Example: `episodes/how-a-cut-stops-bleeding.js`.
+
 ## Engine helpers (E.*)
 - Builders: `cell({r,color,nucColor,seed,opacity,lumpy})` (about 100 tris), `blob(r,color,{detail,lumpy,seed,opacity,emissive})`,
   `spikes(parent,n,r,len,color)`, `swarm(n,color,size,shape)` (an instanced mesh: shapes oct tet box rbc blob flat rod; call `.set(i,x,y,z,scale,rot)` and then `.done()`),

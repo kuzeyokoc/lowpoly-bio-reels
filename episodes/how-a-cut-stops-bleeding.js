@@ -22,6 +22,23 @@ const EPISODE = {
     sources: ['https://en.wikipedia.org/wiki/Hemostasis', 'https://openstax.org/books/anatomy-and-physiology/pages/18-5-hemostasis'],
   },
 
+  tr: {
+    title: 'Bir Kesik Kanaması Nasıl Durur?',
+    hook: { lines: ['KANAMA NASIL', 'DURUR?'] },
+    captions: [
+      ['YARALANMA', 'Kesik *damar* duvarını yırtar. Kan dışarı sızar.'],
+      ['1. KASILMA', 'Damar akışı yavaşlatmak için *daralır*.'],
+      ['2. TIKAÇ', '*Trombositler* açıkta kalan *kolajene* yapışır ve yığılır.'],
+      ['3. PIHTILAŞMA', '*Trombin* fibrinojeni yapışkan bir *fibrin* ağına çevirir.'],
+      ['KAPANDI', 'Ağ kırmızı hücreleri tutar ve *sıkılaşır*. Kanama durdu!'],
+    ],
+    end: { word: 'HEMOSTAZ', sub: 'Kasıl, *tıka*, *pıhtılaş*. Dakikalar içinde.' },
+    labels: { PLATELETS: 'TROMBOSİT', COLLAGEN: 'KOLAJEN', FIBRIN: 'FİBRİN', THROMBIN: 'TROMBİN' },
+    post: {
+      caption: 'Parmağını kestin. Saniyeler içinde vücudun 3 adımlık bir acil onarım başlatır: sık, tıka, yapıştır. Hemostaz, low-poly anlatımla.',
+      hashtags: ['#shorts', '#biyoloji', '#biology', '#lowpoly', '#kan', '#trombosit', '#anatomi', '#bilim'],
+    },
+  },
   setup(E) {
     const { THREE, scene, rng } = E, S = E.state, R = rng(42);
     const VY = 0.6, TOP = VY + 1.0, BOT = VY - 1.0, TW = 0.36;

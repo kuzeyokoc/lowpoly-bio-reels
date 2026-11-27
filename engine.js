@@ -45,11 +45,15 @@ Y:'10001,10001,01010,00100,00100,00100,00100',Z:'11111,00001,00010,00100,01000,1
 '>':'01000,00100,00010,00001,00010,00100,01000','"':'01010,01010,00000,00000,00000,00000,00000','#':'01010,01010,11111,01010,11111,01010,01010',
 '&':'01100,10010,10100,01000,10101,10010,01101','@':'01110,10001,10111,10101,10111,10000,01111','_':'00000,00000,00000,00000,00000,00000,11111',
 '→':'00000,00100,00010,11111,00010,00100,00000','↓':'00100,00100,00100,10101,01110,00100,00000','↑':'00100,01110,10101,00100,00100,00100,00000',
-'×':'00000,10001,01010,00100,01010,10001,00000','°':'01100,10010,10010,01100,00000,00000,00000','μ':'00000,10010,10010,10010,11100,10000,10000',
+'×':'00000,10001,01010,00100,01010,10001,00000',
+'Ç':'00000,01110,10001,10000,10000,10000,10001,01110,00100','Ğ':'01110,00000,01110,10001,10000,10111,10001,01111,00000','İ':'00100,00000,01110,00100,00100,00100,00100,01110,00000',
+'Ö':'01010,00000,01110,10001,10001,10001,10001,01110,00000','Ş':'00000,01111,10000,10000,01110,00001,00001,11110,00100','Ü':'01010,00000,10001,10001,10001,10001,10001,01110,00000','°':'01100,10010,10010,01100,00000,00000,00000','μ':'00000,10010,10010,10010,11100,10000,10000',
 };
 const GL = {}; for (const k in GLYPHS) GL[k] = GLYPHS[k].split(',').map(r => [...r].map(c => c === '1'));
 const textW = (s, sc) => s.length ? s.length * 6 * sc - sc : 0;
 function glyph(ch) { return GL[ch] || GL[ch.toUpperCase()] || GL['?']; }
+let TEXT_LANG = 'en';
+const UP = (s) => TEXT_LANG === 'tr' ? s.toLocaleUpperCase('tr-TR') : s.toUpperCase();
 /* draws text; segments = [{s, c}] ; returns width */
 function drawSegs(ctx, segs, x, y, sc, shadow = '#000') {
   let cx = x;
@@ -58,8 +62,8 @@ function drawSegs(ctx, segs, x, y, sc, shadow = '#000') {
     for (const sg of segs) {
       ctx.fillStyle = pass ? sg.c : shadow;
       const o = pass ? 0 : sc;
-      for (const ch of sg.s.toUpperCase()) {
-        if (ch !== ' ') { const g = glyph(ch); for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (g[r][c]) ctx.fillRect(cx + c * sc + o, y + r * sc + o, sc, sc); }
+      for (const ch of UP(sg.s)) {
+        if (ch !== ' ') { const g = glyph(ch), off = g.length > 7 ? 1 : 0; for (let r = 0; r < g.length; r++) for (let c = 0; c < 5; c++) if (g[r][c]) ctx.fillRect(cx + c * sc + o, y + (r - off) * sc + o, sc, sc); }
         cx += 6 * sc;
       }
     }
@@ -91,6 +95,17 @@ function wrapMarkup(str, cols) {
 /* ---------- engine ---------- */
 async function startReel(EP) {
   const THREE = window.THREE;
+  /* translations: render.py --lang tr sets EP.__lang = 'tr'; the episode may carry tr: {title, hook:{lines}, captions, end:{word,sub}, labels:{EN:'TR'}, post} */
+  const TR = EP.__lang && EP[EP.__lang] ? EP[EP.__lang] : null;
+  if (EP.__lang) TEXT_LANG = EP.__lang;
+  if (TR) {
+    if (TR.title) EP.title = TR.title;
+    if (TR.hook && EP.hook) EP.hook = Object.assign({}, EP.hook, TR.hook);
+    if (TR.captions) EP.captions = TR.captions.map((c, i) => c.length >= 4 ? c : [EP.captions[i][0], EP.captions[i][1], c[0], c[1]]);
+    if (TR.end && EP.end) EP.end = Object.assign({}, EP.end, TR.end);
+    if (TR.post) EP.post = Object.assign({}, EP.post, TR.post);
+  }
+  const LBL = (TR && TR.labels) || {}, tl = (x) => (typeof x === 'string' && LBL[x] !== undefined) ? LBL[x] : x;
   const RENDER_MODE = location.hash.includes('render');
   const P = Object.assign({ bg1: '#1a0b14', bg2: '#050205', accent: '#ffd23f', hl: '#5cffb0', text: '#ffffff', box: 'rgba(8,4,12,0.82)', border: '#ffffff' }, EP.palette || {});
 
@@ -375,8 +390,8 @@ async function startReel(EP) {
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
     flash(color, a) { if (a > 0.001) flash = { color, a: clamp(a) }; },
-    tag(text, obj, color = '#fff', dy = -18) { tags.push({ text, obj, color, dy }); },
-    counter(label, value, color = '#fff') { counter = { label, value, color }; },
+    tag(text, obj, color = '#fff', dy = -18) { tags.push({ text: tl(text), obj, color, dy }); },
+    counter(label, value, color = '#fff') { counter = { label: tl(label), value, color }; },
     hud(fn) { extraHUD.push(fn); },          // custom 2D drawing: fn(ctx, helpers)
     text: (s, x, y, sc, c, align, shadow) => drawText(ctx, s, x, y, sc, c, align, shadow),
     state: {},
@@ -453,7 +468,7 @@ async function startReel(EP) {
     if (END.sub) { const ls = wrapMarkup(END.sub, 26); ls.forEach((ln, i) => { const w = ln.reduce((a, p) => a + p.s.length, 0) * 12 - 2; if (t > END.start + 0.7) drawSegs(ctx, ln.map(p => ({ s: p.s, c: p.h ? P.hl : P.text })), Math.round(W / 2 - w / 2), 280 + i * 18, 2, '#000'); }); }
     if (t > END.start + 1.2) {
       const blink = Math.floor(t * 3) % 2 ? P.text : P.accent;
-      drawText(ctx, 'FOLLOW FOR MORE', W / 2, 372, 2, blink, 'center');
+      drawText(ctx, (TEXT_LANG === 'tr' ? 'TAKİP ET' : 'FOLLOW FOR MORE'), W / 2, 372, 2, blink, 'center');
       if (EP.channel) drawText(ctx, EP.channel, W / 2, 394, 2, '#aaaaaa', 'center');
     }
   }
