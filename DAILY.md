@@ -58,7 +58,15 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
   - made_for_kids: `false`
   - default_language: `en`
   - default_audio_language: `en`
-  - tags: 5 to 8 plain keywords
+  - tags: 5 to 8 plain English keywords plus 2 Turkish ones (e.g. "biyoloji" and the topic in Turkish)
+  - Turkish version (shown automatically to viewers whose YouTube is in Turkish; everyone else sees English):
+    language_code: `tr`, localized_title: a natural Turkish title (not word-for-word, same curiosity style, 50 characters or fewer),
+    localized_description: the caption in natural Turkish, a blank line, hashtags (#shorts #biyoloji #biology #lowpoly + 3-4 Turkish topic tags),
+    a blank line, then "Kaynaklar:" and the same source URLs. Use correct Turkish characters (ç ğ ı İ ö ş ü).
+  - If the upload action rejects the localization fields, upload without them, then add the Turkish version with the Zapier YouTube
+    "Make API Mutating Request": PUT `https://www.googleapis.com/youtube/v3/videos?part=snippet,localizations` with the full snippet
+    (title, description, tags, categoryId 27, defaultLanguage en, defaultAudioLanguage en) and `localizations: {tr: {title, description}}`.
+- The video itself (on-screen text) stays in English.
 - If Zapier is unavailable or the upload fails, don't stop. Report the error, and the user will upload by hand.
 
 ## 8. Save state
@@ -75,7 +83,7 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 ## 9. Report (final message, ready to paste)
 - YouTube link (or the upload error).
 - MP4 download link (the raw URL from step 6), for posting to Instagram by hand.
-- Instagram caption + hashtags.
+- Instagram caption + hashtags, in English and in Turkish.
 - Sources list.
 
 ## If it fails
