@@ -61,7 +61,7 @@ It defines `const EPISODE = {...}` (no import or export). Use `episodes/how-a-cu
   - `chromosome(color,{len,thick,seed})` = a real X: two sister chromatids with bent arms and a centromere. Pose it every frame with
     `chromoPose(ch,{copy,sep,open,trail})`: `copy` 0..1 grows the sister (DNA copying), `sep` pushes the sisters apart, `open` bends the arms,
     `trail` makes the anaphase V shape (arms lag behind when pulled). After the sisters are pulled apart, use a second chromosome object with
-    `copy:0` for the freed sister (see `episodes/mitosis-demo.js` on branch `claude/magical-mccarthy-3v724p`, or the pattern below).
+    `copy:0` for the freed sister (see `episodes/mitosis-demo.js`, a full worked example: read it before any cell-division or chromosome episode).
   - `divCell(r,color,{opacity,ringColor,squash})` = ONE cell mesh that can divide; `divide(mesh,k,gap)` each frame: k 0..1 stretches it into a
     peanut and pinches it with a contractile ring into two round cells (lobe radius 0.794r, centres at ±0.794r), `gap` pushes the two apart.
     Use it for any cell division (mitosis, bacteria splitting, budding yeast).
