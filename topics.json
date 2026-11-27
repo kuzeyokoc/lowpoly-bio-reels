@@ -1,0 +1,62 @@
+{
+ "channel": "",
+ "done": [
+  {
+   "slug": "one-cell-goes-rogue",
+   "title": "One Cell Goes Rogue (cancer vs immune system)",
+   "date": "2026-11-27",
+   "format": "story"
+  },
+  {
+   "slug": "how-chemo-works",
+   "title": "How Chemo Works",
+   "date": "2026-11-27",
+   "format": "loop"
+  },
+  {
+   "slug": "how-a-cut-stops-bleeding",
+   "title": "How a Cut Stops Bleeding (hemostasis)",
+   "date": "2026-11-27",
+   "format": "story",
+   "studio": true
+  },
+  {
+   "slug": "how-a-vaccine-trains-you",
+   "title": "How a Vaccine Trains Your Immune System",
+   "date": "2026-11-27",
+   "format": "story",
+   "studio": true
+  }
+ ],
+ "queue": [
+  "Your heartbeat: one electrical wave (loop)",
+  "How a virus hijacks a cell (loop)",
+  "Mitosis: one cell becomes two (loop)",
+  "How neurons fire an action potential (loop)",
+  "Why antibiotics kill bacteria but not you",
+  "Antibiotic resistance: how superbugs evolve",
+  "How your lungs swap oxygen for CO2 (loop)",
+  "Autophagy: your cells eat themselves",
+  "How a mosquito bite becomes an itchy bump",
+  "Photosynthesis inside a chloroplast (loop)",
+  "How muscles contract: myosin walking on actin (loop)",
+  "How a fever helps fight infection",
+  "What a sunburn does to your DNA",
+  "How your stomach digests a bite of food",
+  "How insulin unlocks your cells",
+  "How caffeine tricks your brain",
+  "Allergies: when the immune system overreacts",
+  "How a bone heals after a fracture",
+  "How sperm meets egg: fertilization",
+  "How DNA gets copied (loop)",
+  "From gene to protein: transcription and translation",
+  "How your kidneys filter blood (loop)",
+  "How white blood cells squeeze out of vessels",
+  "How the HIV virus attacks T cells",
+  "Bacteriophages: viruses that hunt bacteria",
+  "How a tattoo stays in your skin",
+  "How your liver breaks down alcohol",
+  "Tardigrades: how they survive almost anything",
+  "How a scar forms"
+ ]
+}
