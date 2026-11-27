@@ -34,13 +34,19 @@ People decide to keep watching in the first second. Every reel must pass these r
 6. **Escalate.** Bigger stakes, faster music (`tense` → `danger` → `victory`) and faster cuts toward the climax.
 7. **Satisfying payoff in the last 3 s** (a seal closes, a cell splits, the enemy explodes), then cut. No long outro.
 8. **Loops must be invisible**: the last frame flows straight into frame 0 so people rewatch without noticing.
-9. **Dive in for tiny things: 3D outside, pixel art inside.** If the topic happens inside a cell (DNA, chromosomes, genes, proteins,
-   ribosomes, cell division, anything molecular): open with the **3D** dive `E.cellDive({style:'3d'})` for the first 2.4 s with the hook over it
-   (cues: whoosh, bubble, whoosh, bubble, rise, zap as it enters the nucleus, white flash). Then tell the **whole story in pixel art** on
-   `E.pixelStage()` (120x214 canvas, redrawn every frame as a pure function of t), starting zoomed right in and pulling out.
-   Pixel-art look: dark outline + bright fill for every object, 2-3 colours per object, hard pixels, no gradients, chunky lines (3 px).
-   Such episodes use `loop:false` and an end card. Worked example: `episodes/mitosis-dive-demo.js`. Skip all this for whole-body or organ
-   topics (heart, lungs, bones), which stay low-poly 3D.
+9. **Tiny things: 3D cell, PIXEL-ART nucleus, 3D again.** If the topic happens inside the nucleus (DNA, chromosomes, genes, DNA copying,
+   transcription, cell division), the episode has three parts:
+   a) **3D dive** (first 2.4 s, hook text over it): `E.cellDive({style:'3d'})` through the membrane, past the organelles, into the nucleus
+      (cues: whoosh, bubble, whoosh, bubble, rise, zap as it enters the nucleus, white flash).
+   b) **Inside the nucleus = pixel art only.** Everything that happens in the nucleus is drawn on `E.pixelStage()` (120x214 canvas, redrawn
+      every frame as a pure function of t). The whole screen is the nucleus: dark purple nucleoplasm, dotted nuclear envelope. Start zoomed in
+      and pull out. Pixel look: dark outline + bright fill, 2-3 colours per object, hard pixels, no gradients, chunky lines (3-4 px).
+   c) **When the action leaves the nucleus, zoom out**: shrink the pixel nucleus to ~0.2 over ~1.4 s, white flash, then continue in low-poly
+      3D with the camera starting close (about half distance) and pulling back (e.g. the cell splitting with `divCell`, a protein leaving
+      the nucleus to a ribosome).
+   For things inside the cell but outside the nucleus (ribosomes, mitochondria, ER), use the 3D dive and stay 3D. Whole-body or organ
+   topics (heart, lungs, bones) skip the dive. These episodes use `loop:false` and an end card.
+   Worked example: `episodes/mitosis-dive-demo.js` (3D dive -> pixel nucleus: copy, line up, pull apart -> zoom out -> 3D split).
 10. **Steps make it gripping.** If the topic is a process with steps (from the queue's `steps`, or your own research), show them as numbered chapters
    with a visible progress counter (`E.counter('STEP', n, ...)` or "STEP 2/4" in the caption head). Each step gets its own visual hit
    (a split, a snap, a pull, a burst) with an sfx cue and a camera move, and the last step is the payoff.
