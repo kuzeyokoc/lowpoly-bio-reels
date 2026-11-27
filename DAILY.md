@@ -5,7 +5,8 @@ All on-screen text and captions are in English.
 
 ## 1. Tools
 - Check python3 with numpy, Pillow and playwright (chromium), plus ffmpeg and gh.
-- Install anything missing: `pip install --break-system-packages numpy pillow playwright`, `python3 -m playwright install chromium` (add `--with-deps` if it complains about libraries), `apt-get install -y ffmpeg`.
+- Install anything missing: `pip install --break-system-packages numpy pillow`, `apt-get install -y ffmpeg`.
+- Python playwright must match the preinstalled Chromium: check `node -e "console.log(require('playwright/package.json').version)"` and run `pip install --break-system-packages playwright==<that version>` (currently 1.63.0). Do not run `playwright install`. Only if no Chromium is preinstalled, install the latest playwright and run `python3 -m playwright install --with-deps chromium`.
 - If `vendor/three.module.min.js` is missing, run `npm pack three@0.160.0` and extract `build/three.module.min.js`.
 
 ## 2. Topic and format
@@ -28,17 +29,20 @@ All on-screen text and captions are in English.
 - Grab 2 frames with ffmpeg and look at them. Check the audio with `ffmpeg -i out/<slug>/<slug>.mp4 -af volumedetect -f null -`: the mean should be around -15 to -20 dB.
 - If the render fails, debug and retry, up to 3 attempts.
 
-## 6. Upload the video to GitHub Releases
-- Run `gh release create <slug> out/<slug>/<slug>.mp4 out/<slug>/thumb.png --title "<title>" --notes-file out/<slug>/post.txt`.
-- The public video URL is `https://github.com/<owner>/<repo>/releases/download/<slug>/<slug>.mp4`. Get owner/repo from `gh repo view --json nameWithOwner`.
-- Check it with `curl -sIL <url>`: it should end in HTTP 200.
+## 6. Upload the video to GitHub (videos branch)
+GitHub Releases can't be created from cloud sessions, so videos live on the `videos` branch (MP4s only, never merged into main).
+- `git fetch origin videos && git worktree add /tmp/videos FETCH_HEAD` (if the branch doesn't exist yet: `git worktree add --orphan -b videos /tmp/videos`).
+- Copy `out/<slug>/<slug>.mp4` and `out/<slug>/thumb.png` (as `<slug>.png`) into `/tmp/videos`, commit, and `git -C /tmp/videos push origin HEAD:videos`.
+- The public video URL is `https://raw.githubusercontent.com/<owner>/<repo>/videos/<slug>.mp4`. Get owner/repo from `git remote get-url origin`.
+- Check it with `curl -sIL <url>`: it should end in HTTP 200 with a size matching the file.
+- This URL is also the MP4 download link for Instagram.
 
 ## 7. Post to YouTube (Zapier)
 - Use the Zapier tools, app `YouTubeV4CLIAPI`, action `upload_video`. Run `inspect_zapier_actions` first.
 - Parameters:
   - title: a punchy Shorts title, 60 characters or fewer
   - description: the post caption, a blank line, the hashtags, a blank line, then "Sources:" and the source URLs
-  - video: the release URL from step 6
+  - video: the raw video URL from step 6
   - privacy_status: `public`
   - category_id: Education (resolve the dynamic enum)
   - made_for_kids: `false`
@@ -52,11 +56,11 @@ All on-screen text and captions are in English.
 - If fewer than 7 topics remain in the queue, append 10 fresh, specific, visual biology topics that don't duplicate anything done or queued, marking cycles with " (loop)".
 - Commit `episodes/<slug>.js` and `topics.json`, plus any engine.js / render.py / sfx.py fixes. Keep those backward compatible with older episodes.
 - Never commit `out/`.
-- Push to the default branch. If a direct push is refused, open a PR and merge it (`gh pr create --fill && gh pr merge --squash --delete-branch`), so tomorrow's run sees the updated queue.
+- Push to the default branch (`git push origin HEAD:main`), so tomorrow's run sees the updated queue. If the push is refused, report it; don't use `gh pr`/`gh release` (GraphQL and releases are blocked in cloud sessions; use `gh api` REST if needed).
 
 ## 9. Report (final message, ready to paste)
 - YouTube link (or the upload error).
-- MP4 download link (the release URL), for posting to Instagram by hand.
+- MP4 download link (the raw URL from step 6), for posting to Instagram by hand.
 - Instagram caption + hashtags.
 - Sources list.
 
