@@ -34,7 +34,10 @@ People decide to keep watching in the first second. Every reel must pass these r
 6. **Escalate.** Bigger stakes, faster music (`tense` → `danger` → `victory`) and faster cuts toward the climax.
 7. **Satisfying payoff in the last 3 s** (a seal closes, a cell splits, the enemy explodes), then cut. No long outro.
 8. **Loops must be invisible**: the last frame flows straight into frame 0 so people rewatch without noticing.
-9. **Title** (YouTube): curiosity first, under 50 characters, e.g. "Your Blood Builds a Wall in Seconds", "This Virus Turns Your Cell Into a Factory".
+9. **Steps make it gripping.** If the topic is a process with steps (from the queue's `steps`, or your own research), show them as numbered chapters
+   with a visible progress counter (`E.counter('STEP', n, ...)` or "STEP 2/4" in the caption head). Each step gets its own visual hit
+   (a split, a snap, a pull, a burst) with an sfx cue and a camera move, and the last step is the payoff.
+10. **Title** (YouTube): curiosity first, under 50 characters, e.g. "Your Blood Builds a Wall in Seconds", "This Virus Turns Your Cell Into a Factory".
    Avoid plain "How X Works" titles.
 
 ## Episode file contract (`episodes/<slug>.js`)
@@ -54,6 +57,15 @@ It defines `const EPISODE = {...}` (no import or export). Use `episodes/how-a-cu
 - Builders: `cell({r,color,nucColor,seed,opacity,lumpy})` (about 100 tris), `blob(r,color,{detail,lumpy,seed,opacity,emissive})`,
   `spikes(parent,n,r,len,color)`, `swarm(n,color,size,shape)` (an instanced mesh: shapes oct tet box rbc blob flat rod; call `.set(i,x,y,z,scale,rot)` and then `.done()`),
   `tube(r,len,color,seg,{open,opacity})`, `disc(r,color)`, `mat(color,{vc,opacity,emissive})`, `faceJitter(geo,color)`, `lumpy(geo,amt,seed)`
+- Biology parts (use these instead of plain sticks and blobs, they look far more real):
+  - `chromosome(color,{len,thick,seed})` = a real X: two sister chromatids with bent arms and a centromere. Pose it every frame with
+    `chromoPose(ch,{copy,sep,open,trail})`: `copy` 0..1 grows the sister (DNA copying), `sep` pushes the sisters apart, `open` bends the arms,
+    `trail` makes the anaphase V shape (arms lag behind when pulled). After the sisters are pulled apart, use a second chromosome object with
+    `copy:0` for the freed sister (see `episodes/mitosis-demo.js` on branch `claude/magical-mccarthy-3v724p`, or the pattern below).
+  - `divCell(r,color,{opacity,ringColor,squash})` = ONE cell mesh that can divide; `divide(mesh,k,gap)` each frame: k 0..1 stretches it into a
+    peanut and pinches it with a contractile ring into two round cells (lobe radius 0.794r, centres at ±0.794r), `gap` pushes the two apart.
+    Use it for any cell division (mitosis, bacteria splitting, budding yeast).
+- Motion: `spring(k, bounce)` is an overshoot-and-settle easing. Use it for things that pop in, snap together or land, so motion feels alive.
 - Per frame: `cam(x,y,z,lookX,lookY,lookZ)` (default 0,0,12 looking at the origin), `shake(a)`, `flash(cssColor,alpha)`,
   `tag('TEXT', object3DorVector3, color, dy)` (an on-screen label with a pointer), `counter('LABEL', value, color)` (top-right), `hud(fn(ctx,E))`
 - Math: `sstep(a,b,t) seg(t,a,b) lerp easeOut easeIn easeInOut backOut pulse(t,at,len) noise1(t,seed) rng(seed) hash`

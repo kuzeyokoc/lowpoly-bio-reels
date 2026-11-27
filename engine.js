@@ -15,6 +15,7 @@ const seg = (t, a, b) => clamp((t - a) / (b - a));
 const easeOut = k => 1 - Math.pow(1 - clamp(k), 3);
 const easeIn = k => Math.pow(clamp(k), 3);
 const easeInOut = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const spring = (k, bounce = 0.35) => { k = clamp(k); return 1 - Math.exp(-6 * k) * Math.cos(k * Math.PI * (2 + 4 * bounce)) * (1 - k) - 0 * k; };
 const backOut = k => { k = clamp(k); const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -159,6 +160,65 @@ async function startReel(EP) {
     }
     return out;
   }
+  /* chromosome: two sister chromatids joined at a centromere. Each chromatid = 2 bent arms (capsules).
+     Pose it every frame with chromoPose(ch, {copy, sep, open, spin}). ~150 tris. */
+  function chromosome(color = 0xff6b8a, o = {}) {
+    const len = o.len ?? 0.5, th = o.thick ?? 0.07, g = new THREE.Group(), sis = [];
+    const geo = faceJitter(new THREE.CapsuleGeometry(th, len * 0.42, 2, 5), color, 0.1, o.seed ?? 3), m = mat(color, { vc: true, emissive: o.emissive });
+    for (let s = 0; s < 2; s++) {
+      const c = new THREE.Group(), arms = [];
+      for (let a = 0; a < 2; a++) { const arm = new THREE.Mesh(geo, m); c.add(arm); arms.push(arm); }
+      g.add(c); sis.push({ g: c, arms });
+    }
+    const band = new THREE.Mesh(faceJitter(new THREE.IcosahedronGeometry(th * 1.05, 0), 0xffffff, 0.05, 2), mat(0xffffff, { vc: true, emissive: 0x333333 }));
+    g.add(band);
+    g.userData = { len, th, sis, band }; chromoPose(g, {}); return g;
+  }
+  // copy: 0 = one chromatid, 1 = sister fully grown. sep: distance between sisters (0 = joined X).
+  // open: arm bend (0 straight .. 1 strong X). trail: anaphase V-shape (arms lag behind when pulled, sign = direction).
+  function chromoPose(g, p = {}) {
+    const { len, th, sis, band } = g.userData, copy = p.copy ?? 1, sep = p.sep ?? 0, open = p.open ?? 0.6, trail = p.trail ?? 0;
+    const half = len * 0.25 + th;
+    sis.forEach((s, i) => {
+      const side = i ? -1 : 1, sc = i ? Math.max(1e-3, copy) : 1;
+      s.g.visible = !i || copy > 0.01;
+      s.g.scale.setScalar(sc);
+      s.g.position.set(side * (th * 0.9 * copy + sep / 2), 0, 0);
+      s.arms.forEach((arm, a) => {
+        const up = a ? -1 : 1, bend = side * up * (0.25 + 0.35 * open) * (sep > 0.05 ? 1 - Math.min(1, sep) * 0.6 : 1);
+        const th2 = -bend + up * trail * side * 0.9;
+        arm.rotation.set(0, 0, th2);
+        arm.position.set(-Math.sin(th2) * half * up, Math.cos(th2) * half * up, 0);
+      });
+    });
+    band.visible = sep < 0.05; band.scale.setScalar(0.6 + 0.4 * copy);
+  }
+  /* dividing cell: ONE mesh that stretches into a peanut, pinches at the waist and splits into two round lobes.
+     divide(m, k, gap): k 0..1 (1 = two round cells touching), gap = extra distance each lobe moves out. */
+  function divCell(r = 1, color = 0x7fd0ff, o = {}) {
+    let geo = new THREE.IcosahedronGeometry(1, o.detail ?? 2);
+    geo = lumpy(geo, o.lumpy ?? 0.04, o.seed ?? 1); geo = faceJitter(geo, color, o.jitter ?? 0.07, o.seed ?? 1);
+    const m = new THREE.Mesh(geo, mat(color, { vc: true, opacity: o.opacity, emissive: o.emissive }));
+    const ring = new THREE.Mesh(faceJitter(new THREE.TorusGeometry(1, 0.06, 4, 18), o.ringColor ?? 0xffe14d, 0.08, 4), mat(o.ringColor ?? 0xffe14d, { vc: true, emissive: 0x332200 }));
+    ring.rotation.y = Math.PI / 2 - 0.5; m.add(ring);
+    m.userData = { r, base: Float32Array.from(geo.attributes.position.array), squash: o.squash ?? 0.5, ring, ringOn: o.ring ?? true };
+    divide(m, 0, 0); return m;
+  }
+  function divide(m, k = 0, gap = 0) {
+    const { r, base, squash } = m.userData, pos = m.geometry.attributes.position, A = pos.array, R1 = 0.794;
+    k = clamp(k);
+    for (let i = 0; i < A.length; i += 3) {
+      const f = i - (i % 9), side = (base[f] + base[f + 3] + base[f + 6]) < 0 ? -1 : 1;   // whole triangle follows one lobe
+      const x = base[i], y = base[i + 1], z = base[i + 2], u = clamp(x * side);
+      const nx = lerp(x, side * (R1 + R1 * (2 * u - 1)), k) + side * gap / r;
+      const ratio = lerp(1, R1 * Math.sqrt(4 * u / (1 + u)), k);
+      A[i] = nx * r; A[i + 1] = y * ratio * r; A[i + 2] = z * ratio * r * squash;
+    }
+    pos.needsUpdate = true; m.geometry.computeVertexNormals();
+    const ring = m.userData.ring, wr = Math.max(1e-3, (1 - k) * r * 0.97);   // contractile ring tightens around the waist
+    ring.visible = m.userData.ringOn && k > 0.12 && k < 0.98 && gap < 0.01;
+    ring.scale.set(1, wr, wr * squash); ring.scale.x = 1; ring.scale.set(wr * squash, wr, Math.max(0.6, 1 - k * 0.3));
+  }
   /* instanced swarm of small low-poly bits */
   function swarm(n, color, size = 0.08, shape = 'oct') {
     const G = { tet: () => new THREE.TetrahedronGeometry(size), box: () => new THREE.BoxGeometry(size, size, size), oct: () => new THREE.OctahedronGeometry(size),
@@ -185,7 +245,7 @@ async function startReel(EP) {
   const E = {
     THREE, scene, camera, renderer, W, H, P,
     clamp, lerp, sstep, seg, easeOut, easeIn, easeInOut, backOut, rng, noise1, hash, pulse,
-    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy,
+    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring,
     lights: { hemi, sun },
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
