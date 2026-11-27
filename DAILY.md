@@ -10,6 +10,7 @@ All on-screen text and captions are in English.
 - If `vendor/three.module.min.js` is missing, run `npm pack three@0.160.0` and extract `build/three.module.min.js`.
 
 ## 2. Topic and format
+- This job runs 3 times a day; each run makes one reel.
 - Run `git pull` first. The topic is `topics.json` → `queue[0]`.
 - "(loop)" in the topic means a seamless loop. Otherwise pick story or loop by fit. Don't use the same format three days in a row (check `done`).
 
@@ -33,7 +34,7 @@ All on-screen text and captions are in English.
 GitHub Releases can't be created from cloud sessions, so videos live on the `videos` branch (MP4s only, never merged into main).
 - `git fetch origin videos && git worktree add /tmp/videos FETCH_HEAD` (if the branch doesn't exist yet: `git worktree add --orphan -b videos /tmp/videos`).
 - Copy `out/<slug>/<slug>.mp4` and `out/<slug>/thumb.png` (as `<slug>.png`) into `/tmp/videos`, commit, and `git -C /tmp/videos push origin HEAD:videos`.
-- The public video URL is `https://raw.githubusercontent.com/<owner>/<repo>/videos/<slug>.mp4`. Get owner/repo from `git remote get-url origin`.
+- The public video URL is `https://raw.githubusercontent.com/<owner>/<repo>/<sha>/<slug>.mp4`, where `<sha>` is `git -C /tmp/videos rev-parse HEAD` after the push (the `videos/` branch URL can 404 for minutes after a push). Get owner/repo from `git remote get-url origin`.
 - Check it with `curl -sIL <url>`: it should end in HTTP 200 with a size matching the file.
 - This URL is also the MP4 download link for Instagram.
 
