@@ -219,6 +219,82 @@ async function startReel(EP) {
     ring.visible = m.userData.ringOn && k > 0.12 && k < 0.98 && gap < 0.01;
     ring.scale.set(1, wr, wr * squash); ring.scale.x = 1; ring.scale.set(wr * squash, wr, Math.max(0.6, 1 - k * 0.3));
   }
+  /* ---------- PIXEL ART sprites (flat 2D, hard pixels) for the "dive into the cell" intro ----------
+     pixelArt(kind, {size, seed, palette}) -> a flat plane Mesh (always faces +z). size = world width.
+     kinds: membrane (ring with a hole), mito, nucleus, er, golgi, ribo, lyso, vesicle, chromatin */
+  const PX = {
+    membrane: { w: 96, h: 96, pal: ['#5a1f3a', '#ff8fb1', '#ffc4d6'] }, mito: { w: 30, h: 16, pal: ['#5a2a08', '#ff9b3d', '#ffd08a'] },
+    nucleus: { w: 64, h: 64, pal: ['#2a1450', '#7b4fd6', '#b89cff', '#ffe14d'] }, er: { w: 40, h: 26, pal: ['#0c3a5a', '#3fa9ff', '#a8dcff', '#ffe14d'] },
+    golgi: { w: 30, h: 22, pal: ['#0c4a20', '#3fe08a', '#b8ffcf'] }, ribo: { w: 6, h: 6, pal: ['#4a3a08', '#ffe14d', '#fff3b0'] },
+    lyso: { w: 14, h: 14, pal: ['#4a0c2a', '#ff5c8a', '#ffd0e0'] }, vesicle: { w: 10, h: 10, pal: ['#3a3a5a', '#c8c8ff', '#ffffff'] },
+    chromatin: { w: 48, h: 48, pal: ['#3a1a08', '#ffb84d', '#ffe9b0'] },
+  };
+  function pixelArt(kind, o = {}) {
+    const spec = PX[kind] || PX.vesicle, W = spec.w, H = spec.h, pal = o.palette || spec.pal, R = rng(o.seed ?? 7);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) { g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); } };
+    const ell = (fn) => { // fill by an inside-test returning 0 (out) / 1 (body) / 2 (edge)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = fn(x + 0.5, y + 0.5); if (v) put(x, y, v === 2 ? pal[0] : pal[1]); } };
+    const cx = W / 2, cy = H / 2;
+    const inE = (x, y, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+    if (kind === 'membrane') {
+      ell((x, y) => { const d = Math.hypot(x - cx, y - cy); return d < 47 && d > 41 ? (d > 45.6 || d < 42.4 ? 2 : 1) : 0; });
+      for (let a = 0; a < 140; a++) { const t = a / 140 * Math.PI * 2; put(cx + Math.cos(t) * 45, cy + Math.sin(t) * 45, pal[2]); put(cx + Math.cos(t) * 43, cy + Math.sin(t) * 43, pal[2]); }
+    } else if (kind === 'mito') {
+      ell((x, y) => { const v = inE(x, y, W / 2 - 0.5, H / 2 - 0.5); return v < 1 ? (v > 0.62 ? 2 : 1) : 0; });
+      for (let x = 5; x < W - 5; x += 3) { const up = (x / 3) % 2; for (let k = 0; k < 5; k++) put(x + (up ? 0 : 1), (up ? 3 : H - 4 - 4) + k, pal[2]); }
+    } else if (kind === 'nucleus') {
+      ell((x, y) => { const v = inE(x, y, 31, 31); return v < 1 ? (v > 0.86 ? 2 : 1) : 0; });
+      for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2 + 0.2; put(cx + Math.cos(t) * 29.5, cy + Math.sin(t) * 29.5, pal[2]); put(cx + Math.cos(t) * 29.5 + 1, cy + Math.sin(t) * 29.5, pal[2]); }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inE(x + .5, y + .5, 9, 8) < 1 && Math.hypot(x - cx - 8, y - cy + 6) < 9) put(x, y, pal[0]);   // nucleolus
+      for (let s = 0; s < 9; s++) { let x = cx + (R() - .5) * 36, y = cy + (R() - .5) * 36, a = R() * 6; for (let k = 0; k < 14; k++) { if (inE(x, y, 26, 26) < 1) put(x, y, pal[3 % pal.length] && k % 3 ? pal[2] : pal[3]); a += (R() - .5) * 1.4; x += Math.cos(a); y += Math.sin(a); } }
+    } else if (kind === 'er') {
+      for (let b = 0; b < 4; b++) for (let x = 1; x < W - 1; x++) { const y0 = 4 + b * 5.5 + Math.sin(x * 0.35 + b) * 1.6; for (let k = 0; k < 3; k++) put(x, y0 + k, k === 1 ? pal[1] : pal[0]); if (x % 4 === b % 4) put(x, y0 - 1, pal[3]); }
+    } else if (kind === 'golgi') {
+      for (let b = 0; b < 4; b++) for (let x = 2; x < W - 2; x++) { const dx = (x - cx) / (W / 2); const y0 = 4 + b * 4.2 + dx * dx * 6; for (let k = 0; k < 3; k++) put(x, y0 + k, k === 1 ? pal[1] : pal[0]); }
+      put(1, H - 3, pal[2]); put(W - 3, H - 4, pal[2]); put(2, H - 2, pal[1]);
+    } else if (kind === 'chromatin') {
+      for (let s = 0; s < 6; s++) { let x = cx + (R() - .5) * 30, y = cy + (R() - .5) * 30, a = R() * 6; for (let k = 0; k < 40; k++) { put(x, y, pal[0]); put(x + 1, y, pal[1]); put(x, y + 1, pal[2]); a += (R() - .5) * 1.1; x += Math.cos(a) * 0.9; y += Math.sin(a) * 0.9; } }
+    } else {
+      const rr = W / 2 - 0.5;
+      ell((x, y) => { const v = inE(x, y, rr, rr); return v < 1 ? (v > (kind === 'vesicle' ? 0.45 : 0.7) ? 2 : (kind === 'vesicle' ? 0 : 1)) : 0; });
+      if (kind !== 'vesicle') { put(cx - 2, cy - 2, pal[2]); put(cx - 1, cy - 2, pal[2]); }
+      if (kind === 'lyso') for (let i = 0; i < 4; i++) put(cx + (R() - .5) * 6, cy + (R() - .5) * 6, pal[0]);
+    }
+    const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+    if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+    const size = o.size ?? 1, m = new THREE.Mesh(new THREE.PlaneGeometry(size, size * H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, fog: false }));
+    return m;
+  }
+  /* cellDive(): a ready-made pixel-art "fly into the cell, past the organelles, into the nucleus" intro.
+     const dv = E.cellDive({seed}); then each frame while it plays: dv.update(k) with k 0..1 (it moves the camera itself).
+     It lives far from the origin (x=60) so it never overlaps the main scene. Hide it after with dv.group.visible=false. */
+  function cellDive(o = {}) {
+    const grp = new THREE.Group(), R = rng(o.seed ?? 4), X0 = 60; grp.position.set(X0, 0, 0); scene.add(grp);
+    const add = (kind, size, x, y, z, seed) => { const m = pixelArt(kind, { size, seed }); m.position.set(x, y, z); m.rotation.z = (R() - .5) * 1.2; grp.add(m); return m; };
+    const mem = add('membrane', 3.8, 0, 0, 0, 1); mem.rotation.z = 0;
+    const kinds = ['mito', 'mito', 'er', 'golgi', 'lyso', 'vesicle', 'mito', 'er', 'golgi', 'lyso', 'mito', 'vesicle', 'er', 'mito'];
+    const items = kinds.map((k, i) => {
+      const z = -1.2 - i * 0.62, a = R() * Math.PI * 2, rr = 0.75 + R() * 0.9;
+      const size = { mito: 0.9, er: 1.1, golgi: 0.85, lyso: 0.35, vesicle: 0.25 }[k] * (0.8 + R() * 0.4);
+      return add(k, size, Math.cos(a) * rr, Math.sin(a) * rr * 1.4, z, 10 + i);
+    });
+    const ribos = []; for (let i = 0; i < 40; i++) { const a = R() * Math.PI * 2, rr = 0.6 + R() * 1.6; ribos.push(add('ribo', 0.09, Math.cos(a) * rr * 0.8, Math.sin(a) * rr * 1.3, -0.8 - R() * 9, 50 + i)); }
+    const nuc = add('nucleus', 3.4, 0, 0, -10.4, 3); nuc.rotation.z = 0.2;
+    const chrom = add('chromatin', 0.9, 0, 0, -12.7, 5);
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(6, 10), new THREE.MeshBasicMaterial({ color: 0x2a1450, fog: false })); inner.position.set(0, 0, -13.4); grp.add(inner); chrom.visible = false;
+    const dv = { group: grp, items, nuc, mem, inner,
+      update(k) {
+        // accelerate in, with a gentle corkscrew so the organelles slide past on all sides
+        const e = k < 0.75 ? 0.62 * Math.pow(k / 0.75, 1.6) : 0.62 + 0.38 * easeOut((k - 0.75) / 0.25);
+        const z = lerp(10, -11.5, e), sw = Math.sin(k * 5) * 0.12 * (1 - k);
+        grp.visible = true;
+        items.forEach((m, i) => { m.rotation.z += 0; m.position.y += 0; });
+        const inside = z < nuc.position.z; inner.visible = inside; chrom.visible = inside;
+        E.cam(X0 + sw, sw * 0.6, z, X0, 0, z - 6);
+      } };
+    return dv;
+  }
   /* instanced swarm of small low-poly bits */
   function swarm(n, color, size = 0.08, shape = 'oct') {
     const G = { tet: () => new THREE.TetrahedronGeometry(size), box: () => new THREE.BoxGeometry(size, size, size), oct: () => new THREE.OctahedronGeometry(size),
@@ -245,7 +321,7 @@ async function startReel(EP) {
   const E = {
     THREE, scene, camera, renderer, W, H, P,
     clamp, lerp, sstep, seg, easeOut, easeIn, easeInOut, backOut, rng, noise1, hash, pulse,
-    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring,
+    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive,
     lights: { hemi, sun },
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
