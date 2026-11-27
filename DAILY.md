@@ -14,6 +14,8 @@ All on-screen text and captions are in English.
 - Run `git pull` first. The topic is `topics.json` → `queue[0]`.
 - "(loop)" in the topic means a seamless loop. Otherwise pick story or loop by fit. Don't use the same format three days in a row (check `done`).
 
+- Check how recent reels did: with the Zapier YouTube "Make API GET Request" action, GET `https://www.googleapis.com/youtube/v3/search` (part=snippet, forMine=true, type=video, order=date, maxResults=15), then `https://www.googleapis.com/youtube/v3/videos` (part=statistics,contentDetails, id=<ids>). Lean format, length and hook style toward what gets the most views and likes per view. Mention the top and bottom reel in the report.
+
 ## 3. Research
 - Do at least 2 web searches (textbook or review-level sources: OpenStax, NCBI Bookshelf, LibreTexts, WHO, Britannica).
 - Every caption claim must be supported by a source, and the sources go in `post.sources`.
@@ -41,7 +43,7 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 ## 7. Post to YouTube (Zapier)
 - Use the Zapier tools, app `YouTubeV4CLIAPI`, action `upload_video`. Run `inspect_zapier_actions` first.
 - Parameters:
-  - title: a punchy Shorts title, 60 characters or fewer
+  - title: a curiosity-first Shorts title, 50 characters or fewer (see STYLE.md "Hook and retention")
   - description: the post caption, a blank line, the hashtags, a blank line, then "Sources:" and the source URLs
   - video: the raw video URL from step 6
   - privacy_status: `public`
