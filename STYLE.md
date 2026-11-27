@@ -34,7 +34,10 @@ People decide to keep watching in the first second. Every reel must pass these r
 6. **Escalate.** Bigger stakes, faster music (`tense` → `danger` → `victory`) and faster cuts toward the climax.
 7. **Satisfying payoff in the last 3 s** (a seal closes, a cell splits, the enemy explodes), then cut. No long outro.
 8. **Loops must be invisible**: the last frame flows straight into frame 0 so people rewatch without noticing.
-9. **Title** (YouTube): curiosity first, under 50 characters, e.g. "Your Blood Builds a Wall in Seconds", "This Virus Turns Your Cell Into a Factory".
+9. **Steps make it gripping.** If the topic is a process with steps (from the queue's `steps`, or your own research), show them as numbered chapters
+   with a visible progress counter (`E.counter('STEP', n, ...)` or "STEP 2/4" in the caption head). Each step gets its own visual hit
+   (a split, a snap, a pull, a burst) with an sfx cue and a camera move, and the last step is the payoff.
+10. **Title** (YouTube): curiosity first, under 50 characters, e.g. "Your Blood Builds a Wall in Seconds", "This Virus Turns Your Cell Into a Factory".
    Avoid plain "How X Works" titles.
 
 ## Episode file contract (`episodes/<slug>.js`)

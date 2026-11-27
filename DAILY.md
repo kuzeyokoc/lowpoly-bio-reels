@@ -12,6 +12,7 @@ All on-screen text and captions are in English.
 ## 2. Topic and format
 - This job runs 3 times a day; each run makes one reel.
 - Run `git pull` first. The topic is `topics.json` → `queue[0]`.
+- A queue item is either a string, or an object `{"topic": "...", "steps": ["...", ...], "notes": "..."}`. For an object, `topic` is the topic (with "(loop)" as usual), `steps` is the required outline: each step becomes one chapter, in that order, and every step must appear in the video (you may split or merge wording, but not drop a step). `notes` are extra wishes from the owner. Still research and fix any step that is inaccurate, and say so in the report.
 - "(loop)" in the topic means a seamless loop. Otherwise pick story or loop by fit. Don't use the same format three days in a row (check `done`).
 
 - Check how recent reels did: with the Zapier YouTube "Make API GET Request" action, GET `https://www.googleapis.com/youtube/v3/search` (part=snippet, forMine=true, type=video, order=date, maxResults=15), then `https://www.googleapis.com/youtube/v3/videos` (part=statistics,contentDetails, id=<ids>). Lean format, length and hook style toward what gets the most views and likes per view. Mention the top and bottom reel in the report.
@@ -55,14 +56,14 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 - If Zapier is unavailable or the upload fails, don't stop. Report the error, and the user will upload by hand.
 
 ## 8. Save state
-- In `topics.json`, remove `queue[0]` and append to `done`: `{slug, title, date (today, Europe/Istanbul), format: "story" or "loop", youtube: "<video url or null>"}`.
+- In `topics.json`, remove `queue[0]` (string or object) and append to `done`: `{slug, title, date (today, Europe/Istanbul), format: "story" or "loop", youtube: "<video url or null>"}`.
 - If fewer than 7 topics remain in the queue, append 10 fresh, specific, visual biology topics that don't duplicate anything done or queued, marking cycles with " (loop)".
 - Commit `episodes/<slug>.js` and `topics.json`, plus any engine.js / render.py / sfx.py fixes. Keep those backward compatible with older episodes.
 - Never commit `out/`.
 - Push to the default branch (`git push origin HEAD:main`), so tomorrow's run sees the updated queue. If the push is refused, report it; don't use `gh pr`/`gh release` (GraphQL and releases are blocked in cloud sessions; use `gh api` REST if needed).
 
 ## 8b. Update the hub page
-- The hub at https://claude.ai/artifact/1DQkSBQeCYT1uMW3f7sFxa shows the queue. After pushing, update it with the `ArtifactData` tool (load it with ToolSearch): `get` collection `hub`, doc_id `state` to read its `version`, then `set` it (pass `if_version`) with `{updated: "<today, Europe/Istanbul>", queue: <topics.json queue>, recent: <topics.json done, newest first, fields slug,title,date,format,youtube>}`.
+- The hub at https://claude.ai/artifact/1DQkSBQeCYT1uMW3f7sFxa shows the queue. After pushing, update it with the `ArtifactData` tool (load it with ToolSearch): `get` collection `hub`, doc_id `state` to read its `version`, then `set` it (pass `if_version`) with `{updated: "<today, Europe/Istanbul>", queue: <topics.json queue, with object items turned into their `topic` string>, recent: <topics.json done, newest first, fields slug,title,date,format,youtube>}`.
 - If the tool is unavailable or the write fails, say so in the report and carry on.
 
 ## 9. Report (final message, ready to paste)
