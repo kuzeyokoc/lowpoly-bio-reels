@@ -34,11 +34,13 @@ People decide to keep watching in the first second. Every reel must pass these r
 6. **Escalate.** Bigger stakes, faster music (`tense` → `danger` → `victory`) and faster cuts toward the climax.
 7. **Satisfying payoff in the last 3 s** (a seal closes, a cell splits, the enemy explodes), then cut. No long outro.
 8. **Loops must be invisible**: the last frame flows straight into frame 0 so people rewatch without noticing.
-9. **Dive in for tiny things.** If the topic happens inside a cell (DNA, chromosomes, genes, proteins, ribosomes, organelles, cell division,
-   anything molecular), open with the pixel-art `cellDive` for the first 2.4 s with the hook text over it (cues: whoosh, bubble, whoosh,
-   bubble, rise, then zap as it enters the nucleus, plus a white flash into the main scene). Start the main scene with the camera very close
-   and pull out. Such episodes use `loop:false` and an end card. Worked example: `episodes/mitosis-dive-demo.js`.
-   Skip the dive for whole-body or organ topics (heart, lungs, bones).
+9. **Dive in for tiny things: 3D outside, pixel art inside.** If the topic happens inside a cell (DNA, chromosomes, genes, proteins,
+   ribosomes, cell division, anything molecular): open with the **3D** dive `E.cellDive({style:'3d'})` for the first 2.4 s with the hook over it
+   (cues: whoosh, bubble, whoosh, bubble, rise, zap as it enters the nucleus, white flash). Then tell the **whole story in pixel art** on
+   `E.pixelStage()` (120x214 canvas, redrawn every frame as a pure function of t), starting zoomed right in and pulling out.
+   Pixel-art look: dark outline + bright fill for every object, 2-3 colours per object, hard pixels, no gradients, chunky lines (3 px).
+   Such episodes use `loop:false` and an end card. Worked example: `episodes/mitosis-dive-demo.js`. Skip all this for whole-body or organ
+   topics (heart, lungs, bones), which stay low-poly 3D.
 10. **Steps make it gripping.** If the topic is a process with steps (from the queue's `steps`, or your own research), show them as numbered chapters
    with a visible progress counter (`E.counter('STEP', n, ...)` or "STEP 2/4" in the caption head). Each step gets its own visual hit
    (a split, a snap, a pull, a burst) with an sfx cue and a camera move, and the last step is the payoff.
@@ -71,7 +73,9 @@ It defines `const EPISODE = {...}` (no import or export). Use `episodes/how-a-cu
     peanut and pinches it with a contractile ring into two round cells (lobe radius 0.794r, centres at ±0.794r), `gap` pushes the two apart.
     Use it for any cell division (mitosis, bacteria splitting, budding yeast).
 - Pixel art: `pixelArt(kind,{size,seed})` = flat hard-pixel sprite (membrane, mito, nucleus, er, golgi, ribo, lyso, vesicle, chromatin).
-  `cellDive({seed})` = ready-made pixel-art dive (outside the cell -> through the membrane -> past the organelles -> into the nucleus -> DNA).
+  `pixelStage({w,h,bg})` = full-screen pixel-art canvas in front of the camera; `st.draw(p => ...)` with p.clear/px/rect/line/circle/blobFill;
+  `st.world(x,y)` gives a 3D point for `E.tag`. Keep the camera still (`E.cam(0,0,12)`) while it shows.
+  `cellDive({seed, style:'3d'})` = ready-made 3D dive (style omitted = the pixel-art version) (outside the cell -> through the membrane -> past the organelles -> into the nucleus -> DNA).
   Call `dv.update(k)` (k 0..1) each frame while it plays (it moves the camera), then `dv.group.visible = false`.
 - Motion: `spring(k, bounce)` is an overshoot-and-settle easing. Use it for things that pop in, snap together or land, so motion feels alive.
 - Per frame: `cam(x,y,z,lookX,lookY,lookZ)` (default 0,0,12 looking at the origin), `shake(a)`, `flash(cssColor,alpha)`,

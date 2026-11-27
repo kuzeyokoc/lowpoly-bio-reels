@@ -271,7 +271,22 @@ async function startReel(EP) {
      It lives far from the origin (x=60) so it never overlaps the main scene. Hide it after with dv.group.visible=false. */
   function cellDive(o = {}) {
     const grp = new THREE.Group(), R = rng(o.seed ?? 4), X0 = 60; grp.position.set(X0, 0, 0); scene.add(grp);
-    const add = (kind, size, x, y, z, seed) => { const m = pixelArt(kind, { size, seed }); m.position.set(x, y, z); m.rotation.z = (R() - .5) * 1.2; grp.add(m); return m; };
+    const THREED = o.style === '3d';
+    const make3d = (kind, size, seed) => {   // low-poly 3D stand-ins for the pixel sprites
+      const g = new THREE.Group();
+      if (kind === 'membrane') { const t = new THREE.Mesh(faceJitter(lumpy(new THREE.TorusGeometry(size * 0.48, size * 0.05, 6, 28), 0.08, seed), 0xff8fb1, 0.1, seed), mat(0xff8fb1, { vc: true })); g.add(t); }
+      else if (kind === 'mito') { const b = blob(size * 0.28, 0xff9b3d, { seed, lumpy: 0.08 }); b.scale.set(1.9, 0.9, 0.9); g.add(b);
+        for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(faceJitter(new THREE.BoxGeometry(size * 0.04, size * 0.32, size * 0.3), 0xffd08a, 0.1, seed + i), mat(0xffd08a, { vc: true })); r.position.x = (i - 1.5) * size * 0.2; g.add(r); } }
+      else if (kind === 'er' || kind === 'golgi') { const c = kind === 'er' ? 0x3fa9ff : 0x3fe08a;
+        for (let i = 0; i < 4; i++) { const b = blob(size * 0.3, c, { seed: seed + i, lumpy: 0.1, detail: 1 }); b.scale.set(kind === 'er' ? 2.2 : 1.6 - i * 0.12, 0.28, 0.7); b.position.y = (i - 1.5) * size * 0.2; b.position.x = kind === 'golgi' ? Math.abs(i - 1.5) * size * 0.08 : Math.sin(i) * size * 0.1; g.add(b); } }
+      else if (kind === 'nucleus') { const b = blob(size * 0.5, 0x7b4fd6, { seed, lumpy: 0.05, detail: 2, opacity: 0.85 }); b.scale.z = 0.5; g.add(b);
+        const pores = swarm(18, 0xb89cff, size * 0.035, 'oct'); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; pores.set(i, Math.cos(a) * size * 0.49, Math.sin(a) * size * 0.49, 0.02, 1, a); } pores.done(); g.add(pores); }
+      else if (kind === 'chromatin') { const sw = swarm(60, 0xffb84d, size * 0.05, 'oct'), Rr = rng(seed); let x = 0, y = 0, a = 0;
+        for (let i = 0; i < 60; i++) { if (i % 12 === 0) { x = (Rr() - .5) * size * 0.6; y = (Rr() - .5) * size * 0.6; a = Rr() * 6; } a += (Rr() - .5) * 1.2; x += Math.cos(a) * size * 0.04; y += Math.sin(a) * size * 0.04; sw.set(i, x, y, 0, 1, i); } sw.done(); g.add(sw); }
+      else { const c = { lyso: 0xff5c8a, vesicle: 0xc8c8ff, ribo: 0xffe14d }[kind] ?? 0xffffff; g.add(blob(size * 0.5, c, { seed, detail: 0, opacity: kind === 'vesicle' ? 0.6 : undefined })); }
+      return g;
+    };
+    const add = (kind, size, x, y, z, seed) => { const m = THREED ? make3d(kind, size, seed) : pixelArt(kind, { size, seed }); m.position.set(x, y, z); m.rotation.z = (R() - .5) * 1.2; if (THREED) m.userData.spin = R() * 2 - 1; grp.add(m); return m; };
     const mem = add('membrane', 3.8, 0, 0, 0, 1); mem.rotation.z = 0;
     const kinds = ['mito', 'mito', 'er', 'golgi', 'lyso', 'vesicle', 'mito', 'er', 'golgi', 'lyso', 'mito', 'vesicle', 'er', 'mito'];
     const items = kinds.map((k, i) => {
@@ -282,18 +297,52 @@ async function startReel(EP) {
     const ribos = []; for (let i = 0; i < 40; i++) { const a = R() * Math.PI * 2, rr = 0.6 + R() * 1.6; ribos.push(add('ribo', 0.09, Math.cos(a) * rr * 0.8, Math.sin(a) * rr * 1.3, -0.8 - R() * 9, 50 + i)); }
     const nuc = add('nucleus', 3.4, 0, 0, -10.4, 3); nuc.rotation.z = 0.2;
     const chrom = add('chromatin', 0.9, 0, 0, -12.7, 5);
-    const inner = new THREE.Mesh(new THREE.PlaneGeometry(6, 10), new THREE.MeshBasicMaterial({ color: 0x2a1450, fog: false })); inner.position.set(0, 0, -13.4); grp.add(inner); chrom.visible = false;
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(6, 10), new THREE.MeshBasicMaterial({ color: THREED ? 0x3a2470 : 0x2a1450, fog: false })); inner.position.set(0, 0, -13.4); grp.add(inner); chrom.visible = false;
     const dv = { group: grp, items, nuc, mem, inner,
       update(k) {
         // accelerate in, with a gentle corkscrew so the organelles slide past on all sides
         const e = k < 0.75 ? 0.62 * Math.pow(k / 0.75, 1.6) : 0.62 + 0.38 * easeOut((k - 0.75) / 0.25);
         const z = lerp(10, -11.5, e), sw = Math.sin(k * 5) * 0.12 * (1 - k);
         grp.visible = true;
-        items.forEach((m, i) => { m.rotation.z += 0; m.position.y += 0; });
+        if (THREED) items.forEach((m, i) => { m.rotation.x = k * 3 * m.userData.spin; m.rotation.y = k * 4 * m.userData.spin; });
         const inside = z < nuc.position.z; inner.visible = inside; chrom.visible = inside;
         E.cam(X0 + sw, sw * 0.6, z, X0, 0, z - 6);
       } };
     return dv;
+  }
+  /* pixelStage(): a full-screen PIXEL-ART canvas glued in front of the camera, redrawn every frame (true 2D pixel animation).
+     const st = E.pixelStage({w:120, h:214, bg:'#10081e'}); each frame: st.show(true); st.draw(p => { p.clear(); p.circle(...); ... });
+     Pixel helpers: clear(c), px(x,y,c), rect(x,y,w,h,c), line(x0,y0,x1,y1,c,thick), circle(cx,cy,r,fill,edge), blobFill(insideFn,fill,edge).
+     st.world(x,y) -> a THREE.Vector3 at that pixel (use it for E.tag). Canvas 120x214 = each art pixel is 9x9 video pixels. */
+  function pixelStage(o = {}) {
+    const PW = o.w ?? 120, PH = o.h ?? 214, cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+    if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+    const dist = 2, hh = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ww = hh * camera.aspect;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), new THREE.MeshBasicMaterial({ map: tex, fog: false, depthTest: false, depthWrite: false }));
+    plane.position.set(0, 0, -dist); plane.renderOrder = 999; plane.visible = false;
+    if (!camera.parent) scene.add(camera); camera.add(plane);
+    const put = (x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < PW && y < PH) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } };
+    const P = {
+      w: PW, h: PH, g,
+      clear(c = o.bg ?? '#10081e') { g.fillStyle = c; g.fillRect(0, 0, PW, PH); },
+      px: put,
+      rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); },
+      line(x0, y0, x1, y1, c, th = 1) { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; for (let a = 0; a < th; a++) for (let b = 0; b < th; b++) put(x + a - (th >> 1), y + b - (th >> 1), c); } },
+      circle(cx, cy, r, fill, edge) { P.blobFill((x, y) => Math.hypot(x - cx, y - cy) - r, fill, edge, cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2); },
+      // signed-distance style fill: inside(x,y) < 0 is inside; pixels within 1.2 of the border get the edge colour
+      blobFill(sd, fill, edge, x0 = 0, y0 = 0, x1 = PW, y1 = PH) {
+        for (let y = Math.max(0, y0 | 0); y < Math.min(PH, y1); y++) for (let x = Math.max(0, x0 | 0); x < Math.min(PW, x1); x++) {
+          const d = sd(x + 0.5, y + 0.5); if (d < 0) put(x, y, edge && d > -1.3 ? edge : fill); } },
+    };
+    const v = new THREE.Vector3();
+    return {
+      plane, P,
+      show(on) { plane.visible = on; },
+      draw(fn) { fn(P); tex.needsUpdate = true; },
+      world(x, y) { camera.updateMatrixWorld(); v.set((x / PW - 0.5) * ww, (0.5 - y / PH) * hh, -dist); return camera.localToWorld(v.clone()); },
+    };
   }
   /* instanced swarm of small low-poly bits */
   function swarm(n, color, size = 0.08, shape = 'oct') {
@@ -321,7 +370,7 @@ async function startReel(EP) {
   const E = {
     THREE, scene, camera, renderer, W, H, P,
     clamp, lerp, sstep, seg, easeOut, easeIn, easeInOut, backOut, rng, noise1, hash, pulse,
-    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive,
+    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive, pixelStage,
     lights: { hemi, sun },
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
