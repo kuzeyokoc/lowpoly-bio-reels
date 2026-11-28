@@ -42,18 +42,16 @@
    "date": "2026-11-27",
    "format": "loop",
    "youtube": "https://www.youtube.com/watch?v=MTRWSfdps6c"
+  },
+  {
+   "slug": "mitosis-one-cell-becomes-two",
+   "title": "Your Body Makes 4 Million of These a Second",
+   "date": "2026-11-28",
+   "format": "story",
+   "youtube": "https://www.youtube.com/watch?v=VvUMRFMpJVM"
   }
  ],
  "queue": [
-  {
-   "topic": "Mitosis: one cell becomes two (loop)",
-   "steps": [
-    "DNA is copied: each chromosome becomes an X of two identical sister chromatids",
-    "Chromosomes condense and line up in the middle of the cell",
-    "Spindle fibres pull the sister chromatids apart, one copy to each side",
-    "The cell pinches in the middle and splits into two cells, each with a full set of chromosomes"
-   ]
-  },
   "How neurons fire an action potential (loop)",
   "Why antibiotics kill bacteria but not you",
   "Antibiotic resistance: how superbugs evolve",
