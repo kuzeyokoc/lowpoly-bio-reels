@@ -401,6 +401,15 @@ async function startReel(EP) {
   };
 
   EP.setup(E);
+  /* "limited animation" style (EP.style === 'limited' or render.py --style limited): motion snaps to EP.stepFps poses/s, meshes get dark outlines */
+  const LIMITED = EP.style === 'limited' || EP.__style === 'limited';
+  const STEP = EP.stepFps || 10;
+  function outlineAll() {
+    const add = [];
+    scene.traverse(o => { if (o.isMesh && !o.userData.noOutline && o.geometry && !(o.material && o.material.transparent && o.material.opacity < 0.6) && o.geometry.attributes.position.count < 4000) add.push(o); });
+    for (const o of add) { const ln = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 25), new THREE.LineBasicMaterial({ color: 0x0b0508 })); ln.userData.noOutline = true; ln.raycast = () => {}; o.add(ln); o.userData.noOutline = true; }
+  }
+  if (LIMITED) outlineAll();
 
   /* ---------- HUD ---------- */
   const CAP = EP.captions || [], CPS = EP.cps || 40, BOXX = 12, BOXW = 306;
@@ -480,7 +489,8 @@ async function startReel(EP) {
   function seek(t) {
     tags = []; counter = null; flash = null; shake = 0; extraHUD = [];
     camPos.set(0, 0, 12); camLook.set(0, 0, 0);
-    EP.update(E, t);
+    EP.update(E, LIMITED ? Math.floor(t * STEP + 1e-6) / STEP : t);
+    if (LIMITED) outlineAll();
     if (END && !EP.loop && END.punch !== false) {   // end card lands with a hit, not a fade
       const k = t - (END.start + 0.2); if (k > 0 && k < 0.3) { E.flash(P.accent, 0.35 * (1 - k / 0.3)); E.shake(0.18); }
     }
