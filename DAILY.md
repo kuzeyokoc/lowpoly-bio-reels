@@ -82,9 +82,15 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 - The video itself (on-screen text) stays in English.
 - If Zapier is unavailable or the upload fails, don't stop. Report the error, and the user will upload by hand.
 
+## 7b. First comment
+- Right after the upload, post one short question as the first comment with the Zapier YouTube "Make API Mutating Request":
+  POST `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet` with
+  `{"snippet": {"videoId": "<id>", "topLevelComment": {"snippet": {"textOriginal": "<question>"}}}}`.
+  Use the same easy question as the video's ending, in English plus a Turkish line below it. If it fails, note it in the report.
+
 ## 8. Save state
 - In `topics.json`, remove `queue[0]` (string or object) and append to `done`: `{slug, title, date (today, Europe/Istanbul), format: "story" or "loop", youtube: "<video url or null>"}`.
-- If fewer than 7 topics remain in the queue, append 10 fresh, specific, visual biology topics that don't duplicate anything done or queued, marking cycles with " (loop)".
+- If fewer than 7 topics remain in the queue, append 10 fresh topics in the "Viral levers" style of STYLE.md (things viewers feel themselves), specific, visual biology topics that don't duplicate anything done or queued, marking cycles with " (loop)".
 - Commit `episodes/<slug>.js` and `topics.json`, plus any engine.js / render.py / sfx.py fixes. Keep those backward compatible with older episodes.
 - Never commit `out/`.
 - Push to the default branch (`git push origin HEAD:main`), so tomorrow's run sees the updated queue. If the push is refused, report it; don't use `gh pr`/`gh release` (GraphQL and releases are blocked in cloud sessions; use `gh api` REST if needed).

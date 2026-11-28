@@ -21,6 +21,16 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
   Chapters are fast (3–4 s each).
 Prefer loops (about 3 of every 4 reels): real retention data shows loops are rewatched (128% average view) while a 41 s story lost viewers at 60%. Never 3 of the same format in a row.
 
+## Viral levers (apply to every Short)
+- TOPIC: favour things viewers feel themselves ("why do I...?", "what happens when you..."): goosebumps, hiccups, brain freeze,
+  cracking knuckles, yawning. Textbook processes only when framed through the viewer ("your", "you").
+- TITLE: max 40 characters, a question or a surprising claim with "you/your", ideally a number ("Your Knuckles Pop Because of THIS",
+  "Why Is Yawning Contagious?"). No topic labels.
+- COMMENT BAIT: the last voice line / caption asks viewers something easy to answer ("Can you hold your breath for 60 s? Comment!",
+  "Did you know this?"). Comments push a Short to more people.
+- REWATCH: loops whenever possible, and a final beat that makes people want to see the start again.
+- SHARE: one "wait, really?" fact people want to send to a friend.
+
 ## ONE simple idea (read this first)
 Data: every reel loses ~half its viewers in the first second no matter how strong the opening motion is (Cut 58.5%, Heart 47%,
 Mitosis 42%, Nerves 47.6% kept watching). The reels are too complicated for a 20 s scroll, and many viewers are not native English
