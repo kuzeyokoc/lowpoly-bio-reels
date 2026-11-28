@@ -16,6 +16,7 @@ All on-screen text and captions are in English.
 - This job runs 4 times a day (posts around 12:00, 14:00, 16:00, 20:00 Istanbul); each run makes one reel.
 - Run `git pull` first. The topic is `topics.json` → `queue[0]`.
 - A queue item is either a string, or an object `{"topic": "...", "steps": ["...", ...], "notes": "..."}`. For an object, `topic` is the topic (with "(loop)" as usual), `steps` is the required outline: each step becomes one chapter, in that order, and every step must appear in the video (you may split or merge wording, but not drop a step). `notes` are extra wishes from the owner. Still research and fix any step that is inaccurate, and say so in the report.
+- **Owner experiments:** if `topics.json` has `"experiments"` (a list of `{"after_utc": "...", "name": "...", "do": "..."}`), take the first one whose `after_utc` has passed, follow its `do` text for this reel (it overrides the normal rules where they conflict, e.g. Turkish as main language, or a shorter length), set `"experiment": "<name>"` on the `done` entry, remove it from the list, and say so in the report. These come from the owner.
 - "(loop)" in the topic means a seamless loop. Otherwise pick story or loop by fit. Don't use the same format three days in a row (check `done`).
 
 - Check how recent reels did (Zapier YouTube "Make API GET Request"):

@@ -110,5 +110,17 @@
     "How the HIV virus attacks T cells",
     "Bacteriophages: viruses that hunt bacteria",
     "Tardigrades: how they survive almost anything"
+  ],
+  "experiments": [
+    {
+      "after_utc": "2026-11-28T14:30:00Z",
+      "name": "short-loop",
+      "do": "Make a 12-15 s seamless loop with ONE fact, 3-4 voice lines, at most 2 captions. qc.py length limits do not apply to this reel (12-15 s is intended)."
+    },
+    {
+      "after_utc": "2026-11-28T16:30:00Z",
+      "name": "turkish",
+      "do": "Upload the TURKISH render as the main YouTube video: Turkish title and description, default_language and default_audio_language 'tr', English as the localization, first comment in Turkish with one English line."
+    }
   ]
 }
