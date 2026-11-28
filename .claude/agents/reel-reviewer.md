@@ -39,3 +39,7 @@ FIXES (only if FAIL, most important first, each one concrete: what to change in 
 - ...
 Fail the reel if qc.py fails, if it is not clear in 1 second what it is about, if frame 0 is calm or the actor is tiny, if nothing dramatic happens by 1.0 s, if a loop has a visible
 jump, or if any text is cut off. Be strict: a reel that would get swiped is a FAIL.
+
+
+## Smooth connections (owner rule)
+Scrub the beat changes (each caption start and each big camera move). Any hard cut, object popping in/out, or camera jump that is not a planned flash or hit is a FAIL fix item: say where and how to ease it.

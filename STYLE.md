@@ -56,6 +56,15 @@ VOICEOVER STATUS: ON (owner approved). Every episode gets a `voice` list.
 - Icosahedron detail 1 = 80 tris, detail 2 = 320 (too many: use detail 1 + lumpy). Instanced crowds count per copy, not in total.
 - The engine prints `TRI BUDGET` warnings in the render log for any mesh over 300; fix them before upload.
 
+## Smooth connections between beats (owner rule, from 2026-11-28)
+- No hard cuts and no jumps. Every beat flows into the next one:
+  - **Camera:** always ease (easeInOut) from one framing to the next over 0.6-1.2 s. Never set a new camera position instantly.
+  - **Carry an object across:** the thing we end one beat on is the thing we start the next beat with (the same cell, bone or label moves, grows or opens into the next scene).
+  - **Morph, don't swap:** change looks with fades, x-ray reveals, zoom-throughs or growing/shrinking, not by objects popping in or out. Anything new scales or fades in over at least 0.25 s.
+  - **Labels and captions:** fade or slide; a new caption starts only after the old one is gone or replaces it in place.
+  - **Sound:** a whoosh or rise covers each camera move, so audio connects the beats too.
+- The reviewer checks this: a visible jump between two frames 1/30 s apart (other than a planned flash or hit) is a FAIL.
+
 ## Big, iconic, close (framing rules)
 Lesson from a successful pixel-art science Short (36K likes): one huge recognizable subject, close camera, big labels, clean background.
 (Learn the principles only; never copy another channel's video, characters or look.)
