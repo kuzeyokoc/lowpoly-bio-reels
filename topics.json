@@ -70,10 +70,16 @@
       "date": "2026-11-28",
       "format": "story",
       "youtube": "https://www.youtube.com/watch?v=plaXfifmpnU"
+    },
+    {
+      "slug": "what-happens-when-you-crack-your-knuckles",
+      "title": "That Knuckle Crack Is a Bubble",
+      "date": "2026-11-28",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=mHmCjquEFC4"
     }
   ],
   "queue": [
-    "What really happens when you crack your knuckles",
     "What a sunburn does to your DNA",
     "Brain freeze: why ice cream hurts your head",
     "How caffeine tricks your brain",
