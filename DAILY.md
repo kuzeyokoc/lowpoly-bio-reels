@@ -13,7 +13,7 @@ All on-screen text and captions are in English.
 - If `vendor/three.module.min.js` is missing, run `npm pack three@0.160.0` and extract `build/three.module.min.js`.
 
 ## 2. Topic and format
-- This job runs 4 times a day (posts around 12:00, 14:00, 16:00, 20:00 Istanbul); each run makes one reel.
+- This job runs 3 times a day (posts around 12:00, 16:00, 20:00 Istanbul; at least 4 h apart, never add extra posts in between: close posts steal each other's test audience); each run makes one reel.
 - Run `git pull` first. The topic is `topics.json` → `queue[0]`.
 - A queue item is either a string, or an object `{"topic": "...", "steps": ["...", ...], "notes": "..."}`. For an object, `topic` is the topic (with "(loop)" as usual), `steps` is the required outline: each step becomes one chapter, in that order, and every step must appear in the video (you may split or merge wording, but not drop a step). `notes` are extra wishes from the owner. Still research and fix any step that is inaccurate, and say so in the report.
 - **Owner experiments:** if `topics.json` has `"experiments"` (a list of `{"after_utc": "...", "name": "...", "do": "..."}`), take the first one whose `after_utc` has passed, follow its `do` text for this reel (it overrides the normal rules where they conflict, e.g. Turkish as main language, or a shorter length), set `"experiment": "<name>"` on the `done` entry, remove it from the list, and say so in the report. These come from the owner.

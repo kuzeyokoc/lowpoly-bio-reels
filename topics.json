@@ -118,11 +118,5 @@
     "Bacteriophages: viruses that hunt bacteria",
     "Tardigrades: how they survive almost anything"
   ],
-  "experiments": [
-    {
-      "after_utc": "2026-11-28T16:30:00Z",
-      "name": "turkish",
-      "do": "Upload the TURKISH render as the main YouTube video: Turkish title and description, default_language and default_audio_language 'tr', English as the localization, first comment in Turkish with one English line."
-    }
-  ]
+  "experiments": []
 }
