@@ -28,6 +28,7 @@ Lessons: (1) LOOPS hold viewers far better than stories, so default to a 20-25 s
 truly needs one, and keep it 25-30 s. (2) Both lost ~half the viewers in the first second: the OPENING is the #1 problem on every reel.
 Targets for every reel: kept watching >= 70%, average view >= 80% (loops can pass 100%).
 People decide to keep watching in the first second. Every reel must pass these rules:
+0. **Hook text on frame 0:** use `hook: {start: 0, ...}` so both lines are on screen in the very first frame (no fade-in).
 1. **Frame 0 is already action.** The main actor is on screen, big and moving, at t=0. No empty scene, no slow fade-in, no establishing shot.
    Something dramatic happens before 1.0 s (an impact, a burst, an attack, a flash with `shake`) with an sfx cue on it.
 2. **Hook text creates a question or a shock**, not a topic label. Good: "YOUR BLOOD / BUILDS A WALL", "THIS VIRUS / OWNS YOU NOW",
