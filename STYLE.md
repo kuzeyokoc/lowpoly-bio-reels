@@ -21,6 +21,18 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
   Chapters are fast (3–4 s each).
 Prefer loops (about 3 of every 4 reels): real retention data shows loops are rewatched (128% average view) while a 41 s story lost viewers at 60%. Never 3 of the same format in a row.
 
+## ONE simple idea (read this first)
+Data: every reel loses ~half its viewers in the first second no matter how strong the opening motion is (Cut 58.5%, Heart 47%,
+Mitosis 42%, Nerves 47.6% kept watching). The reels are too complicated for a 20 s scroll, and many viewers are not native English
+speakers. So:
+- Each Short tells ONE surprising fact or ONE action (e.g. "your nerve signal travels 120 m/s", "a white blood cell eats a germ").
+- At most 3 beats (setup -> action -> payoff). No numbered 4-step lessons, no mV values, no ion names, no Latin terms unless the whole
+  video is about that one word. If a 12-year-old could not repeat it after one watch, cut it down.
+- Captions: at most 6-8 simple words per caption, at most 3 captions in the whole video. Let the picture tell the story.
+- Hook text = the fact itself in plain words ("YOUR NERVES / ARE THIS FAST"), not a topic label.
+- The detailed, multi-step explanation is for the long video (coming later), not the Short.
+This overrides the step-counter advice below: use STEP counters only if the topic is literally a 3-step process.
+
 ## Hook and retention (most important section)
 Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
 Heart Is Electric (25 s loop): 47% kept watching / 53% swiped away, average view 0:32 = 128% (people rewatched it).
