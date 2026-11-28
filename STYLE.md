@@ -50,6 +50,12 @@ VOICEOVER STATUS: ON (owner approved). Every episode gets a `voice` list.
 - Keep each line shorter than the gap to the next one (about 2.5 words per second). Music and sfx duck automatically under the voice.
 - Turkish render (`--lang tr`) gets no voice unless `tr.voice` is given.
 
+## Model budget: 300 triangles + 64x64 texture (owner rule, from 2026-11-28)
+- Every model (one mesh / one character) uses **at most 300 triangles** and **one 64x64 pixel texture**, drawn with hard pixels (no smoothing). Think PS1-era low poly: few polygons, detail comes from the pixel texture, not from more triangles.
+- Use `E.blob(r, color, {tex:'cell'})` or `E.mat(color, {map: E.tex64(color, kind, seed)})`. Kinds: 'cell', 'noise', 'stripes', 'dots', 'scales', or your own drawing function `(g, R, shade) => {...}` on the 64x64 canvas.
+- Icosahedron detail 1 = 80 tris, detail 2 = 320 (too many: use detail 1 + lumpy). Instanced crowds count per copy, not in total.
+- The engine prints `TRI BUDGET` warnings in the render log for any mesh over 300; fix them before upload.
+
 ## Big, iconic, close (framing rules)
 Lesson from a successful pixel-art science Short (36K likes): one huge recognizable subject, close camera, big labels, clean background.
 (Learn the principles only; never copy another channel's video, characters or look.)

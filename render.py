@@ -48,7 +48,7 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = br.new_page(viewport={'width': 400, 'height': 700})
-        errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: (m.type == 'error' or 'TRI BUDGET' in m.text) and errs.append(m.text))
         pg.goto(tmp.as_uri() + '#render')
         try: pg.wait_for_function('window.REEL_READY === true', timeout=30000)
         except Exception: print('PAGE ERRORS:', errs); raise

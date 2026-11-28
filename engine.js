@@ -150,13 +150,32 @@ async function startReel(EP) {
     }
     p.needsUpdate = true; return geo;
   }
-  const mat = (color, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: o.vc ? 0xffffff : color, flatShading: true, vertexColors: !!o.vc, transparent: o.opacity !== undefined, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000 }, o.extra || {}));
-  /* generic blob: icosahedron detail 1 (80 tris) */
+  const mat = (color, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ map: o.map || null, color: o.vc ? 0xffffff : color, flatShading: true, vertexColors: !!o.vc, transparent: o.opacity !== undefined, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000 }, o.extra || {}));
+  /* tex64(): a 64x64 pixel texture (house rule: every model <= 300 triangles, one 64x64 texture, hard pixels).
+     kind: 'cell' (speckled membrane), 'noise', 'stripes', 'dots', 'scales', or a function (g, R) drawing on the 64x64 canvas. */
+  const TEXC = new Map();
+  function tex64(color = 0xffffff, kind = 'noise', seed = 1) {
+    const id = color + kind.toString() + seed; if (TEXC.has(id)) return TEXC.get(id);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), R = rng(seed), base = new THREE.Color(color);
+    const sh = (k) => { const c = base.clone().multiplyScalar(k); return '#' + c.getHexString(); };
+    g.fillStyle = sh(1); g.fillRect(0, 0, 64, 64);
+    if (typeof kind === 'function') kind(g, R, sh);
+    else {
+      for (let i = 0; i < 64 * 64; i++) { const v = R(); if (v < 0.18) { g.fillStyle = sh(0.86 + R() * 0.1); g.fillRect(i % 64, (i / 64) | 0, 1, 1); } else if (v > 0.94) { g.fillStyle = sh(1.12); g.fillRect(i % 64, (i / 64) | 0, 1, 1); } }
+      if (kind === 'cell') for (let i = 0; i < 26; i++) { g.fillStyle = sh(0.7); g.fillRect((R() * 62) | 0, (R() * 62) | 0, 2, 2); g.fillStyle = sh(1.25); g.fillRect((R() * 63) | 0, (R() * 63) | 0, 1, 1); }
+      if (kind === 'stripes') for (let y = 0; y < 64; y += 6) { g.fillStyle = sh(0.78); g.fillRect(0, y, 64, 2); }
+      if (kind === 'dots') for (let i = 0; i < 40; i++) { g.fillStyle = sh(i % 2 ? 0.65 : 1.3); g.fillRect((R() * 61) | 0, (R() * 61) | 0, 3, 3); }
+      if (kind === 'scales') for (let y = 0; y < 64; y += 8) for (let x = (y / 8 % 2) * 4; x < 64; x += 8) { g.fillStyle = sh(0.75); g.fillRect(x, y + 6, 7, 1); g.fillRect(x + 7, y, 1, 7); }
+    }
+    const tx = new THREE.CanvasTexture(cv); tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestFilter; tx.generateMipmaps = false; tx.colorSpace = THREE.SRGBColorSpace;
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping; TEXC.set(id, tx); return tx;
+  }
+  /* generic blob: icosahedron detail 1 (80 tris). o.tex = texture kind -> 64x64 pixel texture */
   function blob(r = 1, color = 0xffffff, o = {}) {
     let geo = new THREE.IcosahedronGeometry(r, o.detail ?? 1);
     geo = lumpy(geo, o.lumpy ?? 0.1, o.seed ?? 1);
     geo = faceJitter(geo, color, o.jitter ?? 0.09, o.seed ?? 1);
-    const m = new THREE.Mesh(geo, mat(color, { vc: true, opacity: o.opacity, emissive: o.emissive }));
+    const m = new THREE.Mesh(geo, mat(color, { vc: true, opacity: o.opacity, emissive: o.emissive, map: o.tex ? tex64(0xffffff, o.tex, o.seed ?? 1) : null }));
     return m;
   }
   /* a cell = membrane blob + nucleus; ~100 tris */
@@ -388,7 +407,7 @@ async function startReel(EP) {
   const E = {
     THREE, scene, camera, renderer, W, H, P,
     clamp, lerp, sstep, seg, easeOut, easeIn, easeInOut, backOut, rng, noise1, hash, pulse,
-    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive, pixelStage,
+    tex64, blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive, pixelStage,
     lights: { hemi, sun },
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
@@ -401,6 +420,8 @@ async function startReel(EP) {
   };
 
   EP.setup(E);
+  /* triangle budget: warn about any single model over 300 triangles */
+  scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.userData.budget !== false) { const tri = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (tri > 300) console.warn('TRI BUDGET: mesh with ' + tri + ' triangles (max 300)'); } });
 
   /* ---------- HUD ---------- */
   const CAP = EP.captions || [], CPS = EP.cps || 40, BOXX = 12, BOXW = 306;
