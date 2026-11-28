@@ -12,15 +12,15 @@ const EPISODE = {
   hook: { lines: ['MOSQUITOES', 'SPIT IN YOU'], start: 0, end: 3.2 },
   captions: [
     [8.7, 13.4, 'IT LEFT SPIT', 'Your *immune cells* find the spit.'],
-    [14.6, 20.3, 'ALARM!', '*Histamine* makes a bump that *itches*.'],
+    [14.6, 20.3, 'ALARM!', 'Your body makes a bump that *itches*.'],
   ],
   end: { start: 20.6, word: 'ITCH = ALARM', sub: 'Do mosquitoes love *you*? Comment!' },
   voice: [
-    [0.2, 'A mosquito is spitting into your skin.'],
+    [0.2, 'Mosquito spit is why you itch.'],
     [3.3, 'Its spit keeps your blood flowing.'],
     [6.0, 'It drinks, then flies away.'],
     [8.6, 'But the spit stays behind.'],
-    [11.0, 'Your immune cells spray histamine.'],
+    [11.0, 'Your immune cells sound the alarm.'],
     [14.4, 'Your skin swells into a bump.'],
     [17.1, 'A nerve fires: itch!'],
     [20.7, 'Do mosquitoes love you? Comment!'],
@@ -47,11 +47,11 @@ const EPISODE = {
     hook: { lines: ['Sivrisinek', 'sana tükürür'] },
     captions: [
       ['TÜKÜRÜK KALDI', '*Bağışıklık hücrelerin* onu bulur.'],
-      ['ALARM!', '*Histamin* kaşınan bir kabarcık yapar.'],
+      ['ALARM!', 'Vücudun *kaşınan* bir kabarcık yapar.'],
     ],
     end: { word: 'KAŞINTI=ALARM', sub: 'Sivrisinekler seni sever mi? *Yaz*!' },
     labels: {
-      MOSQUITO: 'SİVRİSİNEK', 'SPIT!': 'TÜKÜRÜK!', 'BLOOD': 'KAN', 'IMMUNE CELL': 'BAĞIŞIKLIK', HISTAMINE: 'HİSTAMİN',
+      MOSQUITO: 'SİVRİSİNEK', 'SPIT!': 'TÜKÜRÜK!', 'BLOOD': 'KAN', 'IMMUNE CELL': 'BAĞIŞIKLIK', 'ALARM!': 'ALARM!', 'ITCH?': 'KAŞINTI?',
       'BUMP': 'KABARCIK', NERVE: 'SİNİR', 'ITCH!': 'KAŞINTI!', 'YOUR SKIN': 'CİLDİN',
     },
     post: {
@@ -75,9 +75,9 @@ const EPISODE = {
     S.rbc = E.swarm(14, 0xff4050, 0.07, 'rbc'); scene.add(S.rbc);
     S.rbcB = Array.from({ length: 14 }, () => [R() * 7, (R() - 0.5) * 0.08, R() * 6]);
     // itch nerve (yellow) from deep right to just under the bite
-    S.nCurve = new THREE.CatmullRomCurve3([V3(1.6, -1.25, Z + 0.02), V3(1.0, -0.95, Z + 0.02), V3(0.55, -0.42, Z + 0.02), V3(0.18, -0.1, Z + 0.02)]);
-    S.nerve = new THREE.Mesh(E.faceJitter(new THREE.TubeGeometry(S.nCurve, 18, 0.03, 4), 0xe8c24a, 0.08, 7), E.mat(0, { vc: true })); scene.add(S.nerve);
-    S.spark = E.swarm(6, 0xfff27a, 0.06, 'oct'); S.spark.material.emissive.setRGB(0.8, 0.6, 0.1); scene.add(S.spark);
+    S.nCurve = new THREE.CatmullRomCurve3([V3(-1.1, -0.66, Z + 0.02), V3(-0.65, -0.55, Z + 0.02), V3(-0.32, -0.3, Z + 0.02), V3(-0.1, -0.08, Z + 0.02)]);
+    S.nerve = new THREE.Mesh(E.faceJitter(new THREE.TubeGeometry(S.nCurve, 18, 0.055, 5), 0xe8c24a, 0.08, 7), E.mat(0, { vc: true })); scene.add(S.nerve);
+    S.spark = E.swarm(6, 0xfff27a, 0.11, 'oct'); S.spark.material.emissive.setRGB(0.8, 0.6, 0.1); scene.add(S.spark);
     // the bump (dome over the bite) + red flush
     S.bump = new THREE.Mesh(E.faceJitter(new THREE.SphereGeometry(0.48, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0xf08878, 0.07, 12), E.mat(0, { vc: true }));
     S.bump.position.set(0, MQ_SKY - 0.02, Z - 0.5); scene.add(S.bump);
@@ -86,7 +86,7 @@ const EPISODE = {
     S.NS = 22; S.spit = E.swarm(S.NS, 0x9dff5a, 0.034, 'blob'); S.spit.material.emissive.setRGB(0.2, 0.4, 0.05); scene.add(S.spit);
     S.spitB = Array.from({ length: S.NS }, (_, i) => ({ at: 0.65 + i * 0.09, a: R() * Math.PI * 2, r: 0.08 + R() * 0.2, ph: R() * 6 }));
     // immune (mast) cell with histamine granules
-    S.mast = E.cell({ r: 0.2, color: 0x6a7cff, nucColor: 0x2a2e88, seed: 21, opacity: 0.95 }); S.mast.position.set(0.5, -0.62, Z + 0.05); scene.add(S.mast);
+    S.mast = E.cell({ r: 0.3, color: 0x6a7cff, nucColor: 0x2a2e88, seed: 21, opacity: 0.95 }); S.mast.position.set(0.5, -0.62, Z + 0.05); scene.add(S.mast);
     S.NG = 26; S.gran = E.swarm(S.NG, 0xffd23a, 0.035, 'oct'); S.gran.material.emissive.setRGB(0.5, 0.35, 0.0); scene.add(S.gran);
     S.granB = Array.from({ length: S.NG }, () => { const a = R() * Math.PI * 2, u = R() * 2 - 1; return { d: V3(Math.cos(a) * Math.sqrt(1 - u * u), u, Math.sin(a) * Math.sqrt(1 - u * u)), r: 0.08 + R() * 0.1, f: 0.5 + R() * 0.6, ph: R() * 6 }; });
     // ---------- mosquito (side view, head at the needle, belly up-right) ----------
@@ -135,7 +135,7 @@ const EPISODE = {
     const S = E.state, { THREE, sstep, seg, lerp, easeInOut, easeOut, easeIn, spring, noise1 } = E, Z = S.Z;
     // ---------- camera keys [t, x, y, z, lookX, lookY] ----------
     const A1 = [0.55, 0.85, 5.5, 0.55, 0.85], A1b = [0.45, 0.62, 5.0, 0.45, 0.62], LEAVE = [0.2, 0.2, 3.9, 0.2, 0.1];
-    const IN = [0.25, -0.42, 3.25, 0.25, -0.46], MID = [0.2, 0.55, 3.9, 0.2, -0.1], BACK = [0.2, 0.7, 4.4, 0.2, -0.05];
+    const IN = [0.25, -0.42, 3.25, 0.25, -0.46], MID = [0.2, 0.3, 3.6, 0.2, -0.3], BACK = [0.2, 0.4, 4.0, 0.2, -0.25];
     const K = [[0, A1], [0.5, A1], [1.1, A1b], [3.0, A1b], [6.4, A1], [7.4, A1], [8.6, IN], [13.6, IN], [14.6, MID], [18.0, MID], [20.6, BACK], [23.5, BACK]];
     let c = A1;
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((v, j) => lerp(v, P1[j], k)); break; }
@@ -186,21 +186,21 @@ const EPISODE = {
       if (t < d.at) { S.spit.set(i, 0, 0, -99, 0); return; }
       const k = easeOut(seg(t, d.at, d.at + 0.5)), r = d.r * k * (1 + 0.6 * sstep(8.6, 10.4, t));
       const x = -0.05 + Math.cos(d.a) * r * 1.3 + 0.02 * Math.sin(t * 2 + d.ph), y = MQ_VY + 0.12 + Math.sin(d.a) * r * 0.7;
-      S.spit.set(i, x, y, Z + 0.07, (0.8 + 0.4 * k) * cloudGlow * (1 - 0.5 * eaten), d.ph + t);
+      S.spit.set(i, x, y, Z + 0.07, (0.8 + 0.4 * k) * cloudGlow * (1 - 0.5 * eaten) * (1 - sstep(13.6, 15, t)), d.ph + t);
     }); S.spit.done();
     // ---------- immune cell + histamine burst (11.0) ----------
     const mIn = spring(seg(t, 8.9, 9.6), 0.4), wob = sstep(10.2, 10.95, t) * (1 - sstep(10.95, 11.05, t));
     S.mast.visible = t > 8.9;
     S.mast.scale.setScalar(Math.max(0.01, mIn * (1 + 0.12 * wob * Math.sin(t * 50)) * (1 - 0.25 * sstep(11, 11.4, t))));
-    S.mast.position.set(lerp(0.9, 0.48, easeOut(seg(t, 8.9, 10.2))), -0.5, Z + 0.05);
+    S.mast.position.set(lerp(1.0, 0.6, easeOut(seg(t, 8.9, 10.2))), -0.45, Z - 0.12);
     const burst = easeOut(seg(t, 11.0, 12.6));
     S.granB.forEach((g, i) => {
       const m = S.mast.position;
-      if (t < 11.0) { const p = g.d.clone().multiplyScalar(g.r * 0.9); S.gran.set(i, m.x + p.x, m.y + p.y, m.z + 0.12 + p.z * 0.3, S.mast.visible ? mIn : 0, g.ph + t); return; }
+      if (t < 11.0) { const p = g.d.clone().multiplyScalar(g.r * 1.5); S.gran.set(i, m.x + p.x, m.y + p.y, m.z + 0.3 + p.z * 0.1, S.mast.visible ? mIn : 0, g.ph + t); return; }
       // fly out towards the bite and the surface
       const tx = -0.05 + g.d.x * 0.6, ty = -0.12 + g.d.y * 0.25;
       const x = lerp(m.x, tx, burst * g.f) + 0.03 * Math.sin(t * 3 + g.ph), y = lerp(m.y, ty, burst * g.f) + 0.03 * Math.cos(t * 3 + g.ph);
-      S.gran.set(i, x, y, Z + 0.1, 1 - 0.4 * sstep(16, 20, t), g.ph + t * 2);
+      S.gran.set(i, x, y, Z + 0.1 + 0.3 * (1 - burst), 1 - sstep(13.6, 15, t), g.ph + t * 2);
     }); S.gran.done();
     if (t > 11.0 && t < 11.25) E.shake(0.35);
     E.flash('#ffd23a', 0.4 * Math.max(0, 1 - Math.abs(t - 11.02) / 0.14));
@@ -208,7 +208,7 @@ const EPISODE = {
     const grow = Math.max(spring(seg(t, 14.5, 15.6), 0.35) * 0.6, spring(seg(t, 15.3, 16.6), 0.35));
     const throb = 1 + 0.06 * Math.sin(t * 8) * sstep(16.6, 17, t);
     S.bump.visible = grow > 0.01;
-    S.bump.scale.set(lerp(0.4, 1, grow) * throb, Math.max(0.01, 0.42 * grow * throb), lerp(0.4, 1, grow) * throb);
+    S.bump.scale.set(lerp(0.4, 1, grow) * throb, Math.max(0.01, 0.8 * grow * throb), lerp(0.4, 1, grow) * throb);
     S.bump.material.emissive.setRGB(0.35 * grow, 0.02 * grow, 0.03 * grow);
     const fl = sstep(11.6, 13.5, t) * 0.5 + 0.5 * grow;
     S.flush.visible = false; S.flush.scale.setScalar(Math.max(0.01, 0.4 + fl)); S.flush.material.opacity = 0.25 * fl;
@@ -228,11 +228,12 @@ const EPISODE = {
     const V = (x, y, z = Z + 0.08) => new THREE.Vector3(x, y, z);
     if (t < 3.1) E.tag('MOSQUITO', S.belly[1], '#e8e4f0', 60, 3);
     if (t > 0.8 && t < 3.1) E.tag('SPIT!', V(-0.08, MQ_VY + 0.12), '#9dff5a', 70, 3);
+    if (t > 1.0 && t < 3.1) E.tag('ITCH?', V(0.95, MQ_SKY + 0.02), '#ff9a8a', -40, 3);
     if (t > 3.4 && t < 6.6) E.tag('BLOOD', S.belly[2], '#ff5060', -40, 3);
     if (t > 9.4 && t < 11.0) E.tag('IMMUNE CELL', S.mast, '#9aa8ff', 46, 3);
-    if (t > 11.1 && t < 13.6) E.tag('HISTAMINE', V(0.25, -0.15), '#ffd23a', -70, 3);
+    if (t > 11.1 && t < 13.6) E.tag('ALARM!', V(0.25, -0.15), '#ffd23a', -70, 3);
     if (t > 15.4 && t < 17.0) E.tag('BUMP', V(0, MQ_SKY + 0.25, Z - 0.1), '#ff9a8a', -46, 3);
-    if (t > 16.4 && t < 17.0) E.tag('NERVE', S.nerve, '#ffd23a', 40, 3);
+    if (t > 16.4 && t < 17.0) E.tag('NERVE', S.nCurve.getPointAt(0.5), '#ffd23a', 40, 3);
     if (t > 17.1 && t < 20.6) E.tag('ITCH!', V(0, MQ_SKY + 0.28, Z - 0.1), Math.floor(t * 6) % 2 ? '#fff27a' : '#ff5060', -50 - 6 * Math.sin(t * 12), 4);
   },
 };
