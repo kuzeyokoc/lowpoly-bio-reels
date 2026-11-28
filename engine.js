@@ -407,9 +407,13 @@ async function startReel(EP) {
   function outlineAll() {
     const add = [];
     scene.traverse(o => { if (o.isMesh && !o.userData.noOutline && o.geometry && !(o.material && o.material.transparent && o.material.opacity < 0.6) && o.geometry.attributes.position.count < 4000) add.push(o); });
-    for (const o of add) { const ln = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 25), new THREE.LineBasicMaterial({ color: 0x0b0508 })); ln.userData.noOutline = true; ln.raycast = () => {}; o.add(ln); o.userData.noOutline = true; }
+    for (const o of add) { const ln = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 38), new THREE.LineBasicMaterial({ color: 0x0b0508 })); ln.userData.noOutline = true; ln.raycast = () => {}; o.add(ln); o.userData.noOutline = true; }
   }
   if (LIMITED) outlineAll();
+  /* "pixel 3D" look (EP.pixel = 2 or 3): the 3D scene renders at 1/k resolution and is blown up with hard pixels; EP.outline adds dark edges */
+  const PIXK = EP.pixel || 1;
+  if (PIXK > 1) { glc.width = Math.round(W / PIXK); glc.height = Math.round(H / PIXK); renderer.setSize(glc.width, glc.height, false); }
+  if (EP.outline && !LIMITED) outlineAll();
 
   /* ---------- HUD ---------- */
   const CAP = EP.captions || [], CPS = EP.cps || 40, BOXX = 12, BOXW = 306;
@@ -498,7 +502,7 @@ async function startReel(EP) {
     if (shake > 0) camera.position.add(new THREE.Vector3(noise1(t * 40, 1), noise1(t * 40, 2), 0).multiplyScalar(shake * 0.25));
     camera.lookAt(camLook);
     renderer.render(scene, camera);
-    ctx.drawImage(glc, 0, 0);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(glc, 0, 0, W, H);
     ctx.drawImage(vig, 0, 0);
     if (flash) { ctx.globalAlpha = flash.a; ctx.fillStyle = flash.color; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     for (const fn of extraHUD) fn(ctx, E);
