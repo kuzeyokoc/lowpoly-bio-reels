@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reel quality check. usage: python3 qc.py out/<slug>/<slug>.mp4 [--loop] [--json]
+"""Reel quality check. usage: python3 qc.py out/<slug>/<slug>.mp4 [--loop] [--end <end card start s>] [--json]
 Measures what our retention data says matters, and writes out/<slug>/qc_opening.png (first 2 s) + qc_loop.png (last|first frame).
 Exit code 0 = pass, 1 = fail."""
 import sys, subprocess, json, pathlib, tempfile
@@ -23,7 +23,9 @@ def color_frames(mp4, times, w=180, h=320):
     return ims
 
 def main():
+    global END_START
     mp4 = sys.argv[1]; loop = '--loop' in sys.argv; od = pathlib.Path(mp4).parent
+    if '--end' in sys.argv: END_START = float(sys.argv[sys.argv.index('--end') + 1])
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], capture_output=True, text=True).stdout.strip())
     # 1) HOOK: motion in the first second (mean abs change between frames 1/6 s apart), excluding the top hook-text band
     ts = [i / 6 for i in range(7)]
@@ -31,6 +33,16 @@ def main():
     motion1 = float(np.mean([np.abs(fr[i + 1] - fr[i]).mean() for i in range(6)]))
     # how different is 1.0 s from 0 s (does anything actually happen / move in?)
     change1 = float(np.abs(fr[6] - fr[0]).mean())
+    # 1b) DEAD STRETCHES: longest run where the picture barely changes (viewers leave at the slowest part)
+    step = 0.25; tt = [i * step for i in range(int(dur / step))]
+    ff = [f[60:, :] for f in frames(mp4, tt, 90, 160)]
+    calm = [np.abs(ff[i + 1] - ff[i]).mean() < DEAD_LEVEL for i in range(len(ff) - 1)]
+    longest, run, worst_at, start = 0.0, 0, 0.0, 0
+    end_card = END_START if END_START is not None else dur
+    for i, c in enumerate(calm):
+        if c and tt[i] < end_card: run += 1
+        else: run = 0
+        if run * step > longest: longest, worst_at = run * step, tt[i] - run * step + step
     # 2) LOOP seam
     a, b = frames(mp4, [0, 'END'])
     seam = float(np.abs(a - b).mean())
@@ -44,7 +56,8 @@ def main():
     checks = {
         'hook_motion_first_second': (motion1 >= HOOK_MOTION, f'{motion1:.1f} (need >= {HOOK_MOTION})'),
         'hook_change_0_to_1s': (change1 >= HOOK_CHANGE, f'{change1:.1f} (need >= {HOOK_CHANGE})'),
-        'length': ((18 <= dur <= 26) if loop else (18 <= dur <= 32), f'{dur:.1f}s (loop 18-26, story 18-32)'),
+        'no_dead_stretch': (longest <= MAX_DEAD, f'longest calm stretch {longest:.2f}s at ~{worst_at:.1f}s (need <= {MAX_DEAD}s)'),
+        'length': ((18 <= dur <= 26) if loop else (18 <= dur <= 28), f'{dur:.1f}s (loop 18-26, story 18-28)'),
         'audio_level': (mean_db is not None and -21 <= mean_db <= -12, f'{mean_db} dB (need -21..-12)'),
     }
     if loop: checks['loop_seam'] = (seam <= 6, f'{seam:.2f} (need <= 6)')
@@ -58,6 +71,8 @@ def main():
 # calibrated on real reels: old virus opening (flopped, 52 views) = 0.9 / 4.2; Cut Stops Bleeding (41.5% swiped) = 4.3 / 6.6;
 # reels built with the new hook rules = 8-25 / 15-38.
 HOOK_MOTION, HOOK_CHANGE = 5.0, 8.0
+DEAD_LEVEL, MAX_DEAD = 1.2, 2.0   # mean pixel change per 0.25 s below which a moment counts as 'calm'; the end card is ignored
+END_START = None
 if __name__ == '__main__':
     try: main()
     except BrokenPipeError: pass

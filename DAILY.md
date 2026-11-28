@@ -42,7 +42,7 @@ All on-screen text and captions are in English.
 - If the render fails, debug and retry, up to 3 attempts.
 
 ## 5b. Quality gate (required before any upload)
-- Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` for loops). It measures motion in the first second, the 0 -> 1 s change,
+- Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` for loops, or `--end <end.start>` for stories so the end card is not counted as a dead stretch). It measures motion in the first second, the 0 -> 1 s change,
   length, audio and the loop seam, and writes `qc_opening.png` / `qc_loop.png`.
 - Then ask the `reel-reviewer` agent (`.claude/agents/reel-reviewer.md`) to review the slug. If that agent type is not available,
   start a general-purpose agent and tell it to follow `.claude/agents/reel-reviewer.md` exactly.

@@ -14,8 +14,8 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
 - Needs: python3, numpy, Pillow, playwright with chromium, ffmpeg.
 
 ## Choosing the format (mixed, chosen per topic)
-- **Story** (`loop:false`, 25–35 s, never over 38 s): a process with a clear start, crisis and resolution (immune response, clotting, digestion of a meal, a vaccine).
-  Hook 0–2.5 s, then 4–5 chapters of 4–6 s, then a short end card of about 2.5 s (`end:{start, word, sub}`).
+- **Story** (`loop:false`, about 20–25 s, never over 28 s): a process with a clear start, crisis and resolution (immune response, clotting, digestion of a meal, a vaccine).
+  Hook 0–2.5 s, then 4 chapters of 3–5 s, then a short end card of about 2 s (`end:{start, word, sub}`).
 - **Loop** (`loop:true`, 18–28 s): a cycle (heartbeat, Krebs-style cycles, the cell cycle, a breath, a neuron firing, viral replication).
   The final frame must match frame 0 exactly. Design every motion as periodic, or make the end state equal the start state. No end card.
   Chapters are fast (3–4 s each).
@@ -39,6 +39,11 @@ People decide to keep watching in the first second. Every reel must pass these r
    an enemy approaching) and the payoff comes only at the end.
 4. **Something new every 1.5–2 s.** A camera cut or push-in, a new actor, a hit, a flash, a counter jump, a tag. Never 2 s of the same shot.
 5. **Short captions.** Body at most 2 lines (about 45 characters) where possible, so viewers read fast and keep watching the animation.
+5b. **No dead stretch over 2 s.** qc.py fails any stretch where the picture barely changes for more than 2 s (end card excluded).
+   Mitosis (first new-style reel) lost viewers at ~10 s, the slow line-up step. Every step needs its own hit (snap, pull, flash,
+   counter jump, camera move); slow processes are sped up or cut, never shown at real pace.
+5c. **Keep a question open to the end.** Tease the payoff early (e.g. caption or tag "WATCH IT SPLIT ↓", a counter "STEP 1/4") so
+   people wait for it; the payoff lands in the last 3 s.
 6. **Escalate.** Bigger stakes, faster music (`tense` → `danger` → `victory`) and faster cuts toward the climax.
 7. **Satisfying payoff in the last 3 s** (a seal closes, a cell splits, the enemy explodes), then cut. No long outro.
 8. **Loops must be invisible**: the last frame flows straight into frame 0 so people rewatch without noticing.

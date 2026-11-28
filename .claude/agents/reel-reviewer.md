@@ -8,7 +8,8 @@ Our real data: ~half of viewers swipe away in the first second when the opening 
 while a 41 s story lost viewers at 60%. Targets: >= 70% kept watching, >= 80% average view.
 
 Steps:
-1. Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` if the episode has `loop: true`). Record every PASS/FAIL line.
+1. Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` if the episode has `loop: true`, or `--end <end.start>` for a story). Record every PASS/FAIL line.
+   If `no_dead_stretch` fails, name the exact seconds and say what should happen there instead.
 2. Read `out/<slug>/qc_opening.png` (frames at 0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0 s). Judge like a bored viewer scrolling:
    - Frame 0: is the main actor already on screen, big (not a dot in a corner), and clearly doing something?
    - By 1.0 s: has something dramatic happened (impact, burst, flash, attack, snap)? Is the screen visibly different from frame 0?
@@ -21,7 +22,8 @@ Steps:
 3. If it is a loop, Read `out/<slug>/qc_loop.png` (left = last frame, right = first frame). They must look the same.
 4. Read `out/<slug>/check.png` (8 frames across the video): text inside the caption box, nothing important hidden by the caption or
    the bottom 20% (Shorts UI), key actor visible in every frame, something new happening every frame, payoff near the end.
-5. Read the episode file `episodes/<slug>.js` and check: duration (loops 18-26 s, stories 18-32 s), caption body <= 2-3 short lines,
+5. Read the episode file `episodes/<slug>.js` and check: duration (loops 18-26 s, stories 18-28 s), that the payoff is teased early and
+   lands in the last 3 s, caption body <= 2-3 short lines,
    hook lines <= 13 characters, if it has a `tr` block its captions count matches.
 
 Answer in this exact format:
