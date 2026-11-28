@@ -34,11 +34,21 @@ speakers. So:
 This overrides the step-counter advice below: use STEP counters only if the topic is literally a 3-step process.
 
 ## Voiceover (English)
-VOICEOVER STATUS: OFF (owner is reviewing the test; when this says ON, every episode gets a `voice` list).
+VOICEOVER STATUS: ON (owner approved). Every episode gets a `voice` list.
 - `voice: [[t, 'text'], ...]`: short spoken lines (4-9 words each), one every ~3 s, first line at t=0.2 saying the hook.
   Plain spoken English, like explaining to a friend. The voice tells the story; captions become optional short labels.
 - Keep each line shorter than the gap to the next one (about 2.5 words per second). Music and sfx duck automatically under the voice.
 - Turkish render (`--lang tr`) gets no voice unless `tr.voice` is given.
+
+## Big, iconic, close (framing rules)
+Lesson from a successful pixel-art science Short (36K likes): one huge recognizable subject, close camera, big labels, clean background.
+(Learn the principles only; never copy another channel's video, characters or look.)
+- The main actor fills at least HALF the frame height for most of the video. Camera close; pull back only for the payoff.
+- Give the actor an iconic, detailed silhouette people recognize instantly (a virus with spikes/legs, a neuron with its long tail,
+  a heart shape), not a plain round blob. Build it from several parts if needed.
+- Background: dark and simple, low contrast, few or no drifting extras. Nothing competes with the actor.
+- Labels: BIG. Put the step / fact title large at the top (`E.hud` or the hook area) and tag parts directly on the actor
+  (`E.tag`) in large letters, rather than relying on the small caption box.
 
 ## Hook and retention (most important section)
 Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
