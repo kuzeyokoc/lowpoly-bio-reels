@@ -5,18 +5,18 @@ const EPISODE = {
   title: 'One Cell Becomes Two',
   duration: 26, loop: false, bpm: 132,
   palette: { bg1: '#0e2236', bg2: '#03070d', accent: '#ffe14d', hl: '#ff6b8a' },
-  hook: { lines: ['1 CELL', 'BECOMES 2'], start: 0.15, end: 2.6 },
-  end: { start: 23.4, word: 'MITOSIS', sub: '1 CELL BECOMES 2' },
+  hook: { lines: ['I CLONE', 'MYSELF!'], start: 0, end: 2.6 },
+  end: { start: 23.4, word: 'MITOSIS', sub: 'Now there are *two* of me!' },
   captions: [
     [4.8, 8.8, '1. COPY', 'Every *chromosome* is copied into an X.'],
     [8.8, 12.8, '2. LINE UP', 'The *chromosomes* line up in the middle.'],
     [12.8, 16.8, '3. PULL APART', '*Spindle fibres* pull the copies apart.'],
-    [16.8, 20.8, '4. SPLIT', 'A *ring* squeezes the cell in two.'],
-    [20.8, 23.3, 'DONE!', 'Each new cell gets a *full set* of DNA.'],
+    [16.8, 20.4, '4. SPLIT', 'A *ring* squeezes the cell in two.'],
+    [20.2, 23.3, 'DONE!', 'Both get *all* the DNA.'],
   ],
   music: [[0, 'mystery'], [2.4, 'bright'], [4.8, 'mystery'], [8.8, 'tense'], [12.8, 'danger'], [16.8, 'tense'], [19.6, 'victory'], [21.9, 'bright']],
   cues: [[0.1, 'whoosh'], [0.7, 'bubble'], [1.1, 'whoosh'], [1.5, 'bubble'], [1.9, 'rise'], [2.35, 'zap'],
-         [2.9, 'split'], [3.0, 'pop'], [3.15, 'pop'], [3.3, 'pop'], [3.45, 'pop'], [5.4, 'sparkle'], [8.9, 'fizzle'], [9.4, 'whoosh'],
+         [0.1, 'boom'], [0.5, 'whoosh'], [5.0, 'split'], [5.1, 'pop'], [5.25, 'pop'], [5.4, 'pop'], [5.55, 'pop'], [5.6, 'sparkle'], [8.9, 'fizzle'], [9.4, 'whoosh'],
          [10.1, 'zap'], [11.8, 'click'], [13.4, 'rise'], [14.8, 'punch'], [16.1, 'whoosh'], [16.5, 'zap'], [17.0, 'thud'], [18.0, 'rise'],
          [19.3, 'split'], [19.6, 'victory'], [21.4, 'whoosh']],
   post: {
@@ -75,9 +75,9 @@ function pixelNucleus(E, S, t) {
   E.cam(0, 0, 12, 0, 0, 0); S.st.show(true);
   E.flash('#ffffff', 0.9 * (1 - sstep(0, 0.35, t)));
   const zoom = lerp(2.0, 1, easeOut(seg(t, 0, 1.8))) * lerp(1, 0.22, easeInOut(seg(t, 12.8, 14.2)));   // pull out at the start, zoom out at the end
-  const copy = spring(seg(t, 0.5, 1.4), 0.4), gone = seg(t, 6.4, 7.6), line = easeInOut(seg(t, 6.6, 9.4));
+  const copy = spring(seg(t, 2.6, 3.4), 0.4), gone = seg(t, 6.4, 7.6), line = easeInOut(seg(t, 6.6, 9.4));
   const fib = sstep(7.6, 8.4, t), pull = easeInOut(seg(t, 11.0, 13.0));
-  const CX = 60, CY = 92, Z = (x, y) => [CX + x * zoom, CY + y * zoom], poleX = 50;
+  const CX = 60, CY = 84, Z = (x, y) => [CX + x * zoom, CY + y * zoom], poleX = 50;
   S.st.draw(p => {
     p.clear('#120a26');
     S.pdots.forEach(([x, y, s], i) => p.px(CX + (x - CX) * zoom, CY + (((y + t * (2 + 3 * s)) % 214) - CY) * zoom, s > .6 ? '#2a1a4a' : '#1e1238'));
@@ -113,11 +113,11 @@ function pixelNucleus(E, S, t) {
       }
     }
   });
-  if (t > 0.5 && t < 0.8) E.shake(0.15);
-  E.flash('#ffffff', 0.3 * Math.sin(Math.PI * seg(t, 0.5, 0.8)) + 0.9 * sstep(14.0, 14.2, t));
+  if (t > 2.6 && t < 2.9) E.shake(0.18);
+  E.flash('#ffffff', 0.3 * Math.sin(Math.PI * seg(t, 2.6, 2.9)) + 0.9 * sstep(14.0, 14.2, t));
   if (t > 12.3 && t < 12.6) E.shake(0.2);
-  if (t > 2.8 && t < 5.8) E.tag('CHROMOSOME', S.st.world(60 + S.phome[1][0], 92 + S.phome[1][1] - 10), '#ffe14d', -40);
-  if (t > 8.6 && t < 12.2) E.tag('SPINDLE FIBRES', S.st.world(60 + 30, 92 - 8), '#ffffff', -60);
+  if (t > 2.8 && t < 5.8) E.tag('CHROMOSOME', S.st.world(60 + S.phome[1][0], 84 + S.phome[1][1] - 10), '#ffe14d', -40);
+  if (t > 8.6 && t < 12.2) E.tag('SPINDLE FIBRES', S.st.world(60 + 8, 84 - 10), '#ffffff', -60);
   if (t > 2.4) E.counter('STEP', Math.min(4, 1 + Math.floor((t - 2.4) / 4)) + '/4', '#ffe14d');
 }
 

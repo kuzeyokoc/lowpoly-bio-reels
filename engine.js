@@ -307,7 +307,8 @@ async function startReel(EP) {
     const items = kinds.map((k, i) => {
       const z = -1.2 - i * 0.62, a = R() * Math.PI * 2, rr = 0.75 + R() * 0.9;
       const size = { mito: 0.9, er: 1.1, golgi: 0.85, lyso: 0.35, vesicle: 0.25 }[k] * (0.8 + R() * 0.4);
-      return add(k, size, Math.cos(a) * rr, Math.sin(a) * rr * 1.4, z, 10 + i);
+      let y = Math.sin(a) * rr * 1.4; if (y > 0.25) y = -y * 0.7;   // keep the hook-text band (top of the frame) clear
+      return add(k, size, Math.cos(a) * rr * 1.2, y, z, 10 + i);
     });
     const ribos = []; for (let i = 0; i < 40; i++) { const a = R() * Math.PI * 2, rr = 0.6 + R() * 1.6; ribos.push(add('ribo', 0.09, Math.cos(a) * rr * 0.8, Math.sin(a) * rr * 1.3, -0.8 - R() * 9, 50 + i)); }
     const nuc = add('nucleus', 3.4, 0, 0, -10.4, 3); nuc.rotation.z = 0.2;
@@ -316,8 +317,10 @@ async function startReel(EP) {
     const dv = { group: grp, items, nuc, mem, inner,
       update(k) {
         // accelerate in, with a gentle corkscrew so the organelles slide past on all sides
-        const e = k < 0.75 ? 0.62 * Math.pow(k / 0.75, 1.6) : 0.62 + 0.38 * easeOut((k - 0.75) / 0.25);
-        const z = lerp(10, -11.5, e), sw = Math.sin(k * 5) * 0.12 * (1 - k);
+        // starts close on the membrane and BURSTS through it at k~0.2 (~0.5 s of a 2.4 s dive), then races to the nucleus
+        const z = k < 0.2 ? lerp(11, -0.4, easeIn(k / 0.2)) : lerp(-0.4, -11.5, Math.pow((k - 0.2) / 0.8, 2.4)), sw = Math.sin(k * 5) * 0.12 * (1 - k);   // slow middle, very fast through the nucleus
+        if (k < 0.1) E.shake(0.12);   // frame 0: whole cell, full colour, already shaking as we rush at it
+        if (k > 0.19 && k < 0.27) { E.flash(THREED ? '#ff8fb1' : '#ffc4d6', 0.55 * (1 - (k - 0.19) / 0.08)); E.shake(0.3); }
         grp.visible = true;
         if (THREED) items.forEach((m, i) => { m.rotation.x = k * 3 * m.userData.spin; m.rotation.y = k * 4 * m.userData.spin; });
         const inside = z < nuc.position.z; inner.visible = inside; chrom.visible = inside;
@@ -404,11 +407,11 @@ async function startReel(EP) {
   const hook = EP.hook || null;   // {lines:['ONE CELL','GOES ROGUE'], colors:[...], start, end}
   function drawHook(t) {
     if (!hook) return;
-    const a = sstep(hook.start ?? 0.15, (hook.start ?? 0.15) + 0.35, t) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));
+    const a = ((hook.start ?? 0.15) <= 0.001 ? 1 : sstep(hook.start, hook.start + 0.35, t)) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));   // start:0 = visible on frame 0
     if (a <= 0) return;
     hook.lines.forEach((ln, i) => {
       let sc = 4; while (textW(ln, sc) > W - 24 && sc > 2) sc--;
-      const pop = backOut(seg(t, (hook.start ?? 0.15) + i * 0.18, (hook.start ?? 0.15) + i * 0.18 + 0.35));
+      const pop = (hook.start ?? 0) <= 0.001 ? 1 : backOut(seg(t, (hook.start ?? 0) + i * 0.08, (hook.start ?? 0) + i * 0.08 + 0.15));   // start:0 -> line 1 is already there on frame 0
       if (pop <= 0) return;
       const y = 92 + i * (sc * 7 + 10) + Math.round((1 - a) * -20);
       const col = (hook.colors && hook.colors[i]) || (i ? P.accent : P.text);
@@ -478,6 +481,9 @@ async function startReel(EP) {
     tags = []; counter = null; flash = null; shake = 0; extraHUD = [];
     camPos.set(0, 0, 12); camLook.set(0, 0, 0);
     EP.update(E, t);
+    if (END && !EP.loop && END.punch !== false) {   // end card lands with a hit, not a fade
+      const k = t - (END.start + 0.2); if (k > 0 && k < 0.3) { E.flash(P.accent, 0.35 * (1 - k / 0.3)); E.shake(0.18); }
+    }
     camera.position.copy(camPos);
     if (shake > 0) camera.position.add(new THREE.Vector3(noise1(t * 40, 1), noise1(t * 40, 2), 0).multiplyScalar(shake * 0.25));
     camera.lookAt(camLook);
