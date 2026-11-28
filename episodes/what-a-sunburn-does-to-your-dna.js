@@ -96,7 +96,7 @@ const EPISODE = {
     S.weld = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.07), E.mat(0xffffff, { emissive: 0xc890ff }));
     S.helix.add(S.weld);
     // UV photons (a wavy streak of diamonds)
-    S.NP = 12; S.uv = E.swarm(S.NP, 0xd8a8ff, 0.09, 'oct'); S.uv.material.emissive.setRGB(0.6, 0.3, 0.9); scene.add(S.uv);
+    S.NP = 12; S.uv = E.swarm(S.NP, 0xd8a8ff, 0.18, 'oct'); S.uv.material.emissive.setRGB(0.6, 0.3, 0.9); scene.add(S.uv);
     S.uvHead = new THREE.Object3D(); scene.add(S.uvHead);
     // impact ring
     S.ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.6, 18), E.mat(0xffffff, { opacity: 0.8, emissive: 0xffffff, extra: { side: THREE.DoubleSide } }));
@@ -132,14 +132,14 @@ const EPISODE = {
     const alarm = pulse(t, 4.6, 0.5) + pulse(t, 5.8, 0.5);
     // ---------- enzyme path ----------
     const enzIn = easeOut(seg(t, 6.8, 7.5)), enzOut = easeIn(seg(t, SB_CUT + 0.1, SB_CUT + 1.0));
-    const ex = lerp(2.6, 0.8, enzIn) + 2.2 * enzOut, ey = yD + 0.9 * enzOut;
+    const ex = lerp(2.2, 0.6, enzIn) + 2.2 * enzOut, ey = yD + 0.9 * enzOut;
     const bite = t < SB_CUT ? 0.35 + 0.1 * Math.sin(t * 9) * sstep(7.5, 7.7, t) - 0.3 * sstep(SB_CUT - 0.15, SB_CUT, t) : 0.05;
     S.enz.visible = t > 6.8 && t < SB_CUT + 1.0;
     S.enz.position.set(ex, ey, 0.5); S.enz.rotation.y = -0.4;
     S.jawT.position.y = bite * 0.5; S.jawB.position.y = -bite * 0.5;
     // ---------- helix ----------
     const v = new THREE.Vector3();
-    const kinkX = (i) => 0.45 * dmg * Math.exp(-Math.pow(i - (S.DMG + 0.5), 2) / 2.5);
+    const kinkX = (i) => 0.32 * dmg * Math.exp(-Math.pow(i - (S.DMG + 0.5), 2) / 2.5);
     const pos = (i, strand) => {
       const th = i * 0.62 + spin + (strand ? Math.PI * 0.78 : 0);
       return [S.RAD * Math.cos(th) + kinkX(i), yOf(i), S.RAD * Math.sin(th)];
@@ -152,7 +152,7 @@ const EPISODE = {
       if (i === S.DMG) ya += 0.07 * dmg; if (i === S.DMG + 1) ya -= 0.07 * dmg;
       let sA = 1, off = [0, 0, 0];
       if (cut(i)) {
-        if (t >= SB_CUT && t < 9.2) { off = [ex - 0.8, ey - yD, 0]; sA = 1 - away; }   // carried off by the enzyme
+        if (t >= SB_CUT && t < 9.2) { off = [ex - 0.6, ey - yD, 0]; sA = 1 - away; }   // carried off by the enzyme
         else if (t >= 9.2) sA = grow(i);
       }
       const mid = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2];
@@ -198,7 +198,7 @@ const EPISODE = {
     if (t < SB_HIT) u = (t + (SB_D - SB_UV2)) / (SB_D - SB_UV2 + SB_HIT);
     else if (t >= SB_UV2) u = (t - SB_UV2) / (SB_D - SB_UV2 + SB_HIT);
     const target = pos(S.DMG + 0.5, 0); target[1] = yD;
-    const src = [1.9, 3.4, 0.6];
+    const src = [2.3, 1.25, 0.8];
     for (let k = 0; k < S.NP; k++) {
       const q = u - k * 0.045;
       if (u < 0 || q < 0 || q > 1) { S.uv.set(k, 0, 0, -99, 0); continue; }
@@ -228,7 +228,7 @@ const EPISODE = {
     S.speckB.forEach((b, i) => S.specks.set(i, b[0] + 0.12 * Math.sin(spin + b[3]), b[1] + 0.12 * Math.sin(2 * spin + b[3]), b[2], 1, b[3])); S.specks.done();
     // ---------- camera (keyframes equal at 0 and D) ----------
     const A = [0, 0.45, 6.0], IN = [0.1, yD, 4.4];
-    const K = [[0, A], [SB_HIT, A], [1.1, IN], [3.2, [0.15, yD + 0.05, 4.7]], [3.8, [-0.1, 0.4, 5.4]], [6.6, [0.05, 0.42, 5.2]], [7.4, [0.45, yD, 4.9]], [SB_CUT, [0.35, yD, 4.4]], [9.1, [0.1, yD, 4.8]], [SB_FIX, [0, 0.42, 5.0]], [12.4, [-0.1, 0.45, 5.6]], [SB_D, A]];
+    const K = [[0, A], [SB_HIT, A], [1.1, IN], [3.2, [0.15, yD + 0.05, 4.7]], [3.8, [0.4, 0.4, 5.4]], [6.6, [0.45, 0.42, 5.2]], [7.4, [0.55, yD, 5.0]], [SB_CUT, [0.55, yD, 4.8]], [9.1, [0.1, yD, 4.8]], [SB_FIX, [0, 0.42, 5.0]], [12.4, [-0.1, 0.45, 5.6]], [SB_D, A]];
     let c = A;
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((vv, j) => lerp(vv, P1[j], k)); break; }
     E.cam(c[0] + 0.05 * Math.sin(spin), c[1] + 0.03 * Math.sin(2 * spin), c[2], c[0], c[1], 0);
@@ -244,7 +244,7 @@ const EPISODE = {
     // ---------- tags ----------
     const V = (x, y, z = 0.6) => new THREE.Vector3(x, y, z);
     if (t < SB_HIT || t > SB_UV2 + 0.3) E.tag('YOUR DNA', V(-0.55, yOf(9)), '#ffffff', -20, 3);
-    if (u >= 0 && u < 1) E.tag('UV', S.uvHead, Math.floor(t * 8) % 2 ? '#ffffff' : '#c890ff', -30, 4);
+    if (u >= 0 && u < 1 && S.uvHead.position.y < 1.15) E.tag('UV', S.uvHead, Math.floor(t * 8) % 2 ? '#ffffff' : '#c890ff', -30, 4);
     if (t > SB_HIT + 0.1 && t < 3.3) E.tag('STUCK!', S.weld, Math.floor(t * 8) % 2 ? '#ffffff' : '#ff9a3c', -70 - 8 * Math.sin(t * 14), 4);
     if (t > 4.5 && t < 6.6) E.tag('DAMAGE!', S.weld, Math.floor(t * 6) % 2 ? '#ff5060' : '#ffffff', -60, 3);
     if (t > 7.0 && t < SB_CUT) E.tag('REPAIR CREW', S.enz, '#5cff9a', -60, 3);
