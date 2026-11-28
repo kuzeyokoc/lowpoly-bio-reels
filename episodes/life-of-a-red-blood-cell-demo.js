@@ -18,13 +18,13 @@ const EPISODE = {
     [19.4, 23.6, 'RECYCLED', 'Its *iron* builds a new one.'],
   ],
   voice: [
-    [0.2, 'This cell lives one hundred twenty days.'],
+    [0.2, 'This cell has one hundred twenty days to live.'],
     [3.4, 'It squeezes out into your blood.'],
     [6.7, 'In the lungs it grabs oxygen.'],
     [10.0, 'Then it laps your body, day after day.'],
     [15.3, 'Old and stiff, it gets eaten.'],
     [19.5, 'But its iron goes back home.'],
-    [22.6, 'And builds the next one. Comment your age!'],
+    [22.6, 'And builds the next one.'],
   ],
   music: [[0, 'bright'], [3.2, 'calm'], [6.4, 'bright'], [9.8, 'tense'], [15.0, 'danger'], [19.2, 'mystery'], [23.5, 'bright']],
   cues: [
@@ -40,7 +40,7 @@ const EPISODE = {
 
   setup(E) {
     const { THREE, scene, rng } = E, S = E.state, R = rng(11);
-    scene.fog = new THREE.Fog(0x12040a, 3, 11);
+    scene.fog = new THREE.Fog(0x12040a, 4, 15);
     // ---------- the journey path (closed loop) ----------
     const P = [[0, 0, 0], [3, 2, -1], [5.5, 5, 0], [3.5, 8.5, 1], [-1, 9.5, 0], [-5, 7.5, -1.2], [-7, 3.5, 0], [-6, -1, 1], [-3, -2.8, 0]];
     S.curve = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p)), true);
@@ -48,17 +48,21 @@ const EPISODE = {
     const at = (u) => S.curve.getPointAt(((u % 1) + 1) % 1);
     S.at = at;
     // ---------- vessel (we ride inside it) ----------
-    const tg = E.faceJitter(new THREE.TubeGeometry(S.curve, 220, 1.25, 9, true), 0xb8404e, 0.12, 3);
-    S.vessel = new THREE.Mesh(tg, E.mat(0, { vc: true, emissive: 0x2a0610, extra: { side: THREE.BackSide } })); scene.add(S.vessel);
+    const tg = E.faceJitter(new THREE.TubeGeometry(S.curve, 260, 1.7, 10, true), 0xb8404e, 0.12, 3);
+    S.vessel = new THREE.Mesh(tg, E.mat(0, { vc: true, emissive: 0x2a0610, opacity: 0.35, extra: { side: THREE.BackSide, depthWrite: false } })); scene.add(S.vessel);
     // ---------- crowd of red cells flowing ----------
-    S.NC = 90; S.crowd = E.swarm(S.NC, 0xd8323c, 0.17, 'rbc'); scene.add(S.crowd);
-    S.cb = Array.from({ length: S.NC }, () => ({ u: R(), a: 0.9 + 1.2 + R() * 3.9, r: 0.55 + R() * 0.55, sp: R() * 6 }));
+    S.NC = 160; S.crowd = E.swarm(S.NC, 0xd8323c, 0.17, 'rbc'); scene.add(S.crowd);
+    S.cb = Array.from({ length: S.NC }, () => ({ u: R(), a: 0.9 + 1.0 + R() * 4.3, r: 0.5 + R() * 1.0, sp: R() * 6 }));
     // ---------- marrow nest at u=0: stem cells + bone struts ----------
     S.nest = new THREE.Group(); scene.add(S.nest);
-    for (let i = 0; i < 12; i++) { const b = E.blob(0.26 + R() * 0.12, i % 3 ? 0x9a4a8c : 0xc4609a, { seed: 20 + i }); S.nest.add(b); b.userData.k = [R() * 6.28, 0.75 + R() * 0.35, (R() - 0.5) * 0.5]; }
+    for (let i = 0; i < 12; i++) { const b = E.blob(0.3 + R() * 0.12, i % 3 ? 0x9a4a8c : 0xc4609a, { seed: 20 + i }); S.nest.add(b); b.userData.k = [R() * 6.28, 0.75 + R() * 0.35, (R() - 0.5) * 0.5]; }
     for (let i = 0; i < 5; i++) { const s = E.tube(0.12, 2.4, 0xeadfc4, 5, { seed: 40 + i }); S.nest.add(s); s.userData.k = [R() * 6.28, 1.0, (R() - 0.5) * 0.8]; s.rotation.set(R() * 3, R() * 3, R() * 3); }
     // ---------- lung: alveolus bubble next to the vessel at u=0.3 ----------
-    S.alv = E.blob(1.1, 0x9fd8ff, { seed: 60, opacity: 0.45, emissive: 0x10304a }); scene.add(S.alv);
+    S.alv = new THREE.Group(); scene.add(S.alv);
+    for (let i = 0; i < 9; i++) { const b = E.blob(0.75 + R() * 0.35, i % 2 ? 0xffa8b8 : 0xf28aa0, { seed: 60 + i, emissive: 0x200810 }); b.position.set((R() - 0.5) * 2.6, (R() - 0.5) * 2.6, (R() - 0.5) * 1.6); S.alv.add(b); }
+    // vessel wall detail: flat lining cells + platelets
+    S.NW = 220; S.wall = E.swarm(S.NW, 0xc85866, 0.22, 'flat'); scene.add(S.wall); S.wb = Array.from({ length: S.NW }, () => [R(), R() * 6.28]);
+    S.NP = 40; S.plt = E.swarm(S.NP, 0xf0d8a0, 0.06, 'blob'); scene.add(S.plt); S.pb = Array.from({ length: S.NP }, () => [R(), R() * 6.28, 0.3 + R() * 1.1]);
     S.NO = 14; S.o2 = E.swarm(S.NO, 0x7fe8ff, 0.045, 'oct'); S.o2.material.emissive.setRGB(0.3, 0.6, 0.7); scene.add(S.o2);
     // ---------- spleen macrophage at u=0.75 ----------
     S.mac = E.blob(0.7, 0x8a6ad0, { seed: 70, lumpy: 0.18, emissive: 0x120a28 }); scene.add(S.mac);
@@ -83,7 +87,7 @@ const EPISODE = {
     const fu = key([[0, 0], [1.4, 0], [3.6, 0.15], [6.6, 0.29], [9.4, 0.31], [15.0, 0.71], [16.4, 0.745], [19.0, 0.755], [24.2, 1.0], [RB_D, 1.0]]);
     const heroU = Math.min(fu, 0.75);
     // ---------- camera: a little behind the focus, off-centre in the vessel ----------
-    const cp = side(fu - 0.05, 0.9, 0.75), look = side(fu, 0, 0.05);
+    const cp = side(fu - 0.085, 0.9, 1.05), look = side(fu, 0, 0.05);
     E.cam(cp.x, cp.y, cp.z, look.x, look.y, look.z);
     // ---------- marrow nest ----------
     S.nest.children.forEach((c, i) => { const [a, r, du] = c.userData.k; const p = side(du * 0.04, a, r); c.position.copy(p); if (c.isMesh && i < 12) c.scale.setScalar(1 + 0.05 * Math.sin(t * 2 * Math.PI / RB_D * 3 + i)); });
@@ -111,7 +115,9 @@ const EPISODE = {
     if (t > 0.6 && t < 0.9) E.shake(0.6 * (1 - seg(t, 0.6, 0.9)));
     E.flash('#ffe0e8', 0.4 * Math.max(0, 1 - Math.abs(t - 0.62) / 0.12));
     // ---------- lung + oxygen ----------
-    S.alv.position.copy(side(0.3, 2.4, 1.9)); S.alv.scale.setScalar(1 + 0.08 * Math.sin(t * 3));
+    S.alv.position.copy(side(0.31, 0.9 + Math.PI, 2.5)); S.alv.scale.setScalar(1 + 0.08 * Math.sin(t * 2 * Math.PI / RB_D * 8));
+    for (let i = 0; i < S.NW; i++) { const [u, a] = S.wb[i], p = side(u, a, 1.62); S.wall.set(i, p.x, p.y, p.z, 1, a); } S.wall.done();
+    for (let i = 0; i < S.NP; i++) { const [u, a, r] = S.pb[i], p = side(u + 2 * t / RB_D, a, r); S.plt.set(i, p.x, p.y, p.z, 1, t * 2 * Math.PI / RB_D * 3 + a); } S.plt.done();
     for (let i = 0; i < S.NO; i++) { const k = seg(t, 6.8 + i * 0.1, 7.8 + i * 0.1); const a = S.alv.position, h = S.hero.position; S.o2.set(i, lerp(a.x, h.x, k) + 0.3 * Math.sin(i * 3), lerp(a.y, h.y, k) + 0.3 * Math.cos(i * 5) * (1 - k), lerp(a.z, h.z, k), k > 0 && k < 1 ? 1 : 0, t * 3); }
     S.o2.done();
     // ---------- macrophage ----------
@@ -122,7 +128,7 @@ const EPISODE = {
     for (let i = 0; i < S.NI; i++) { const k = seg(t, 18.6, 19.2), vis = t > 18.6 && t < 25.0; const u = fu + 0.006 * Math.sin(i * 2 + t * 4); const p = side(u, i * 1.25 + t, 0.18 * k + 0.04); const m = t > 24.2 ? 1 - seg(t, 24.4, 25.0) : 1; S.iron.set(i, p.x, p.y, p.z, vis ? k * m : 0, t * 4 + i); }
     S.iron.done();
     // ---------- callout tags + day counter ----------
-    if (t < 3.2) E.tag(t < 0.6 ? 'NUCLEUS' : 'NUCLEUS OUT!', S.nuc, '#e0b0ff', -26);
+    if (t < 0.6 || t > 24.4) E.tag('NUCLEUS', S.nuc, '#e0b0ff', 30);
     if (t > 1.0 && t < 5.5) E.tag('NEW RED CELL', S.hero, '#ff9aa0', -30);
     if (t > 5.8 && t < 9.6) E.tag('LUNG', S.alv, '#9fe8ff', -30);
     if (t > 6.8 && t < 9.4) E.tag('OXYGEN', S.hero, '#7fe8ff', -30);
