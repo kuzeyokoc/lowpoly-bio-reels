@@ -77,10 +77,17 @@
       "date": "2026-11-28",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=mHmCjquEFC4"
+    },
+    {
+      "slug": "what-a-sunburn-does-to-your-dna",
+      "title": "The Sun Glues Your DNA Together",
+      "date": "2026-11-28",
+      "format": "loop",
+      "youtube": null,
+      "experiment": "short-loop"
     }
   ],
   "queue": [
-    "What a sunburn does to your DNA",
     "Brain freeze: why ice cream hurts your head",
     "How caffeine tricks your brain",
     "Why yawning is contagious",
@@ -112,11 +119,6 @@
     "Tardigrades: how they survive almost anything"
   ],
   "experiments": [
-    {
-      "after_utc": "2026-11-28T14:30:00Z",
-      "name": "short-loop",
-      "do": "Make a 12-15 s seamless loop with ONE fact, 3-4 voice lines, at most 2 captions. qc.py length limits do not apply to this reel (12-15 s is intended)."
-    },
     {
       "after_utc": "2026-11-28T16:30:00Z",
       "name": "turkish",
