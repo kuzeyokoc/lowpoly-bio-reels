@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render a lowpoly bio reel.
-usage: python3 render.py episodes/<slug>.js [--preview]   (--preview = only 4 check frames, no video)
+usage: python3 render.py episodes/<slug>.js [--preview] [--lang tr]   (--preview = only check frames, no video; --lang tr = Turkish text from the episode's `tr` block, output out/<slug>-tr/)
 outputs out/<slug>/: <slug>.mp4 (1080x1920 30fps), <slug>.html (interactive, offline), <slug>.web.html (CDN three, for the Studio artifact), thumb.png, post.txt, check.png
 """
 import sys, os, base64, json, subprocess, pathlib
@@ -30,9 +30,10 @@ __EPISODE__
 startReel(EPISODE);
 </script></body></html>'''
 
-def build_html(ep_path, audio_dataurl=None, cdn=False):
+def build_html(ep_path, audio_dataurl=None, cdn=False, lang=None):
     three = None if cdn else base64.b64encode((KIT / 'vendor/three.module.min.js').read_bytes()).decode()
     ep = pathlib.Path(ep_path).read_text()
+    if lang: ep += f'\nEPISODE.__lang = {json.dumps(lang)};\n'
     title = 'Lowpoly Bio Reel'
     page = PAGE.replace('data:text/javascript;base64,__THREE__', 'https://unpkg.com/three@0.160.0/build/three.module.min.js') if cdn else PAGE.replace('__THREE__', three)
     return (page.replace('__ENGINE__', (KIT / 'engine.js').read_text())
@@ -40,9 +41,10 @@ def build_html(ep_path, audio_dataurl=None, cdn=False):
 
 def main():
     ep_path = sys.argv[1]; preview = '--preview' in sys.argv
-    slug = pathlib.Path(ep_path).stem
+    lang = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else None
+    slug = pathlib.Path(ep_path).stem + (f'-{lang}' if lang else '')
     od = KIT / 'out' / slug; od.mkdir(parents=True, exist_ok=True)
-    tmp = od / '_render.html'; tmp.write_text(build_html(ep_path))
+    tmp = od / '_render.html'; tmp.write_text(build_html(ep_path, lang=lang))
     with sync_playwright() as p:
         br = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = br.new_page(viewport={'width': 400, 'height': 700})
@@ -80,10 +82,10 @@ def main():
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(mp4_silent), '-i', str(wav), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', str(mp4)], check=True)
     m4a = od / '_a.m4a'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-c:a', 'aac', '-b:a', '96k', str(m4a)], check=True)
-    (od / f'{slug}.html').write_text(build_html(ep_path, 'data:audio/mp4;base64,' + base64.b64encode(m4a.read_bytes()).decode()))
-    (od / f'{slug}.web.html').write_text(build_html(ep_path, 'data:audio/mp4;base64,' + base64.b64encode(m4a.read_bytes()).decode(), cdn=True))  # for the Studio artifact (CSP-safe)
+    (od / f'{slug}.html').write_text(build_html(ep_path, 'data:audio/mp4;base64,' + base64.b64encode(m4a.read_bytes()).decode(), lang=lang))
+    (od / f'{slug}.web.html').write_text(build_html(ep_path, 'data:audio/mp4;base64,' + base64.b64encode(m4a.read_bytes()).decode(), cdn=True, lang=lang))  # for the Studio artifact (CSP-safe)
     post = meta.get('post') or {}
-    (od / 'post.txt').write_text((post.get('caption', '') + '\n\n' + ' '.join(post.get('hashtags', [])) + '\n\nSources:\n' + '\n'.join(post.get('sources', []))).strip() + '\n')
+    (od / 'post.txt').write_text((post.get('caption', '') + '\n\n' + ' '.join(post.get('hashtags', [])) + ('\n\nKaynaklar:\n' if lang == 'tr' else '\n\nSources:\n') + '\n'.join(post.get('sources', []))).strip() + '\n')
     for f in [tmp, mp4_silent, wav, m4a]: f.unlink(missing_ok=True)
     print('DONE', mp4, f'{D}s')
 

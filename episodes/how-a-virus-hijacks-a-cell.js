@@ -3,21 +3,21 @@
 // Progeny #0 is the same mesh as the incoming virus and flies back to the start pose by t=24 -> seamless loop.
 const EPISODE = {
   slug: 'how-a-virus-hijacks-a-cell',
-  title: 'How a Virus Hijacks a Cell',
-  duration: 24, loop: true, bpm: 128,
+  title: 'This Virus Turns Your Cell Into a Factory',
+  duration: 21.5, loop: true, bpm: 128,
   palette: { bg1: '#0f2a2a', bg2: '#03090b', accent: '#b8ff3a', hl: '#ffe14d' },
-  hook: { lines: ['THIS VIRUS', 'HIJACKS CELLS'], start: 0.15, end: 3.2 },
+  hook: { lines: ['YOUR CELL', 'GETS HIJACKED'], start: 0.1, end: 2.6 },
   captions: [
-    [3.3, 7.0, '1. ATTACH', 'Its spikes lock onto *receptors* on the cell, like a key in a lock.'],
-    [7.0, 10.6, '2. ENTER', 'The cell pulls it in. Its coat breaks and frees its *genome*.'],
-    [10.6, 14.4, '3. COPY', 'The cell\'s supplies are used to copy the *genome* again and again.'],
-    [14.4, 18.0, '4. BUILD', 'The cell\'s own *ribosomes* are hijacked to build *virus parts*.'],
-    [18.0, 21.6, '5. ASSEMBLE', 'Parts snap together into *new viruses* that *bud* out of the cell.'],
-    [21.6, 23.9, '6. REPEAT', 'Each one hunts a *new cell*.'],
+    [2.6, 3.7, '1. ATTACH', 'Spikes lock onto *receptors*, like a key.'],
+    [3.7, 7.3, '2. ENTER', 'The cell pulls it in. Its coat breaks and frees its *genome*.'],
+    [7.3, 11.1, '3. COPY', 'The cell\'s supplies are used to copy the *genome* again and again.'],
+    [11.1, 14.7, '4. BUILD', 'The cell\'s own *ribosomes* are hijacked to build *virus parts*.'],
+    [14.7, 18.3, '5. ASSEMBLE', 'Parts snap together into *new viruses* that *bud* out of the cell.'],
+    [18.3, 20.6, '6. REPEAT', 'Each one hunts a *new cell*.'],
   ],
-  music: [[0, 'mystery'], [3.3, 'tense'], [7, 'mystery'], [10.6, 'danger'], [18, 'tense'], [21.6, 'mystery']],
-  cues: [[4.8, 'click'], [4.85, 'zap'], [7.1, 'gulp'], [8.0, 'whoosh'], [9.0, 'pop'], [9.15, 'fizzle'], [9.7, 'chime'],
-         [14.5, 'rise'], [18.1, 'whoosh'], [18.9, 'sparkle'], [21.2, 'whoosh'], [23.3, 'drop']],
+  music: [[0, 'tense'], [3.7, 'mystery'], [7.3, 'danger'], [14.7, 'tense'], [18.3, 'mystery'], [20.7, 'tense']],
+  cues: [[0.05, 'whoosh'], [0.9, 'alarm'], [1.50, 'click'], [1.55, 'zap'], [3.80, 'gulp'], [4.70, 'whoosh'], [5.70, 'pop'], [5.85, 'fizzle'], [6.40, 'chime'],
+         [11.20, 'rise'], [14.80, 'whoosh'], [15.60, 'sparkle'], [17.90, 'whoosh'], [20.00, 'drop']],
   post: {
     caption: 'A virus can\'t copy itself. It docks on a receptor, gets pulled inside, sheds its coat and turns the cell into a factory: the cell\'s supplies copy its genome, the cell\'s ribosomes build its parts, and new viruses bud out to find the next cell. Here is the whole cycle in low-poly.',
     hashtags: ['#reels', '#shorts', '#biology', '#lowpoly', '#virus', '#virology', '#microbiology', '#cellbiology', '#scienceexplained', '#3danimation'],
@@ -77,7 +77,11 @@ const EPISODE = {
     S.protD = Array.from({ length: S.NP }, (_, i) => ({ r: (i * 7) % 16, tb: 14.6 + i * 0.1, j: i % 6, ox: (R() - 0.5) * 0.36, oy: (R() - 0.5) * 0.36, rot: R() * 6 }));
   },
 
-  update(E, t) {
+  update(E, tv) {
+    // re-timed for a stronger hook: the video starts as the virus is already flying in (old t=3.3) and the old 3.3 s idle
+    // opening is squeezed into the last 0.8 s, so the loop still closes seamlessly.
+    const t = tv < 20.7 ? tv + 3.3 : (tv - 20.7) * (3.3 / 0.8);
+    if (tv > 1.45 && tv < 1.8) E.shake(0.25);
     const S = E.state, { sstep, seg, easeInOut, easeOut, easeIn, backOut, lerp, THREE } = E;
     const TAU = Math.PI * 2, C = S.C;
     const per = (k, ph = 0) => Math.sin(TAU * k * t / 24 + ph);
@@ -182,7 +186,7 @@ const EPISODE = {
 
     // ---- tags
     const V = (x, y, z = 0.2) => new THREE.Vector3(x, y, z);
-    if (t > 3.6 && t < 6.8) { E.tag('VIRUS', S.vir[0], '#c58cff', -42); E.tag('RECEPTOR', V(...S.at(S.a0 - 22, S.RAD + 0.05)), '#3fe08a', 46); }
+    if (t > 5.9 && t < 7.0) { E.tag('VIRUS', S.vir[0], '#c58cff', -42); E.tag('RECEPTOR', V(...S.at(S.a0 - 22, S.RAD + 0.05)), '#3fe08a', 46); }
     if (t > 7.6 && t < 8.9) E.tag('PULLED INSIDE', S.ves, '#ffd0b0', -44);
     if (t > 9.6 && t < 10.5) E.tag('VIRAL GENOME', V(...S.H), '#ffe14d', -40);
     if (t > 14.8 && t < 17.8) E.tag('RIBOSOME', V(S.ribo[3][0], S.ribo[3][1]), '#4aa8ff', -40);
@@ -195,6 +199,6 @@ const EPISODE = {
     else if (t > 18.0 && t < 21.6) E.counter('NEW VIRUSES', [0,1,2,3,4,5].filter(j => t > 20.1 + j * 0.15).length, '#b8ff3a');
   },
 };
-for (let j = 0; j < 5; j++) EPISODE.cues.push([11.0 + j * 0.65, 'split']);
-for (let i = 0; i < 7; i++) EPISODE.cues.push([14.7 + i * 0.45, 'blip']);
-for (let j = 0; j < 6; j++) EPISODE.cues.push([19.6 + j * 0.15 + 0.5, 'pop']);
+for (let j = 0; j < 5; j++) EPISODE.cues.push([11.0 - 3.3 + j * 0.65, 'split']);
+for (let i = 0; i < 7; i++) EPISODE.cues.push([14.7 - 3.3 + i * 0.45, 'blip']);
+for (let j = 0; j < 6; j++) EPISODE.cues.push([19.6 - 3.3 + j * 0.15 + 0.5, 'pop']);

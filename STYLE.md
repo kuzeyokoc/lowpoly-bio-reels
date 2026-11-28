@@ -14,15 +14,62 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
 - Needs: python3, numpy, Pillow, playwright with chromium, ffmpeg.
 
 ## Choosing the format (mixed, chosen per topic)
-- **Story** (`loop:false`, 25–35 s, never over 38 s): a process with a clear start, crisis and resolution (immune response, clotting, digestion of a meal, a vaccine).
-  Hook 0–2.5 s, then 4–5 chapters of 4–6 s, then a short end card of about 2.5 s (`end:{start, word, sub}`).
+- **Story** (`loop:false`, about 20–25 s, never over 28 s): a process with a clear start, crisis and resolution (immune response, clotting, digestion of a meal, a vaccine).
+  Hook 0–2.5 s, then 4 chapters of 3–5 s, then a short end card of about 2 s (`end:{start, word, sub}`).
 - **Loop** (`loop:true`, 18–28 s): a cycle (heartbeat, Krebs-style cycles, the cell cycle, a breath, a neuron firing, viral replication).
   The final frame must match frame 0 exactly. Design every motion as periodic, or make the end state equal the start state. No end card.
   Chapters are fast (3–4 s each).
-Prefer loops (about 2 of every 3 reels): early stats show short loops get the most views. Never 3 of the same format in a row.
+Prefer loops (about 3 of every 4 reels): real retention data shows loops are rewatched (128% average view) while a 41 s story lost viewers at 60%. Never 3 of the same format in a row.
+
+## Viral levers (apply to every Short)
+- TOPIC: favour things viewers feel themselves ("why do I...?", "what happens when you..."): goosebumps, hiccups, brain freeze,
+  cracking knuckles, yawning. Textbook processes only when framed through the viewer ("your", "you").
+- TITLE: max 40 characters, a question or a surprising claim with "you/your", ideally a number ("Your Knuckles Pop Because of THIS",
+  "Why Is Yawning Contagious?"). No topic labels.
+- COMMENT BAIT: the last voice line / caption asks viewers something easy to answer ("Can you hold your breath for 60 s? Comment!",
+  "Did you know this?"). Comments push a Short to more people.
+- REWATCH: loops whenever possible, and a final beat that makes people want to see the start again.
+- SHARE: one "wait, really?" fact people want to send to a friend.
+
+## ONE simple idea (read this first)
+Data: every reel loses ~half its viewers in the first second no matter how strong the opening motion is (Cut 58.5%, Heart 47%,
+Mitosis 42%, Nerves 47.6% kept watching). The reels are too complicated for a 20 s scroll, and many viewers are not native English
+speakers. So:
+- Each Short tells ONE surprising fact or ONE action (e.g. "your nerve signal travels 120 m/s", "a white blood cell eats a germ").
+- At most 3 beats (setup -> action -> payoff). No numbered 4-step lessons, no mV values, no ion names, no Latin terms unless the whole
+  video is about that one word. If a 12-year-old could not repeat it after one watch, cut it down.
+- Captions: at most 6-8 simple words per caption, at most 3 captions in the whole video. Let the picture tell the story.
+- Hook text = the fact itself in plain words ("YOUR NERVES / ARE THIS FAST"), not a topic label.
+- The detailed, multi-step explanation is for the long video (coming later), not the Short.
+This overrides the step-counter advice below: use STEP counters only if the topic is literally a 3-step process.
+
+## Voiceover (English)
+VOICEOVER STATUS: ON (owner approved). Every episode gets a `voice` list.
+- `voice: [[t, 'text'], ...]`: short spoken lines (4-9 words each), one every ~3 s, first line at t=0.2 saying the hook.
+  Plain spoken English, like explaining to a friend. The voice tells the story; captions become optional short labels.
+- Keep each line shorter than the gap to the next one (about 2.5 words per second). Music and sfx duck automatically under the voice.
+- Turkish render (`--lang tr`) gets no voice unless `tr.voice` is given.
+
+## Big, iconic, close (framing rules)
+Lesson from a successful pixel-art science Short (36K likes): one huge recognizable subject, close camera, big labels, clean background.
+(Learn the principles only; never copy another channel's video, characters or look.)
+- The main actor fills at least HALF the frame height for most of the video. Camera close; pull back only for the payoff.
+- Give the actor an iconic, detailed silhouette people recognize instantly (a virus with spikes/legs, a neuron with its long tail,
+  a heart shape), not a plain round blob. Build it from several parts if needed.
+- Background: dark and simple, low contrast, few or no drifting extras. Nothing competes with the actor.
+- Labels: BIG. Put the step / fact title large at the top (`E.hud` or the hook area) and tag parts directly on the actor
+  (`E.tag`) in large letters, rather than relying on the small caption box.
 
 ## Hook and retention (most important section)
+Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
+Heart Is Electric (25 s loop): 47% kept watching / 53% swiped away, average view 0:32 = 128% (people rewatched it).
+Lessons: (1) LOOPS hold viewers far better than stories, so default to a 20-25 s seamless loop; use a story only when the topic
+truly needs one, and keep it 25-30 s. (2) Both lost ~half the viewers in the first second: the OPENING is the #1 problem on every reel.
+Targets for every reel: kept watching >= 70%, average view >= 80% (loops can pass 100%).
 People decide to keep watching in the first second. Every reel must pass these rules:
+0. **Hook text on frame 0:** use `hook: {start: 0, ...}` so both lines are on screen in the very first frame (no fade-in).
+0b. **Clear in 1 second.** A stranger must be able to say what they are looking at from frames 0-1 s alone ("a virus attacking a cell").
+   Motion is not enough: show the recognizable subject big, and let the hook text name it.
 1. **Frame 0 is already action.** The main actor is on screen, big and moving, at t=0. No empty scene, no slow fade-in, no establishing shot.
    Something dramatic happens before 1.0 s (an impact, a burst, an attack, a flash with `shake`) with an sfx cue on it.
 2. **Hook text creates a question or a shock**, not a topic label. Good: "YOUR BLOOD / BUILDS A WALL", "THIS VIRUS / OWNS YOU NOW",
@@ -31,13 +78,31 @@ People decide to keep watching in the first second. Every reel must pass these r
    an enemy approaching) and the payoff comes only at the end.
 4. **Something new every 1.5–2 s.** A camera cut or push-in, a new actor, a hit, a flash, a counter jump, a tag. Never 2 s of the same shot.
 5. **Short captions.** Body at most 2 lines (about 45 characters) where possible, so viewers read fast and keep watching the animation.
+5b. **No dead stretch over 2 s.** qc.py fails any stretch where the picture barely changes for more than 2 s (end card excluded).
+   Mitosis (first new-style reel) lost viewers at ~10 s, the slow line-up step. Every step needs its own hit (snap, pull, flash,
+   counter jump, camera move); slow processes are sped up or cut, never shown at real pace.
+5c. **Keep a question open to the end.** Tease the payoff early (e.g. caption or tag "WATCH IT SPLIT ↓", a counter "STEP 1/4") so
+   people wait for it; the payoff lands in the last 3 s.
 6. **Escalate.** Bigger stakes, faster music (`tense` → `danger` → `victory`) and faster cuts toward the climax.
 7. **Satisfying payoff in the last 3 s** (a seal closes, a cell splits, the enemy explodes), then cut. No long outro.
 8. **Loops must be invisible**: the last frame flows straight into frame 0 so people rewatch without noticing.
-9. **Steps make it gripping.** If the topic is a process with steps (from the queue's `steps`, or your own research), show them as numbered chapters
+9. **Tiny things: 3D cell, PIXEL-ART nucleus, 3D again.** If the topic happens inside the nucleus (DNA, chromosomes, genes, DNA copying,
+   transcription, cell division), the episode has three parts:
+   a) **3D dive** (first 2.4 s, hook text over it): `E.cellDive({style:'3d'})` through the membrane, past the organelles, into the nucleus
+      (cues: whoosh, bubble, whoosh, bubble, rise, zap as it enters the nucleus, white flash).
+   b) **Inside the nucleus = pixel art only.** Everything that happens in the nucleus is drawn on `E.pixelStage()` (120x214 canvas, redrawn
+      every frame as a pure function of t). The whole screen is the nucleus: dark purple nucleoplasm, dotted nuclear envelope. Start zoomed in
+      and pull out. Pixel look: dark outline + bright fill, 2-3 colours per object, hard pixels, no gradients, chunky lines (3-4 px).
+   c) **When the action leaves the nucleus, zoom out**: shrink the pixel nucleus to ~0.2 over ~1.4 s, white flash, then continue in low-poly
+      3D with the camera starting close (about half distance) and pulling back (e.g. the cell splitting with `divCell`, a protein leaving
+      the nucleus to a ribosome).
+   For things inside the cell but outside the nucleus (ribosomes, mitochondria, ER), use the 3D dive and stay 3D. Whole-body or organ
+   topics (heart, lungs, bones) skip the dive. These episodes use `loop:false` and an end card.
+   Worked example: `episodes/mitosis-dive-demo.js` (3D dive -> pixel nucleus: copy, line up, pull apart -> zoom out -> 3D split).
+10. **Steps make it gripping.** If the topic is a process with steps (from the queue's `steps`, or your own research), show them as numbered chapters
    with a visible progress counter (`E.counter('STEP', n, ...)` or "STEP 2/4" in the caption head). Each step gets its own visual hit
    (a split, a snap, a pull, a burst) with an sfx cue and a camera move, and the last step is the payoff.
-10. **Title** (YouTube): curiosity first, under 50 characters, e.g. "Your Blood Builds a Wall in Seconds", "This Virus Turns Your Cell Into a Factory".
+11. **Title** (YouTube): curiosity first, under 50 characters, e.g. "Your Blood Builds a Wall in Seconds", "This Virus Turns Your Cell Into a Factory".
    Avoid plain "How X Works" titles.
 
 ## Episode file contract (`episodes/<slug>.js`)
@@ -53,6 +118,21 @@ It defines `const EPISODE = {...}` (no import or export). Use `episodes/how-a-cu
 - `setup(E)` builds meshes once and stores them in `E.state`. `update(E,t)` must be a pure function of t: set every position, scale and visibility
   from t alone. Accumulators across frames are not allowed (precompute tables in setup if needed, like the flow integral in the reference).
 
+## Turkish version (every episode)
+Every episode also carries a `tr` block with natural Turkish text (not word-for-word; same punch, same limits: hook lines max 13
+characters, caption HEAD max 17, body max 3 lines of 24). Write it in normal case; the engine uppercases it the Turkish way (i -> İ).
+```js
+tr: {
+  title: 'Bir Kesik Kanaması Nasıl Durur?',
+  hook: { lines: ['KANAMA NASIL', 'DURUR?'] },
+  captions: [['YARALANMA', 'Kesik *damar* duvarını yırtar.'], ...],   // same order and count as `captions`; times are reused
+  end: { word: 'HEMOSTAZ', sub: 'Kasıl, *tıka*, *pıhtılaş*.' },
+  labels: { PLATELETS: 'TROMBOSİT', FIBRIN: 'FİBRİN' },              // every E.tag / E.counter text used in update()
+  post: { caption: '...', hashtags: ['#shorts', '#biyoloji', ...] },
+},
+```
+Render it with `python3 render.py episodes/<slug>.js --lang tr` (output `out/<slug>-tr/`). Example: `episodes/how-a-cut-stops-bleeding.js`.
+
 ## Engine helpers (E.*)
 - Builders: `cell({r,color,nucColor,seed,opacity,lumpy})` (about 100 tris), `blob(r,color,{detail,lumpy,seed,opacity,emissive})`,
   `spikes(parent,n,r,len,color)`, `swarm(n,color,size,shape)` (an instanced mesh: shapes oct tet box rbc blob flat rod; call `.set(i,x,y,z,scale,rot)` and then `.done()`),
@@ -61,10 +141,15 @@ It defines `const EPISODE = {...}` (no import or export). Use `episodes/how-a-cu
   - `chromosome(color,{len,thick,seed})` = a real X: two sister chromatids with bent arms and a centromere. Pose it every frame with
     `chromoPose(ch,{copy,sep,open,trail})`: `copy` 0..1 grows the sister (DNA copying), `sep` pushes the sisters apart, `open` bends the arms,
     `trail` makes the anaphase V shape (arms lag behind when pulled). After the sisters are pulled apart, use a second chromosome object with
-    `copy:0` for the freed sister (see `episodes/mitosis-demo.js` on branch `claude/magical-mccarthy-3v724p`, or the pattern below).
+    `copy:0` for the freed sister (see `episodes/mitosis-demo.js`, a full worked example: read it before any cell-division or chromosome episode).
   - `divCell(r,color,{opacity,ringColor,squash})` = ONE cell mesh that can divide; `divide(mesh,k,gap)` each frame: k 0..1 stretches it into a
     peanut and pinches it with a contractile ring into two round cells (lobe radius 0.794r, centres at ±0.794r), `gap` pushes the two apart.
     Use it for any cell division (mitosis, bacteria splitting, budding yeast).
+- Pixel art: `pixelArt(kind,{size,seed})` = flat hard-pixel sprite (membrane, mito, nucleus, er, golgi, ribo, lyso, vesicle, chromatin).
+  `pixelStage({w,h,bg})` = full-screen pixel-art canvas in front of the camera; `st.draw(p => ...)` with p.clear/px/rect/line/circle/blobFill;
+  `st.world(x,y)` gives a 3D point for `E.tag`. Keep the camera still (`E.cam(0,0,12)`) while it shows.
+  `cellDive({seed, style:'3d'})` = ready-made 3D dive (style omitted = the pixel-art version) (outside the cell -> through the membrane -> past the organelles -> into the nucleus -> DNA).
+  Call `dv.update(k)` (k 0..1) each frame while it plays (it moves the camera), then `dv.group.visible = false`.
 - Motion: `spring(k, bounce)` is an overshoot-and-settle easing. Use it for things that pop in, snap together or land, so motion feels alive.
 - Per frame: `cam(x,y,z,lookX,lookY,lookZ)` (default 0,0,12 looking at the origin), `shake(a)`, `flash(cssColor,alpha)`,
   `tag('TEXT', object3DorVector3, color, dy)` (an on-screen label with a pointer), `counter('LABEL', value, color)` (top-right), `hud(fn(ctx,E))`

@@ -45,11 +45,15 @@ Y:'10001,10001,01010,00100,00100,00100,00100',Z:'11111,00001,00010,00100,01000,1
 '>':'01000,00100,00010,00001,00010,00100,01000','"':'01010,01010,00000,00000,00000,00000,00000','#':'01010,01010,11111,01010,11111,01010,01010',
 '&':'01100,10010,10100,01000,10101,10010,01101','@':'01110,10001,10111,10101,10111,10000,01111','_':'00000,00000,00000,00000,00000,00000,11111',
 '→':'00000,00100,00010,11111,00010,00100,00000','↓':'00100,00100,00100,10101,01110,00100,00000','↑':'00100,01110,10101,00100,00100,00100,00000',
-'×':'00000,10001,01010,00100,01010,10001,00000','°':'01100,10010,10010,01100,00000,00000,00000','μ':'00000,10010,10010,10010,11100,10000,10000',
+'×':'00000,10001,01010,00100,01010,10001,00000',
+'Ç':'00000,01110,10001,10000,10000,10000,10001,01110,00100','Ğ':'01110,00000,01110,10001,10000,10111,10001,01111,00000','İ':'00100,00000,01110,00100,00100,00100,00100,01110,00000',
+'Ö':'01010,00000,01110,10001,10001,10001,10001,01110,00000','Ş':'00000,01111,10000,10000,01110,00001,00001,11110,00100','Ü':'01010,00000,10001,10001,10001,10001,10001,01110,00000','°':'01100,10010,10010,01100,00000,00000,00000','μ':'00000,10010,10010,10010,11100,10000,10000',
 };
 const GL = {}; for (const k in GLYPHS) GL[k] = GLYPHS[k].split(',').map(r => [...r].map(c => c === '1'));
 const textW = (s, sc) => s.length ? s.length * 6 * sc - sc : 0;
 function glyph(ch) { return GL[ch] || GL[ch.toUpperCase()] || GL['?']; }
+let TEXT_LANG = 'en';
+const UP = (s) => TEXT_LANG === 'tr' ? s.toLocaleUpperCase('tr-TR') : s.toUpperCase();
 /* draws text; segments = [{s, c}] ; returns width */
 function drawSegs(ctx, segs, x, y, sc, shadow = '#000') {
   let cx = x;
@@ -58,8 +62,8 @@ function drawSegs(ctx, segs, x, y, sc, shadow = '#000') {
     for (const sg of segs) {
       ctx.fillStyle = pass ? sg.c : shadow;
       const o = pass ? 0 : sc;
-      for (const ch of sg.s.toUpperCase()) {
-        if (ch !== ' ') { const g = glyph(ch); for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (g[r][c]) ctx.fillRect(cx + c * sc + o, y + r * sc + o, sc, sc); }
+      for (const ch of UP(sg.s)) {
+        if (ch !== ' ') { const g = glyph(ch), off = g.length > 7 ? 1 : 0; for (let r = 0; r < g.length; r++) for (let c = 0; c < 5; c++) if (g[r][c]) ctx.fillRect(cx + c * sc + o, y + (r - off) * sc + o, sc, sc); }
         cx += 6 * sc;
       }
     }
@@ -91,6 +95,17 @@ function wrapMarkup(str, cols) {
 /* ---------- engine ---------- */
 async function startReel(EP) {
   const THREE = window.THREE;
+  /* translations: render.py --lang tr sets EP.__lang = 'tr'; the episode may carry tr: {title, hook:{lines}, captions, end:{word,sub}, labels:{EN:'TR'}, post} */
+  const TR = EP.__lang && EP[EP.__lang] ? EP[EP.__lang] : null;
+  if (EP.__lang) TEXT_LANG = EP.__lang;
+  if (TR) {
+    if (TR.title) EP.title = TR.title;
+    if (TR.hook && EP.hook) EP.hook = Object.assign({}, EP.hook, TR.hook);
+    if (TR.captions) EP.captions = TR.captions.map((c, i) => c.length >= 4 ? c : [EP.captions[i][0], EP.captions[i][1], c[0], c[1]]);
+    if (TR.end && EP.end) EP.end = Object.assign({}, EP.end, TR.end);
+    if (TR.post) EP.post = Object.assign({}, EP.post, TR.post);
+  }
+  const LBL = (TR && TR.labels) || {}, tl = (x) => (typeof x === 'string' && LBL[x] !== undefined) ? LBL[x] : x;
   const RENDER_MODE = location.hash.includes('render');
   const P = Object.assign({ bg1: '#1a0b14', bg2: '#050205', accent: '#ffd23f', hl: '#5cffb0', text: '#ffffff', box: 'rgba(8,4,12,0.82)', border: '#ffffff' }, EP.palette || {});
 
@@ -219,6 +234,134 @@ async function startReel(EP) {
     ring.visible = m.userData.ringOn && k > 0.12 && k < 0.98 && gap < 0.01;
     ring.scale.set(1, wr, wr * squash); ring.scale.x = 1; ring.scale.set(wr * squash, wr, Math.max(0.6, 1 - k * 0.3));
   }
+  /* ---------- PIXEL ART sprites (flat 2D, hard pixels) for the "dive into the cell" intro ----------
+     pixelArt(kind, {size, seed, palette}) -> a flat plane Mesh (always faces +z). size = world width.
+     kinds: membrane (ring with a hole), mito, nucleus, er, golgi, ribo, lyso, vesicle, chromatin */
+  const PX = {
+    membrane: { w: 96, h: 96, pal: ['#5a1f3a', '#ff8fb1', '#ffc4d6'] }, mito: { w: 30, h: 16, pal: ['#5a2a08', '#ff9b3d', '#ffd08a'] },
+    nucleus: { w: 64, h: 64, pal: ['#2a1450', '#7b4fd6', '#b89cff', '#ffe14d'] }, er: { w: 40, h: 26, pal: ['#0c3a5a', '#3fa9ff', '#a8dcff', '#ffe14d'] },
+    golgi: { w: 30, h: 22, pal: ['#0c4a20', '#3fe08a', '#b8ffcf'] }, ribo: { w: 6, h: 6, pal: ['#4a3a08', '#ffe14d', '#fff3b0'] },
+    lyso: { w: 14, h: 14, pal: ['#4a0c2a', '#ff5c8a', '#ffd0e0'] }, vesicle: { w: 10, h: 10, pal: ['#3a3a5a', '#c8c8ff', '#ffffff'] },
+    chromatin: { w: 48, h: 48, pal: ['#3a1a08', '#ffb84d', '#ffe9b0'] },
+  };
+  function pixelArt(kind, o = {}) {
+    const spec = PX[kind] || PX.vesicle, W = spec.w, H = spec.h, pal = o.palette || spec.pal, R = rng(o.seed ?? 7);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) { g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); } };
+    const ell = (fn) => { // fill by an inside-test returning 0 (out) / 1 (body) / 2 (edge)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = fn(x + 0.5, y + 0.5); if (v) put(x, y, v === 2 ? pal[0] : pal[1]); } };
+    const cx = W / 2, cy = H / 2;
+    const inE = (x, y, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+    if (kind === 'membrane') {
+      ell((x, y) => { const d = Math.hypot(x - cx, y - cy); return d < 47 && d > 41 ? (d > 45.6 || d < 42.4 ? 2 : 1) : 0; });
+      for (let a = 0; a < 140; a++) { const t = a / 140 * Math.PI * 2; put(cx + Math.cos(t) * 45, cy + Math.sin(t) * 45, pal[2]); put(cx + Math.cos(t) * 43, cy + Math.sin(t) * 43, pal[2]); }
+    } else if (kind === 'mito') {
+      ell((x, y) => { const v = inE(x, y, W / 2 - 0.5, H / 2 - 0.5); return v < 1 ? (v > 0.62 ? 2 : 1) : 0; });
+      for (let x = 5; x < W - 5; x += 3) { const up = (x / 3) % 2; for (let k = 0; k < 5; k++) put(x + (up ? 0 : 1), (up ? 3 : H - 4 - 4) + k, pal[2]); }
+    } else if (kind === 'nucleus') {
+      ell((x, y) => { const v = inE(x, y, 31, 31); return v < 1 ? (v > 0.86 ? 2 : 1) : 0; });
+      for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2 + 0.2; put(cx + Math.cos(t) * 29.5, cy + Math.sin(t) * 29.5, pal[2]); put(cx + Math.cos(t) * 29.5 + 1, cy + Math.sin(t) * 29.5, pal[2]); }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inE(x + .5, y + .5, 9, 8) < 1 && Math.hypot(x - cx - 8, y - cy + 6) < 9) put(x, y, pal[0]);   // nucleolus
+      for (let s = 0; s < 9; s++) { let x = cx + (R() - .5) * 36, y = cy + (R() - .5) * 36, a = R() * 6; for (let k = 0; k < 14; k++) { if (inE(x, y, 26, 26) < 1) put(x, y, pal[3 % pal.length] && k % 3 ? pal[2] : pal[3]); a += (R() - .5) * 1.4; x += Math.cos(a); y += Math.sin(a); } }
+    } else if (kind === 'er') {
+      for (let b = 0; b < 4; b++) for (let x = 1; x < W - 1; x++) { const y0 = 4 + b * 5.5 + Math.sin(x * 0.35 + b) * 1.6; for (let k = 0; k < 3; k++) put(x, y0 + k, k === 1 ? pal[1] : pal[0]); if (x % 4 === b % 4) put(x, y0 - 1, pal[3]); }
+    } else if (kind === 'golgi') {
+      for (let b = 0; b < 4; b++) for (let x = 2; x < W - 2; x++) { const dx = (x - cx) / (W / 2); const y0 = 4 + b * 4.2 + dx * dx * 6; for (let k = 0; k < 3; k++) put(x, y0 + k, k === 1 ? pal[1] : pal[0]); }
+      put(1, H - 3, pal[2]); put(W - 3, H - 4, pal[2]); put(2, H - 2, pal[1]);
+    } else if (kind === 'chromatin') {
+      for (let s = 0; s < 6; s++) { let x = cx + (R() - .5) * 30, y = cy + (R() - .5) * 30, a = R() * 6; for (let k = 0; k < 40; k++) { put(x, y, pal[0]); put(x + 1, y, pal[1]); put(x, y + 1, pal[2]); a += (R() - .5) * 1.1; x += Math.cos(a) * 0.9; y += Math.sin(a) * 0.9; } }
+    } else {
+      const rr = W / 2 - 0.5;
+      ell((x, y) => { const v = inE(x, y, rr, rr); return v < 1 ? (v > (kind === 'vesicle' ? 0.45 : 0.7) ? 2 : (kind === 'vesicle' ? 0 : 1)) : 0; });
+      if (kind !== 'vesicle') { put(cx - 2, cy - 2, pal[2]); put(cx - 1, cy - 2, pal[2]); }
+      if (kind === 'lyso') for (let i = 0; i < 4; i++) put(cx + (R() - .5) * 6, cy + (R() - .5) * 6, pal[0]);
+    }
+    const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+    if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+    const size = o.size ?? 1, m = new THREE.Mesh(new THREE.PlaneGeometry(size, size * H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, fog: false }));
+    return m;
+  }
+  /* cellDive(): a ready-made pixel-art "fly into the cell, past the organelles, into the nucleus" intro.
+     const dv = E.cellDive({seed}); then each frame while it plays: dv.update(k) with k 0..1 (it moves the camera itself).
+     It lives far from the origin (x=60) so it never overlaps the main scene. Hide it after with dv.group.visible=false. */
+  function cellDive(o = {}) {
+    const grp = new THREE.Group(), R = rng(o.seed ?? 4), X0 = 60; grp.position.set(X0, 0, 0); scene.add(grp);
+    const THREED = o.style === '3d';
+    const make3d = (kind, size, seed) => {   // low-poly 3D stand-ins for the pixel sprites
+      const g = new THREE.Group();
+      if (kind === 'membrane') { const t = new THREE.Mesh(faceJitter(lumpy(new THREE.TorusGeometry(size * 0.48, size * 0.05, 6, 28), 0.08, seed), 0xff8fb1, 0.1, seed), mat(0xff8fb1, { vc: true })); g.add(t); }
+      else if (kind === 'mito') { const b = blob(size * 0.28, 0xff9b3d, { seed, lumpy: 0.08 }); b.scale.set(1.9, 0.9, 0.9); g.add(b);
+        for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(faceJitter(new THREE.BoxGeometry(size * 0.04, size * 0.32, size * 0.3), 0xffd08a, 0.1, seed + i), mat(0xffd08a, { vc: true })); r.position.x = (i - 1.5) * size * 0.2; g.add(r); } }
+      else if (kind === 'er' || kind === 'golgi') { const c = kind === 'er' ? 0x3fa9ff : 0x3fe08a;
+        for (let i = 0; i < 4; i++) { const b = blob(size * 0.3, c, { seed: seed + i, lumpy: 0.1, detail: 1 }); b.scale.set(kind === 'er' ? 2.2 : 1.6 - i * 0.12, 0.28, 0.7); b.position.y = (i - 1.5) * size * 0.2; b.position.x = kind === 'golgi' ? Math.abs(i - 1.5) * size * 0.08 : Math.sin(i) * size * 0.1; g.add(b); } }
+      else if (kind === 'nucleus') { const b = blob(size * 0.5, 0x7b4fd6, { seed, lumpy: 0.05, detail: 2, opacity: 0.85 }); b.scale.z = 0.5; g.add(b);
+        const pores = swarm(18, 0xb89cff, size * 0.035, 'oct'); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; pores.set(i, Math.cos(a) * size * 0.49, Math.sin(a) * size * 0.49, 0.02, 1, a); } pores.done(); g.add(pores); }
+      else if (kind === 'chromatin') { const sw = swarm(60, 0xffb84d, size * 0.05, 'oct'), Rr = rng(seed); let x = 0, y = 0, a = 0;
+        for (let i = 0; i < 60; i++) { if (i % 12 === 0) { x = (Rr() - .5) * size * 0.6; y = (Rr() - .5) * size * 0.6; a = Rr() * 6; } a += (Rr() - .5) * 1.2; x += Math.cos(a) * size * 0.04; y += Math.sin(a) * size * 0.04; sw.set(i, x, y, 0, 1, i); } sw.done(); g.add(sw); }
+      else { const c = { lyso: 0xff5c8a, vesicle: 0xc8c8ff, ribo: 0xffe14d }[kind] ?? 0xffffff; g.add(blob(size * 0.5, c, { seed, detail: 0, opacity: kind === 'vesicle' ? 0.6 : undefined })); }
+      return g;
+    };
+    const add = (kind, size, x, y, z, seed) => { const m = THREED ? make3d(kind, size, seed) : pixelArt(kind, { size, seed }); m.position.set(x, y, z); m.rotation.z = (R() - .5) * 1.2; if (THREED) m.userData.spin = R() * 2 - 1; grp.add(m); return m; };
+    const mem = add('membrane', 3.8, 0, 0, 0, 1); mem.rotation.z = 0;
+    const kinds = ['mito', 'mito', 'er', 'golgi', 'lyso', 'vesicle', 'mito', 'er', 'golgi', 'lyso', 'mito', 'vesicle', 'er', 'mito'];
+    const items = kinds.map((k, i) => {
+      const z = -1.2 - i * 0.62, a = R() * Math.PI * 2, rr = 0.75 + R() * 0.9;
+      const size = { mito: 0.9, er: 1.1, golgi: 0.85, lyso: 0.35, vesicle: 0.25 }[k] * (0.8 + R() * 0.4);
+      let y = Math.sin(a) * rr * 1.4; if (y > 0.25) y = -y * 0.7;   // keep the hook-text band (top of the frame) clear
+      return add(k, size, Math.cos(a) * rr * 1.2, y, z, 10 + i);
+    });
+    const ribos = []; for (let i = 0; i < 40; i++) { const a = R() * Math.PI * 2, rr = 0.6 + R() * 1.6; ribos.push(add('ribo', 0.09, Math.cos(a) * rr * 0.8, Math.sin(a) * rr * 1.3, -0.8 - R() * 9, 50 + i)); }
+    const nuc = add('nucleus', 3.4, 0, 0, -10.4, 3); nuc.rotation.z = 0.2;
+    const chrom = add('chromatin', 0.9, 0, 0, -12.7, 5);
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(6, 10), new THREE.MeshBasicMaterial({ color: THREED ? 0x3a2470 : 0x2a1450, fog: false })); inner.position.set(0, 0, -13.4); grp.add(inner); chrom.visible = false;
+    const dv = { group: grp, items, nuc, mem, inner,
+      update(k) {
+        // accelerate in, with a gentle corkscrew so the organelles slide past on all sides
+        // starts close on the membrane and BURSTS through it at k~0.2 (~0.5 s of a 2.4 s dive), then races to the nucleus
+        const z = k < 0.2 ? lerp(11, -0.4, easeIn(k / 0.2)) : lerp(-0.4, -11.5, Math.pow((k - 0.2) / 0.8, 2.4)), sw = Math.sin(k * 5) * 0.12 * (1 - k);   // slow middle, very fast through the nucleus
+        if (k < 0.1) E.shake(0.12);   // frame 0: whole cell, full colour, already shaking as we rush at it
+        if (k > 0.19 && k < 0.27) { E.flash(THREED ? '#ff8fb1' : '#ffc4d6', 0.55 * (1 - (k - 0.19) / 0.08)); E.shake(0.3); }
+        grp.visible = true;
+        if (THREED) items.forEach((m, i) => { m.rotation.x = k * 3 * m.userData.spin; m.rotation.y = k * 4 * m.userData.spin; });
+        const inside = z < nuc.position.z; inner.visible = inside; chrom.visible = inside;
+        E.cam(X0 + sw, sw * 0.6, z, X0, 0, z - 6);
+      } };
+    return dv;
+  }
+  /* pixelStage(): a full-screen PIXEL-ART canvas glued in front of the camera, redrawn every frame (true 2D pixel animation).
+     const st = E.pixelStage({w:120, h:214, bg:'#10081e'}); each frame: st.show(true); st.draw(p => { p.clear(); p.circle(...); ... });
+     Pixel helpers: clear(c), px(x,y,c), rect(x,y,w,h,c), line(x0,y0,x1,y1,c,thick), circle(cx,cy,r,fill,edge), blobFill(insideFn,fill,edge).
+     st.world(x,y) -> a THREE.Vector3 at that pixel (use it for E.tag). Canvas 120x214 = each art pixel is 9x9 video pixels. */
+  function pixelStage(o = {}) {
+    const PW = o.w ?? 120, PH = o.h ?? 214, cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+    if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+    const dist = 2, hh = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ww = hh * camera.aspect;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), new THREE.MeshBasicMaterial({ map: tex, fog: false, depthTest: false, depthWrite: false, transparent: true }));
+    plane.position.set(0, 0, -dist); plane.renderOrder = 999; plane.visible = false;
+    if (!camera.parent) scene.add(camera); camera.add(plane);
+    const put = (x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < PW && y < PH) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } };
+    const P = {
+      w: PW, h: PH, g,
+      clear(c = o.bg ?? '#10081e') { g.fillStyle = c; g.fillRect(0, 0, PW, PH); },
+      px: put,
+      rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); },
+      line(x0, y0, x1, y1, c, th = 1) { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; for (let a = 0; a < th; a++) for (let b = 0; b < th; b++) put(x + a - (th >> 1), y + b - (th >> 1), c); } },
+      circle(cx, cy, r, fill, edge) { P.blobFill((x, y) => Math.hypot(x - cx, y - cy) - r, fill, edge, cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2); },
+      // signed-distance style fill: inside(x,y) < 0 is inside; pixels within 1.2 of the border get the edge colour
+      blobFill(sd, fill, edge, x0 = 0, y0 = 0, x1 = PW, y1 = PH) {
+        for (let y = Math.max(0, y0 | 0); y < Math.min(PH, y1); y++) for (let x = Math.max(0, x0 | 0); x < Math.min(PW, x1); x++) {
+          const d = sd(x + 0.5, y + 0.5); if (d < 0) put(x, y, edge && d > -1.3 ? edge : fill); } },
+    };
+    const v = new THREE.Vector3();
+    return {
+      plane, P,
+      show(on) { plane.visible = on; },
+      draw(fn) { fn(P); tex.needsUpdate = true; },
+      world(x, y) { camera.updateMatrixWorld(); v.set((x / PW - 0.5) * ww, (0.5 - y / PH) * hh, -dist); return camera.localToWorld(v.clone()); },
+    };
+  }
   /* instanced swarm of small low-poly bits */
   function swarm(n, color, size = 0.08, shape = 'oct') {
     const G = { tet: () => new THREE.TetrahedronGeometry(size), box: () => new THREE.BoxGeometry(size, size, size), oct: () => new THREE.OctahedronGeometry(size),
@@ -245,13 +388,13 @@ async function startReel(EP) {
   const E = {
     THREE, scene, camera, renderer, W, H, P,
     clamp, lerp, sstep, seg, easeOut, easeIn, easeInOut, backOut, rng, noise1, hash, pulse,
-    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring,
+    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive, pixelStage,
     lights: { hemi, sun },
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
     flash(color, a) { if (a > 0.001) flash = { color, a: clamp(a) }; },
-    tag(text, obj, color = '#fff', dy = -18) { tags.push({ text, obj, color, dy }); },
-    counter(label, value, color = '#fff') { counter = { label, value, color }; },
+    tag(text, obj, color = '#fff', dy = -18, sc = 2) { tags.push({ text: tl(text), obj, color, dy, sc }); },   // sc = text scale (2 default, 3 = big)
+    counter(label, value, color = '#fff') { counter = { label: tl(label), value, color }; },
     hud(fn) { extraHUD.push(fn); },          // custom 2D drawing: fn(ctx, helpers)
     text: (s, x, y, sc, c, align, shadow) => drawText(ctx, s, x, y, sc, c, align, shadow),
     state: {},
@@ -264,11 +407,11 @@ async function startReel(EP) {
   const hook = EP.hook || null;   // {lines:['ONE CELL','GOES ROGUE'], colors:[...], start, end}
   function drawHook(t) {
     if (!hook) return;
-    const a = sstep(hook.start ?? 0.15, (hook.start ?? 0.15) + 0.35, t) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));
+    const a = ((hook.start ?? 0.15) <= 0.001 ? 1 : sstep(hook.start, hook.start + 0.35, t)) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));   // start:0 = visible on frame 0
     if (a <= 0) return;
     hook.lines.forEach((ln, i) => {
       let sc = 4; while (textW(ln, sc) > W - 24 && sc > 2) sc--;
-      const pop = backOut(seg(t, (hook.start ?? 0.15) + i * 0.18, (hook.start ?? 0.15) + i * 0.18 + 0.35));
+      const pop = (hook.start ?? 0) <= 0.001 ? 1 : backOut(seg(t, (hook.start ?? 0) + i * 0.08, (hook.start ?? 0) + i * 0.08 + 0.15));   // start:0 -> line 1 is already there on frame 0
       if (pop <= 0) return;
       const y = 92 + i * (sc * 7 + 10) + Math.round((1 - a) * -20);
       const col = (hook.colors && hook.colors[i]) || (i ? P.accent : P.text);
@@ -303,12 +446,12 @@ async function startReel(EP) {
       const p = tg.obj.isVector3 ? v3.copy(tg.obj) : tg.obj.getWorldPosition(v3); p.project(camera);
       if (p.z > 1) continue;
       const x = Math.round((p.x * .5 + .5) * W), y = Math.round((-p.y * .5 + .5) * H);
-      const w = textW(tg.text, 2) + 10, ty = y + tg.dy - 9;
+      const sc = tg.sc || 2, bh = 9 * sc, w = textW(tg.text, sc) + 10, ty = y + tg.dy - Math.round(bh / 2);
       const bx = clamp(x - w / 2, 4, W - w - 4);
-      ctx.fillStyle = '#000'; ctx.fillRect(x - 1, Math.min(ty + 18, y), 2, Math.abs(y - ty - 18));
-      ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(bx, ty, w, 18);
-      ctx.fillStyle = tg.color; ctx.fillRect(bx, ty + 16, w, 2);
-      drawText(ctx, tg.text, bx + 5, ty + 2, 2, tg.color, 'left', null);
+      ctx.fillStyle = '#000'; ctx.fillRect(x - 1, Math.min(ty + bh, y), 2, Math.abs(y - ty - bh));
+      ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(bx, ty, w, bh);
+      ctx.fillStyle = tg.color; ctx.fillRect(bx, ty + bh - 2, w, 2);
+      drawText(ctx, tg.text, bx + 5, ty + Math.round(sc / 2) + 1, sc, tg.color, 'left', null);
     }
   }
   function drawCounter() {
@@ -328,7 +471,7 @@ async function startReel(EP) {
     if (END.sub) { const ls = wrapMarkup(END.sub, 26); ls.forEach((ln, i) => { const w = ln.reduce((a, p) => a + p.s.length, 0) * 12 - 2; if (t > END.start + 0.7) drawSegs(ctx, ln.map(p => ({ s: p.s, c: p.h ? P.hl : P.text })), Math.round(W / 2 - w / 2), 280 + i * 18, 2, '#000'); }); }
     if (t > END.start + 1.2) {
       const blink = Math.floor(t * 3) % 2 ? P.text : P.accent;
-      drawText(ctx, 'FOLLOW FOR MORE', W / 2, 372, 2, blink, 'center');
+      drawText(ctx, (TEXT_LANG === 'tr' ? 'TAKİP ET' : 'FOLLOW FOR MORE'), W / 2, 372, 2, blink, 'center');
       if (EP.channel) drawText(ctx, EP.channel, W / 2, 394, 2, '#aaaaaa', 'center');
     }
   }
@@ -338,6 +481,9 @@ async function startReel(EP) {
     tags = []; counter = null; flash = null; shake = 0; extraHUD = [];
     camPos.set(0, 0, 12); camLook.set(0, 0, 0);
     EP.update(E, t);
+    if (END && !EP.loop && END.punch !== false) {   // end card lands with a hit, not a fade
+      const k = t - (END.start + 0.2); if (k > 0 && k < 0.3) { E.flash(P.accent, 0.35 * (1 - k / 0.3)); E.shake(0.18); }
+    }
     camera.position.copy(camPos);
     if (shake > 0) camera.position.add(new THREE.Vector3(noise1(t * 40, 1), noise1(t * 40, 2), 0).multiplyScalar(shake * 0.25));
     camera.lookAt(camLook);
@@ -352,7 +498,7 @@ async function startReel(EP) {
   const D = EP.duration;
   window.REEL = {
     duration: D, fps: EP.fps || 30, loop: !!EP.loop,
-    meta: { title: EP.title, slug: EP.slug, cues: EP.cues || [], captions: CAP, cps: CPS, music: EP.music || [[0, 'calm']], bpm: EP.bpm || 120, loop: !!EP.loop, hook: hook, end: END, post: EP.post || {} },
+    meta: { title: EP.title, slug: EP.slug, cues: EP.cues || [], captions: CAP, cps: CPS, music: EP.music || [[0, 'calm']], bpm: EP.bpm || 120, loop: !!EP.loop, hook: hook, end: END, post: EP.post || {}, voice: EP.__lang ? (TR && TR.voice) || [] : EP.voice || [], lang: EP.__lang || 'en' },
     seek,
     frames(t0, n, fps) { const r = []; for (let i = 0; i < n; i++) { seek(t0 + i / fps); r.push(out.toDataURL('image/png')); } return r; },
   };

@@ -1,7 +1,7 @@
 """Chiptune music + 8-bit SFX synth for lowpoly bio reels.
 meta = REEL.meta from the page: cues [[t,name],...], captions, cps, music [[t,mood],...], bpm, loop.
 """
-import numpy as np, wave
+import numpy as np, pathlib, sys, wave
 
 SR = 44100
 SFX_NAMES = ['pop', 'zap', 'alarm', 'buzz', 'growl', 'fanfare', 'pew', 'punch', 'fizzle', 'gulp', 'chime',
@@ -108,11 +108,35 @@ def music(duration, segments, bpm, loop):
         f = int(SR * 1.2); out[-f:] *= np.linspace(1, 0, f)
     return out
 
+VOICES = {'en': 'en_US-ryan-high.onnx', 'tr': 'tr_TR-fahrettin-medium.onnx'}
+VOICE_DIR = pathlib.Path(__file__).parent / 'vendor' / 'voices'
+
+def voice_track(lines, duration, lang='en'):
+    """lines = [[t, 'text'], ...] -> mono float array at SR (Piper TTS). Returns None if the voice model is missing."""
+    if not lines: return None
+    VOICE_MODEL = VOICE_DIR / VOICES.get(lang, VOICES['en'])
+    if not VOICE_MODEL.exists():
+        print('WARNING: voice model missing (see DAILY.md step 1), rendering without voice'); return None
+    import subprocess, tempfile
+    out = np.zeros(int(SR * (duration + 2)))
+    for t, text in lines:
+        with tempfile.NamedTemporaryFile(suffix='.wav') as tf:
+            subprocess.run([sys.executable, '-m', 'piper', '-m', str(VOICE_MODEL), '-f', tf.name, '--length-scale', '0.92', '--sentence-silence', '0.05'],
+                           input=text.replace('*', ''), text=True, check=True, capture_output=True)
+            with wave.open(tf.name) as w:
+                sr = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+        a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)   # resample to SR
+        o = int(t * SR); n = min(len(a), len(out) - o)
+        if n > 0: out[o:o + n] += a[:n]
+    peak = np.abs(out).max()
+    return out / peak * 0.95 if peak > 0 else out
+
 def build_audio(meta, duration, path):
+    vo = voice_track(meta.get('voice') or [], duration, meta.get('lang') or 'en')
     mix = np.zeros(int(SR * (duration + 2)))
     mix[:int(SR * duration)] += music(duration, meta['music'], meta['bpm'], meta['loop']) * 0.8
     cues = list(meta['cues'])
-    for c in meta['captions']:  # typing blips
+    for c in (meta['captions'] if vo is None else []):  # typing blips (skipped under a voiceover)
         body = c[3].replace('*', ''); st = c[0] + .15
         for j in range(0, len(body), 3):
             tt = st + j / meta['cps']
@@ -123,6 +147,11 @@ def build_audio(meta, duration, path):
         s = sfx(name); o = int(t * SR)
         if 0 <= o < len(mix): mix[o:o + len(s)] += s[:len(mix) - o] * 0.9
     mix = mix[:int(SR * duration)]
+    if vo is not None:   # duck music + sfx under the voice, then lay the voice on top
+        vo = vo[:len(mix)]
+        env = np.convolve(np.abs(vo) > 0.02, np.ones(int(SR * 0.25)) / int(SR * 0.25), mode='same')
+        duck = 1 - 0.65 * np.clip(env * 3, 0, 1)
+        mix = np.tanh(mix * 1.1) * 0.9 * duck + vo * 1.15
     mix = np.tanh(mix * 1.1) * 0.9
     mix /= max(1e-6, np.abs(mix).max()) / 0.89
     pcm = (mix * 32767).astype(np.int16)
