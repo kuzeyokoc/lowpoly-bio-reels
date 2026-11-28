@@ -1,96 +1,102 @@
 {
- "channel": "",
- "done": [
-  {
-   "slug": "one-cell-goes-rogue",
-   "title": "One Cell Goes Rogue (cancer vs immune system)",
-   "date": "2026-11-27",
-   "format": "story"
-  },
-  {
-   "slug": "how-chemo-works",
-   "title": "How Chemo Works",
-   "date": "2026-11-27",
-   "format": "loop"
-  },
-  {
-   "slug": "how-a-cut-stops-bleeding",
-   "title": "How a Cut Stops Bleeding (hemostasis)",
-   "date": "2026-11-27",
-   "format": "story",
-   "studio": true,
-   "youtube": "https://www.youtube.com/watch?v=FPaZPNxgc6c"
-  },
-  {
-   "slug": "how-a-vaccine-trains-you",
-   "title": "How a Vaccine Trains Your Immune System",
-   "date": "2026-11-27",
-   "format": "story",
-   "studio": true,
-   "youtube": "https://www.youtube.com/watch?v=YiVw7ZA0yt4"
-  },
-  {
-   "slug": "your-heartbeat-electrical-wave",
-   "title": "Your Heartbeat: One Electrical Wave",
-   "date": "2026-11-27",
-   "format": "loop",
-   "youtube": "https://www.youtube.com/watch?v=4agoaXgumHI"
-  },
-  {
-   "slug": "how-a-virus-hijacks-a-cell",
-   "title": "This Virus Turns Your Cell Into a Factory",
-   "date": "2026-11-27",
-   "format": "loop",
-   "youtube": "https://www.youtube.com/watch?v=MTRWSfdps6c"
-  },
-  {
-   "slug": "mitosis-one-cell-becomes-two",
-   "title": "Your Body Makes 4 Million of These a Second",
-   "date": "2026-11-28",
-   "format": "story",
-   "youtube": "https://www.youtube.com/watch?v=VvUMRFMpJVM"
-  },
-  {
-   "slug": "how-a-neuron-fires",
-   "title": "Your Nerves Run on Salt",
-   "date": "2026-11-28",
-   "format": "loop",
-   "youtube": "https://www.youtube.com/watch?v=LySQhrOR8kc"
-  }
- ],
- "queue": [
-  "Why you get goosebumps (loop)",
-  "How a mosquito bite becomes an itchy bump",
-  "What really happens when you crack your knuckles",
-  "What a sunburn does to your DNA",
-  "Brain freeze: why ice cream hurts your head",
-  "How caffeine tricks your brain",
-  "Why yawning is contagious",
-  "How a tattoo stays in your skin",
-  "Why onions make you cry",
-  "How your liver breaks down alcohol",
-  "What a hiccup really is (loop)",
-  "How a scar forms",
-  "Why your muscles are sore the day after the gym",
-  "What happens in your body when you hold your breath",
-  "Why antibiotics kill bacteria but not you",
-  "Antibiotic resistance: how superbugs evolve",
-  "How your lungs swap oxygen for CO2 (loop)",
-  "Autophagy: your cells eat themselves",
-  "Photosynthesis inside a chloroplast (loop)",
-  "How muscles contract: myosin walking on actin (loop)",
-  "How a fever helps fight infection",
-  "How your stomach digests a bite of food",
-  "How insulin unlocks your cells",
-  "Allergies: when the immune system overreacts",
-  "How a bone heals after a fracture",
-  "How sperm meets egg: fertilization",
-  "How DNA gets copied (loop)",
-  "From gene to protein: transcription and translation",
-  "How your kidneys filter blood (loop)",
-  "How white blood cells squeeze out of vessels",
-  "How the HIV virus attacks T cells",
-  "Bacteriophages: viruses that hunt bacteria",
-  "Tardigrades: how they survive almost anything"
- ]
+  "channel": "",
+  "done": [
+    {
+      "slug": "one-cell-goes-rogue",
+      "title": "One Cell Goes Rogue (cancer vs immune system)",
+      "date": "2026-11-27",
+      "format": "story"
+    },
+    {
+      "slug": "how-chemo-works",
+      "title": "How Chemo Works",
+      "date": "2026-11-27",
+      "format": "loop"
+    },
+    {
+      "slug": "how-a-cut-stops-bleeding",
+      "title": "How a Cut Stops Bleeding (hemostasis)",
+      "date": "2026-11-27",
+      "format": "story",
+      "studio": true,
+      "youtube": "https://www.youtube.com/watch?v=FPaZPNxgc6c"
+    },
+    {
+      "slug": "how-a-vaccine-trains-you",
+      "title": "How a Vaccine Trains Your Immune System",
+      "date": "2026-11-27",
+      "format": "story",
+      "studio": true,
+      "youtube": "https://www.youtube.com/watch?v=YiVw7ZA0yt4"
+    },
+    {
+      "slug": "your-heartbeat-electrical-wave",
+      "title": "Your Heartbeat: One Electrical Wave",
+      "date": "2026-11-27",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=4agoaXgumHI"
+    },
+    {
+      "slug": "how-a-virus-hijacks-a-cell",
+      "title": "This Virus Turns Your Cell Into a Factory",
+      "date": "2026-11-27",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=MTRWSfdps6c"
+    },
+    {
+      "slug": "mitosis-one-cell-becomes-two",
+      "title": "Your Body Makes 4 Million of These a Second",
+      "date": "2026-11-28",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=VvUMRFMpJVM"
+    },
+    {
+      "slug": "how-a-neuron-fires",
+      "title": "Your Nerves Run on Salt",
+      "date": "2026-11-28",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=LySQhrOR8kc"
+    },
+    {
+      "slug": "why-you-get-goosebumps",
+      "title": "Your Hair Has Its Own Muscle",
+      "date": "2026-11-28",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=tBNTtusamys"
+    }
+  ],
+  "queue": [
+    "How a mosquito bite becomes an itchy bump",
+    "What really happens when you crack your knuckles",
+    "What a sunburn does to your DNA",
+    "Brain freeze: why ice cream hurts your head",
+    "How caffeine tricks your brain",
+    "Why yawning is contagious",
+    "How a tattoo stays in your skin",
+    "Why onions make you cry",
+    "How your liver breaks down alcohol",
+    "What a hiccup really is (loop)",
+    "How a scar forms",
+    "Why your muscles are sore the day after the gym",
+    "What happens in your body when you hold your breath",
+    "Why antibiotics kill bacteria but not you",
+    "Antibiotic resistance: how superbugs evolve",
+    "How your lungs swap oxygen for CO2 (loop)",
+    "Autophagy: your cells eat themselves",
+    "Photosynthesis inside a chloroplast (loop)",
+    "How muscles contract: myosin walking on actin (loop)",
+    "How a fever helps fight infection",
+    "How your stomach digests a bite of food",
+    "How insulin unlocks your cells",
+    "Allergies: when the immune system overreacts",
+    "How a bone heals after a fracture",
+    "How sperm meets egg: fertilization",
+    "How DNA gets copied (loop)",
+    "From gene to protein: transcription and translation",
+    "How your kidneys filter blood (loop)",
+    "How white blood cells squeeze out of vessels",
+    "How the HIV virus attacks T cells",
+    "Bacteriophages: viruses that hunt bacteria",
+    "Tardigrades: how they survive almost anything"
+  ]
 }

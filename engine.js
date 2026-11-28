@@ -393,7 +393,7 @@ async function startReel(EP) {
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
     flash(color, a) { if (a > 0.001) flash = { color, a: clamp(a) }; },
-    tag(text, obj, color = '#fff', dy = -18) { tags.push({ text: tl(text), obj, color, dy }); },
+    tag(text, obj, color = '#fff', dy = -18, sc = 2) { tags.push({ text: tl(text), obj, color, dy, sc }); },   // sc = text scale (2 default, 3 = big)
     counter(label, value, color = '#fff') { counter = { label: tl(label), value, color }; },
     hud(fn) { extraHUD.push(fn); },          // custom 2D drawing: fn(ctx, helpers)
     text: (s, x, y, sc, c, align, shadow) => drawText(ctx, s, x, y, sc, c, align, shadow),
@@ -446,12 +446,12 @@ async function startReel(EP) {
       const p = tg.obj.isVector3 ? v3.copy(tg.obj) : tg.obj.getWorldPosition(v3); p.project(camera);
       if (p.z > 1) continue;
       const x = Math.round((p.x * .5 + .5) * W), y = Math.round((-p.y * .5 + .5) * H);
-      const w = textW(tg.text, 2) + 10, ty = y + tg.dy - 9;
+      const sc = tg.sc || 2, bh = 9 * sc, w = textW(tg.text, sc) + 10, ty = y + tg.dy - Math.round(bh / 2);
       const bx = clamp(x - w / 2, 4, W - w - 4);
-      ctx.fillStyle = '#000'; ctx.fillRect(x - 1, Math.min(ty + 18, y), 2, Math.abs(y - ty - 18));
-      ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(bx, ty, w, 18);
-      ctx.fillStyle = tg.color; ctx.fillRect(bx, ty + 16, w, 2);
-      drawText(ctx, tg.text, bx + 5, ty + 2, 2, tg.color, 'left', null);
+      ctx.fillStyle = '#000'; ctx.fillRect(x - 1, Math.min(ty + bh, y), 2, Math.abs(y - ty - bh));
+      ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(bx, ty, w, bh);
+      ctx.fillStyle = tg.color; ctx.fillRect(bx, ty + bh - 2, w, 2);
+      drawText(ctx, tg.text, bx + 5, ty + Math.round(sc / 2) + 1, sc, tg.color, 'left', null);
     }
   }
   function drawCounter() {
