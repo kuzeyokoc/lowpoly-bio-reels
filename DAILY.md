@@ -9,6 +9,7 @@ All on-screen text and captions are in English.
 - Python playwright must match the preinstalled Chromium: check `node -e "console.log(require('playwright/package.json').version)"` and run `pip install --break-system-packages playwright==<that version>` (currently 1.63.0). Do not run `playwright install`. Only if no Chromium is preinstalled, install the latest playwright and run `python3 -m playwright install --with-deps chromium`.
 - Voice model (not in git, 120 MB): if `vendor/voices/en_US-ryan-high.onnx` is missing, run `pip install --break-system-packages piper-tts` and download it:
   `mkdir -p vendor/voices && cd vendor/voices && curl -fL -O https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/ryan/high/en_US-ryan-high.onnx && curl -fL -O https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/ryan/high/en_US-ryan-high.onnx.json` (retry a few times if it fails).
+- Turkish voice (only needed when a Turkish version with `tr.voice` is rendered): same folder, `tr_TR-fahrettin-medium.onnx` + `.onnx.json` from `https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/tr/tr_TR/fahrettin/medium/`.
 - If `vendor/three.module.min.js` is missing, run `npm pack three@0.160.0` and extract `build/three.module.min.js`.
 
 ## 2. Topic and format

@@ -498,7 +498,7 @@ async function startReel(EP) {
   const D = EP.duration;
   window.REEL = {
     duration: D, fps: EP.fps || 30, loop: !!EP.loop,
-    meta: { title: EP.title, slug: EP.slug, cues: EP.cues || [], captions: CAP, cps: CPS, music: EP.music || [[0, 'calm']], bpm: EP.bpm || 120, loop: !!EP.loop, hook: hook, end: END, post: EP.post || {}, voice: EP.__lang ? (TR && TR.voice) || [] : EP.voice || [] },
+    meta: { title: EP.title, slug: EP.slug, cues: EP.cues || [], captions: CAP, cps: CPS, music: EP.music || [[0, 'calm']], bpm: EP.bpm || 120, loop: !!EP.loop, hook: hook, end: END, post: EP.post || {}, voice: EP.__lang ? (TR && TR.voice) || [] : EP.voice || [], lang: EP.__lang || 'en' },
     seek,
     frames(t0, n, fps) { const r = []; for (let i = 0; i < n; i++) { seek(t0 + i / fps); r.push(out.toDataURL('image/png')); } return r; },
   };

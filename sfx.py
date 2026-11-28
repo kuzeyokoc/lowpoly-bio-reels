@@ -108,11 +108,13 @@ def music(duration, segments, bpm, loop):
         f = int(SR * 1.2); out[-f:] *= np.linspace(1, 0, f)
     return out
 
-VOICE_MODEL = pathlib.Path(__file__).parent / 'vendor' / 'voices' / 'en_US-ryan-high.onnx'
+VOICES = {'en': 'en_US-ryan-high.onnx', 'tr': 'tr_TR-fahrettin-medium.onnx'}
+VOICE_DIR = pathlib.Path(__file__).parent / 'vendor' / 'voices'
 
-def voice_track(lines, duration):
+def voice_track(lines, duration, lang='en'):
     """lines = [[t, 'text'], ...] -> mono float array at SR (Piper TTS). Returns None if the voice model is missing."""
     if not lines: return None
+    VOICE_MODEL = VOICE_DIR / VOICES.get(lang, VOICES['en'])
     if not VOICE_MODEL.exists():
         print('WARNING: voice model missing (see DAILY.md step 1), rendering without voice'); return None
     import subprocess, tempfile
@@ -130,7 +132,7 @@ def voice_track(lines, duration):
     return out / peak * 0.95 if peak > 0 else out
 
 def build_audio(meta, duration, path):
-    vo = voice_track(meta.get('voice') or [], duration)
+    vo = voice_track(meta.get('voice') or [], duration, meta.get('lang') or 'en')
     mix = np.zeros(int(SR * (duration + 2)))
     mix[:int(SR * duration)] += music(duration, meta['music'], meta['bpm'], meta['loop']) * 0.8
     cues = list(meta['cues'])
