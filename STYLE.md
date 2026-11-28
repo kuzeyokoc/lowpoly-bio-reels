@@ -22,6 +22,8 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
 Prefer loops (about 2 of every 3 reels): early stats show short loops get the most views. Never 3 of the same format in a row.
 
 ## Hook and retention (most important section)
+Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
+Targets for every reel: kept watching >= 70%, average view >= 80% (loops can pass 100%). So: a stronger first second and shorter videos.
 People decide to keep watching in the first second. Every reel must pass these rules:
 1. **Frame 0 is already action.** The main actor is on screen, big and moving, at t=0. No empty scene, no slow fade-in, no establishing shot.
    Something dramatic happens before 1.0 s (an impact, a burst, an attack, a flash with `shake`) with an sfx cue on it.
