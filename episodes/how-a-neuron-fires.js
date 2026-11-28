@@ -56,7 +56,7 @@ const EPISODE = {
     hook: { lines: ['SİNİRLERİN', 'TUZLA ÇALIŞIR'] },
     captions: [
       ['1/4 DİNLENME', 'İç taraf *-70 mV*. Pompalar *Na+* dışarı, *K+* içeri atar.'],
-      ['2/4 ATEŞLE!', '*-55 mV* olunca kapılar açılır. *Na+* dolar: *+30 mV*!'],
+      ['2/4 ATEŞLE!', '*-55 mV*: kapılar açılır. *Na+* dolar: *+30 mV*!'],
       ['3/4 SIFIRLA', '*Na+* kapıları kapanır. *K+* kapıları açılır, K+ dışarı akar.'],
       ['4/4 SIÇRA', '*Miyelin* sinyali boşluktan boşluğa sıçratır.'],
       ['AKTARIM', 'Uçta sonraki hücre için *kimyasal* salar.'],

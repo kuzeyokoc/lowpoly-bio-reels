@@ -49,10 +49,16 @@
    "date": "2026-11-28",
    "format": "story",
    "youtube": "https://www.youtube.com/watch?v=VvUMRFMpJVM"
+  },
+  {
+   "slug": "how-a-neuron-fires",
+   "title": "Your Nerves Run on Salt",
+   "date": "2026-11-28",
+   "format": "loop",
+   "youtube": "https://www.youtube.com/watch?v=LySQhrOR8kc"
   }
  ],
  "queue": [
-  "How neurons fire an action potential (loop)",
   "Why antibiotics kill bacteria but not you",
   "Antibiotic resistance: how superbugs evolve",
   "How your lungs swap oxygen for CO2 (loop)",
