@@ -41,6 +41,15 @@ All on-screen text and captions are in English.
 - Grab 2 frames with ffmpeg and look at them. Check the audio with `ffmpeg -i out/<slug>/<slug>.mp4 -af volumedetect -f null -`: the mean should be around -15 to -20 dB.
 - If the render fails, debug and retry, up to 3 attempts.
 
+## 5b. Quality gate (required before any upload)
+- Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` for loops). It measures motion in the first second, the 0 -> 1 s change,
+  length, audio and the loop seam, and writes `qc_opening.png` / `qc_loop.png`.
+- Then ask the `reel-reviewer` agent (`.claude/agents/reel-reviewer.md`) to review the slug. If that agent type is not available,
+  start a general-purpose agent and tell it to follow `.claude/agents/reel-reviewer.md` exactly.
+- If either says FAIL: apply the fixes, re-render, and run the gate again. Up to 3 rounds. Only upload a reel that passes both.
+  If it still fails after 3 rounds, upload the best version anyway and list the remaining problems in the report.
+- Put the reviewer's SCORES line in the report.
+
 ## 6. Upload the video to GitHub (videos branch)
 GitHub Releases can't be created from cloud sessions, so videos live on the `videos` branch (MP4s only, never merged into main).
 - `git fetch origin videos && git worktree add /tmp/videos FETCH_HEAD` (if the branch doesn't exist yet: `git worktree add --orphan -b videos /tmp/videos`).
