@@ -29,6 +29,8 @@ truly needs one, and keep it 25-30 s. (2) Both lost ~half the viewers in the fir
 Targets for every reel: kept watching >= 70%, average view >= 80% (loops can pass 100%).
 People decide to keep watching in the first second. Every reel must pass these rules:
 0. **Hook text on frame 0:** use `hook: {start: 0, ...}` so both lines are on screen in the very first frame (no fade-in).
+0b. **Clear in 1 second.** A stranger must be able to say what they are looking at from frames 0-1 s alone ("a virus attacking a cell").
+   Motion is not enough: show the recognizable subject big, and let the hook text name it.
 1. **Frame 0 is already action.** The main actor is on screen, big and moving, at t=0. No empty scene, no slow fade-in, no establishing shot.
    Something dramatic happens before 1.0 s (an impact, a burst, an attack, a flash with `shake`) with an sfx cue on it.
 2. **Hook text creates a question or a shock**, not a topic label. Good: "YOUR BLOOD / BUILDS A WALL", "THIS VIRUS / OWNS YOU NOW",

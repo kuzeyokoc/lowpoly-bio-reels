@@ -13,6 +13,11 @@ Steps:
    - Frame 0: is the main actor already on screen, big (not a dot in a corner), and clearly doing something?
    - By 1.0 s: has something dramatic happened (impact, burst, flash, attack, snap)? Is the screen visibly different from frame 0?
    - Is the hook text short, readable, and a question or shock (not a calm topic label)? Does anything cover it?
+   - CLEAR IN 1 SECOND: pretend you know nothing about the topic. Looking only at frames 0-1.0 s (picture + hook text), can a
+     stranger say in a few words WHAT they are looking at (e.g. "a virus attacking a cell", "a heart", "a cell about to split")?
+     Big motion alone does not count: an abstract fast zoom, unlabeled blobs or a scene that only makes sense later fails this.
+     Write the few words a stranger would say; if you cannot, it is a FAIL. Fixes: show the recognizable subject big on frame 0,
+     make the hook text name it ("YOUR CELL", "THIS VIRUS"), or add a label/tag on the main actor in the first second.
 3. If it is a loop, Read `out/<slug>/qc_loop.png` (left = last frame, right = first frame). They must look the same.
 4. Read `out/<slug>/check.png` (8 frames across the video): text inside the caption box, nothing important hidden by the caption or
    the bottom 20% (Shorts UI), key actor visible in every frame, something new happening every frame, payoff near the end.
@@ -21,8 +26,9 @@ Steps:
 
 Answer in this exact format:
 VERDICT: PASS or FAIL
-SCORES: hook x/10, pacing x/10, loop x/10 (or n/a), readability x/10
+SCORES: hook x/10, clarity x/10, pacing x/10, loop x/10 (or n/a), readability x/10
+FIRST SECOND: "<what a stranger would say they are looking at>"
 FIXES (only if FAIL, most important first, each one concrete: what to change in which part of the episode, with times):
 - ...
-Fail the reel if qc.py fails, if frame 0 is calm or the actor is tiny, if nothing dramatic happens by 1.0 s, if a loop has a visible
+Fail the reel if qc.py fails, if it is not clear in 1 second what it is about, if frame 0 is calm or the actor is tiny, if nothing dramatic happens by 1.0 s, if a loop has a visible
 jump, or if any text is cut off. Be strict: a reel that would get swiped is a FAIL.
