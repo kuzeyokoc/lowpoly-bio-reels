@@ -19,11 +19,14 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
 - **Loop** (`loop:true`, 18–28 s): a cycle (heartbeat, Krebs-style cycles, the cell cycle, a breath, a neuron firing, viral replication).
   The final frame must match frame 0 exactly. Design every motion as periodic, or make the end state equal the start state. No end card.
   Chapters are fast (3–4 s each).
-Prefer loops (about 2 of every 3 reels): early stats show short loops get the most views. Never 3 of the same format in a row.
+Prefer loops (about 3 of every 4 reels): real retention data shows loops are rewatched (128% average view) while a 41 s story lost viewers at 60%. Never 3 of the same format in a row.
 
 ## Hook and retention (most important section)
 Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
-Targets for every reel: kept watching >= 70%, average view >= 80% (loops can pass 100%). So: a stronger first second and shorter videos.
+Heart Is Electric (25 s loop): 47% kept watching / 53% swiped away, average view 0:32 = 128% (people rewatched it).
+Lessons: (1) LOOPS hold viewers far better than stories, so default to a 20-25 s seamless loop; use a story only when the topic
+truly needs one, and keep it 25-30 s. (2) Both lost ~half the viewers in the first second: the OPENING is the #1 problem on every reel.
+Targets for every reel: kept watching >= 70%, average view >= 80% (loops can pass 100%).
 People decide to keep watching in the first second. Every reel must pass these rules:
 1. **Frame 0 is already action.** The main actor is on screen, big and moving, at t=0. No empty scene, no slow fade-in, no establishing shot.
    Something dramatic happens before 1.0 s (an impact, a burst, an attack, a flash with `shake`) with an sfx cue on it.
