@@ -21,6 +21,11 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
   Chapters are fast (3–4 s each).
 Prefer loops (about 3 of every 4 reels): real retention data shows loops are rewatched (128% average view) while a 41 s story lost viewers at 60%. Never 3 of the same format in a row.
 
+## Who watches (Studio, 2026-11-29)
+- Age: 13-17 = 34%, 25-34 = 29%, 18-24 = 16%. Gender: 80% male. Location: USA 39%, Turkey 2%.
+- So: write for an English-speaking teen/young-adult guy who likes action. Battle/villain framing (invaders, rogue cells, weapons, attacks, "your body vs X"), gross-but-true facts, and school biology topics students meet in class (exam-revision value).
+- Keep language simple and American spelling (tumor, color). Turkish stays as title/description localization only.
+
 ## Viral levers (apply to every Short)
 - TOPIC: favour things viewers feel themselves ("why do I...?", "what happens when you..."): goosebumps, hiccups, brain freeze,
   cracking knuckles, yawning. Textbook processes only when framed through the viewer ("your", "you").
