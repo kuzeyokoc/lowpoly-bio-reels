@@ -428,7 +428,8 @@ async function startReel(EP) {
   const hook = EP.hook || null;   // {lines:['ONE CELL','GOES ROGUE'], colors:[...], start, end}
   function drawHook(t) {
     if (!hook) return;
-    const a = ((hook.start ?? 0.15) <= 0.001 ? 1 : sstep(hook.start, hook.start + 0.35, t)) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));   // start:0 = visible on frame 0
+    let a = ((hook.start ?? 0.15) <= 0.001 ? 1 : sstep(hook.start, hook.start + 0.35, t)) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));   // start:0 = visible on frame 0
+    if (hook.wrapIn && EP.loop) a = Math.max(a, sstep(EP.duration - hook.wrapIn, EP.duration - 0.05, t));   // loops: fade the hook back in before the seam so the last frame matches frame 0
     if (a <= 0) return;
     hook.lines.forEach((ln, i) => {
       let sc = 4; while (textW(ln, sc) > W - 24 && sc > 2) sc--;
