@@ -6,8 +6,8 @@
 const CF_D = 21.0;
 const CF_HIT = 0.45;
 const CF_DIV = [[3.0, 3.7], [4.5, 5.1], [5.7, 6.2], [6.7, 7.15]];   // generation g divides during CF_DIV[g]
-const CF_K0 = 10.4, CF_KS = 0.42;                                     // kill q happens at CF_K0 + q * CF_KS
-const CF_WIN = 17.0;                                                 // last rogue cell gone
+const CF_K0 = 9.8, CF_KS = 0.42;                                     // kill q happens at CF_K0 + q * CF_KS
+const CF_WIN = 16.4;                                                 // last rogue cell gone
 const CF_END = 18.4;
 
 const EPISODE = {
@@ -35,7 +35,7 @@ const EPISODE = {
   cues: [
     [0.02, 'whoosh'], [0.25, 'rise'], [CF_HIT, 'zap'], [CF_HIT + 0.02, 'boom'], [1.1, 'buzz'], [2.0, 'alarm'], [2.5, 'alarm'],
     [2.0, 'blip'], [3.0, 'rise'], [3.7, 'split'], [4.5, 'whoosh'], [5.1, 'split'], [5.7, 'whoosh'], [6.2, 'split'], [6.7, 'rise'], [7.15, 'split'], [7.2, 'boom'],
-    [7.8, 'growl'], [8.2, 'whoosh'], [9.4, 'whoosh'],
+    [7.5, 'alarm'], [7.8, 'growl'], [8.1, 'alarm'], [7.6, 'whoosh'], [9.0, 'whoosh'],
     [CF_WIN, 'chime'], [CF_WIN + 0.05, 'sparkle'], [17.6, 'whoosh'],
   ],
   post: {
@@ -100,6 +100,7 @@ const EPISODE = {
       P[g].forEach((p, i) => ax.push(next[2 * i].clone().sub(next[2 * i + 1]).normalize()));
       P.push(next); AX.push(ax);
     }
+    P[4].forEach((p) => p.lerp(S.C, 0.15));   // keep the 16-cell cluster compact (inside the frame during the hunt)
     S.P = P; S.AX = AX;
     // ---- rogue cell meshes (31 slots), each its own material so it can be tinted ----
     S.cells = [];
@@ -120,7 +121,7 @@ const EPISODE = {
       c.userData.mem.material.map = E.tex64(0xffffff, 'dots', 40 + h); c.userData.mem.material.needsUpdate = true;
       E.spikes(c, 10, 0.42, 0.22, 0xbfe8ff, 50 + h); scene.add(c); return c;
     });
-    S.entry = [new THREE.Vector3(-4.2, 2.6, 0.8), new THREE.Vector3(4.4, 0.9, 0.8), new THREE.Vector3(-3.8, -1.4, 0.8)];
+    S.entry = [new THREE.Vector3(-2.7, 2.1, 0.8), new THREE.Vector3(2.8, 1.0, 0.8), new THREE.Vector3(-2.6, -0.6, 0.8)];
     S.rest = [new THREE.Vector3(-1.05, 0.95, 0.9), new THREE.Vector3(1.1, 0.55, 0.9), new THREE.Vector3(-0.1, -0.15, 1.0)];
     // ---- apoptotic fragments: 5 per killed cell ----
     S.frag = E.swarm(80, 0xb070ff, 0.13, 'blob'); scene.add(S.frag);
@@ -150,6 +151,7 @@ const EPISODE = {
     const turn = sstep(CF_HIT + 0.3, 1.7, t);      // first cell turns rogue
     const hitGlow = Math.max(0, 1 - (t - CF_HIT) / 0.6) * (t > CF_HIT ? 1 : 0);
     const alarm = pulse(t, 2.0, 0.45) + pulse(t, 2.5, 0.45);
+    const alarm2 = pulse(t, 7.5, 0.5) + pulse(t, 8.1, 0.5);   // the 16-cell tumour pulses before the rescue
     const X = new THREE.Vector3(1, 0, 0);
     let alive = 0;
     // ---------- rogue cells ----------
@@ -174,13 +176,14 @@ const EPISODE = {
       // kill: shrink fast after the hit
       let kill = 0;
       if (g === 4) kill = easeIn(seg(t, S.killT[i], S.killT[i] + 0.35));
-      const breathe = 1 + 0.035 * Math.sin(t * 5 + i * 1.7) + (g === 0 ? 0.06 * hitGlow : 0);
+      const breathe = 1 + 0.035 * Math.sin(t * 5 + i * 1.7) + (g === 4 ? 0.06 * alarm2 : 0) + (g === 0 ? 0.06 * hitGlow : 0);
       m.scale.setScalar(Math.max(0.001, sc * breathe * (1 - kill)));
       m.position.copy(pos).add(new THREE.Vector3(0.03 * Math.sin(t * 3 + i), 0.03 * Math.cos(t * 2.6 + i * 2), 0));
       if (g === 0 && t < 3.0) { const fl = t < CF_HIT ? 0.06 * (t / CF_HIT) * Math.sin(t * 30) : 0; m.rotation.z = 0.05 * Math.sin(t * 2.2) + fl + 0.15 * hitGlow * Math.sin(t * 40); }
       m.material.color.copy(g === 0 ? healthy.clone().lerp(rogue, turn) : rogue);
       const hit = g === 4 ? pulse(t, S.killT[i] - 0.08, 0.3) : 0;
-      m.material.emissive.setRGB(0.55 * hitGlow + 0.35 * alarm * (g === 0 ? 1 : 0) + 0.45 * hit, 0.1 * hitGlow + 0.45 * hit, 0.5 * hitGlow + 0.45 * hit);
+      const al = (g === 0 ? alarm : 0) + (g === 4 ? alarm2 : 0);
+      m.material.emissive.setRGB(0.55 * hitGlow + 0.22 * al + 0.45 * hit, 0.1 * hitGlow + 0.45 * hit, 0.5 * hitGlow + 0.35 * al + 0.45 * hit);
       if (g === 4 && t < S.killT[i]) alive++;
     });
     // counter value
@@ -214,8 +217,8 @@ const EPISODE = {
       let peek = 0;
       if (t < 7.9) {   // early tease: one immune cell peeks in from the right edge during the alarm
         peek = h === 0 ? easeInOut(seg(t, 1.9, 2.4)) * (1 - easeInOut(seg(t, 2.8, 3.3))) : 0;
-        pos = new THREE.Vector3(1.9, -0.7, 1.2).lerp(new THREE.Vector3(0.95, -0.45, 1.2), peek);
-      } else if (t < t0 - 0.15) pos = S.entry[h].clone().lerp(contact(list[0]), easeInOut(seg(t, 8.0 + h * 0.25, t0 - 0.15)));
+        pos = new THREE.Vector3(1.9, -0.7, 1.2).lerp(new THREE.Vector3(0.75, -0.35, 1.2), peek);
+      } else if (t < t0 - 0.15) pos = S.entry[h].clone().lerp(contact(list[0]), easeInOut(seg(t, 7.5 + h * 0.2, t0 - 0.15)));
       else {
         pos = contact(list[list.length - 1]);
         for (let q = 0; q < list.length; q++) {
@@ -233,7 +236,7 @@ const EPISODE = {
       c.position.copy(pos).add(new THREE.Vector3(0, 0.03 * Math.sin(t * 4 + h), 0));
       c.scale.setScalar(1.3 * (1 + 0.18 * lunge));
       c.rotation.set(0.3 * Math.sin(t + h), t * 0.8 + h, 0);
-      c.visible = t > 7.9 || peek > 0.01;
+      c.visible = t >= 7.9 || peek > 0.01;
     });
     // ---------- background tissue: comes forward at the win ----------
     const fw = easeInOut(seg(t, 15.4, CF_WIN + 0.6));
@@ -260,7 +263,7 @@ const EPISODE = {
     E.flash('#c890ff', 0.6 * Math.max(0, 1 - Math.abs(t - CF_HIT - 0.02) / 0.14));
     const rk = seg(t, CF_HIT, CF_HIT + 0.55);
     S.ring.visible = rk > 0 && rk < 1; S.ring.position.set(tgt[0], tgt[1], 1.0); S.ring.scale.setScalar(0.3 + rk * 2.2); S.ring.material.opacity = 0.8 * (1 - rk);
-    E.flash('#ff3048', 0.22 * alarm);
+    E.flash('#ff3048', 0.12 * alarm + 0.12 * alarm2);
     // division hits + kill hits
     CF_DIV.forEach(([, b]) => { if (t > b && t < b + 0.25) E.shake(0.45 * (1 - seg(t, b, b + 0.25))); });
     if (t > CF_DIV[3][1] && t < CF_DIV[3][1] + 0.4) E.shake(0.8 * (1 - seg(t, CF_DIV[3][1], CF_DIV[3][1] + 0.4)));
@@ -273,7 +276,7 @@ const EPISODE = {
     }); S.sp.done();
     // ---------- camera ----------
     const K = [[0, [0, 0.45, 5.0]], [CF_HIT, [0.05, 0.5, 4.6]], [1.3, [0.1, 0.6, 4.7]], [2.9, [0, 0.5, 5.0]], [3.8, [0, 0.45, 6.2]],
-      [5.2, [0, 0.45, 7.6]], [6.3, [0, 0.45, 8.9]], [7.4, [0, 0.45, 10.6]], [9.2, [0, 0.4, 10.8]], [10.4, [0, 0.4, 8.9]], [CF_WIN, [0, 0.45, 8.6]],
+      [5.2, [0, 0.45, 7.6]], [6.3, [0, 0.45, 8.9]], [7.4, [0, 0.45, 10.6]], [8.6, [0, 0.45, 10.4]], [9.8, [0, 0.72, 8.9]], [CF_WIN, [0, 0.72, 8.6]],
       [18.2, [0, 0.45, 7.2]], [CF_D, [0, 0.45, 7.0]]];
     let c = K[K.length - 1][1];
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((v, j) => lerp(v, P1[j], k)); break; }
@@ -284,7 +287,7 @@ const EPISODE = {
     if (t < CF_HIT - 0.05) E.tag('UV', S.uvHead, blink(8) ? '#ffffff' : '#c890ff', -30, 4);
     if (t > CF_HIT + 0.1 && t < 1.95) E.tag('DNA BROKEN!', V(0.1, 0.85), blink(8) ? '#ffffff' : '#c890ff', -40, 3);
     if (t > 2.0 && t < 2.85) E.tag('BRAKES: OFF', V(0.1, 0.85), blink(6) ? '#ff5060' : '#ffffff', -40, 3);
-    if (t > 8.6 && t < 10.6) E.tag('IMMUNE CELLS', S.imm[0], '#7fd0ff', -50, 3);
+    if (t > 8.5 && t < 10.4) E.tag('IMMUNE CELLS', S.imm.reduce((a, c) => (c.position.y > a.position.y ? c : a)), '#7fd0ff', -50, 3);
     if (t > CF_WIN + 0.3 && t < CF_END - 0.25) E.tag('ON PATROL', S.imm[2], '#7fd0ff', -50, 3);
   },
 };
