@@ -431,6 +431,7 @@ async function startReel(EP) {
     let a = ((hook.start ?? 0.15) <= 0.001 ? 1 : sstep(hook.start, hook.start + 0.35, t)) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));   // start:0 = visible on frame 0
     if (hook.wrapIn && EP.loop) a = Math.max(a, sstep(EP.duration - hook.wrapIn, EP.duration - 0.05, t));   // loops: fade the hook back in before the seam so the last frame matches frame 0
     if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a;   // really fade (before: the hook only slid, then vanished in one frame)
     hook.lines.forEach((ln, i) => {
       let sc = 4; while (textW(ln, sc) > W - 24 && sc > 2) sc--;
       const pop = (hook.start ?? 0) <= 0.001 ? 1 : backOut(seg(t, (hook.start ?? 0) + i * 0.08, (hook.start ?? 0) + i * 0.08 + 0.15));   // start:0 -> line 1 is already there on frame 0
@@ -440,6 +441,7 @@ async function startReel(EP) {
       const s2 = Math.max(1, Math.round(sc * pop));
       const w = textW(ln, s2); drawSegs(ctx, [{ s: ln, c: col }], Math.round(W / 2 - w / 2), y + (sc - s2) * 3, s2, '#000');
     });
+    ctx.restore();
   }
   function drawCaption(t) {
     const c = CAP.find(c => t >= c[0] && t < c[1]); if (!c) return;

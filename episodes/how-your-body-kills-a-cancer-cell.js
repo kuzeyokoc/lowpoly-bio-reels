@@ -281,9 +281,9 @@ const EPISODE = {
     E.flash('#7dffb0', 0.2 * pulse(t, 13.2, 0.4));
     E.flash('#ffffff', 0.25 * Math.max(0, 1 - Math.abs(t - (KT_D - 1.4)) / 0.1));   // covers the name tags fading back in before the seam
     // ---------- camera (periodic: last key = first key) ----------
-    const K = [[0, [0.04, 0.65, 6.5]], [KT_DOCK, [0.06, 0.61, 6.1]], [3.0, [0.11, 0.63, 5.8]], [6.8, [0.15, 0.57, 5.9]],
+    const K = [[0, [0.04, 0.70, 6.5]], [KT_DOCK, [0.06, 0.66, 6.1]], [3.0, [0.11, 0.63, 5.8]], [6.8, [0.15, 0.57, 5.9]],
       [9.8, [0.22, 0.49, 6.0]], [KT_BOOM, [0.26, 0.47, 6.6]], [KT_NEXT, [0.22, 0.55, 7.3]], [18.0, [0.12, 0.62, 7.2]],
-      [KT_WIND, [0.03, 0.67, 6.8]], [KT_D, [0.04, 0.65, 6.5]]];
+      [KT_WIND, [0.03, 0.71, 6.8]], [KT_D, [0.04, 0.70, 6.5]]];
     let c = K[K.length - 1][1];
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((v, j) => lerp(v, P1[j], k)); break; }
     E.cam(c[0] + 0.05 * Math.sin(t * W * 2), c[1] + 0.04 * Math.sin(t * W * 3 + 1), c[2], c[0], c[1] - 0.1, 0);

@@ -92,13 +92,16 @@
       "date": "2026-11-29",
       "format": "story",
       "youtube": "https://www.youtube.com/watch?v=64RmSOLr0Gw"
+    },
+    {
+      "slug": "how-your-body-kills-a-cancer-cell",
+      "title": "This Cell Kills Cancer",
+      "date": "2026-11-29",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=jb15YN31tG4"
     }
   ],
   "queue": [
-    {
-      "topic": "How your body kills a cancer cell every day",
-      "notes": "Follow-up to the 60%-watched cancer reel. Hero: a killer T cell finds a rogue cell and destroys it. Same villain-story energy."
-    },
     {
       "topic": "The bacteria that eats your teeth",
       "notes": "Villain story: one mouth bacterium turns sugar into acid and drills a cavity."
