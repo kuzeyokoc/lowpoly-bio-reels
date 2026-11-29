@@ -76,6 +76,9 @@ Lesson from a successful pixel-art science Short (36K likes): one huge recogniza
   (`E.tag`) in large letters, rather than relying on the small caption box.
 
 ## Hook and retention (most important section)
+WINNER (2026-11-29): "This Cell Forgot How to Stop" (cancer, one cell as the villain) - 60% of viewers watched to the END, our best ever.
+What it had: a dramatic "your cells" story, a clear villain (one cell that breaks the rules), stakes you care about (your own body), and a hopeful twist.
+Lean new topics toward this: one cell / germ / process "going rogue" or "fighting back" inside YOU.
 Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
 Heart Is Electric (25 s loop): 47% kept watching / 53% swiped away, average view 0:32 = 128% (people rewatched it).
 Lessons: (1) LOOPS hold viewers far better than stories, so default to a 20-25 s seamless loop; use a story only when the topic
