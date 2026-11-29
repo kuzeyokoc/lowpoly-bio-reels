@@ -3,12 +3,12 @@
    Frame 0: a big healthy cell, a UV streak already flying in -> ZAP at 0.55 s (DNA broken, cell turns purple)
    -> BRAKES: OFF -> 1 -> 2 -> 4 -> 8 -> 16 (counter, camera pulls back) -> immune cells arrive
    -> they destroy the rogue cells one by one (counter falls to 0) -> healthy tissue, immune cells on patrol -> end card. */
-const CF_D = 21.5;
-const CF_HIT = 0.55;
+const CF_D = 21.0;
+const CF_HIT = 0.45;
 const CF_DIV = [[3.0, 3.7], [4.5, 5.1], [5.7, 6.2], [6.7, 7.15]];   // generation g divides during CF_DIV[g]
-const CF_K0 = 9.8, CF_KS = 0.33;                                     // kill q happens at CF_K0 + q * CF_KS
-const CF_WIN = 15.2;                                                 // last rogue cell gone
-const CF_END = 18.8;
+const CF_K0 = 10.4, CF_KS = 0.42;                                     // kill q happens at CF_K0 + q * CF_KS
+const CF_WIN = 17.0;                                                 // last rogue cell gone
+const CF_END = 18.4;
 
 const EPISODE = {
   slug: 'this-cell-forgot-how-to-stop',
@@ -19,7 +19,7 @@ const EPISODE = {
   captions: [
     [3.2, 6.6, 'NO BRAKES', 'It copies itself *again* and *again*.'],
     [9.0, 12.6, 'CAUGHT!', 'Your *immune cells* kill them.'],
-    [15.4, 18.6, 'ALWAYS ON GUARD', 'Did you *know* this?'],
+    [16.0, 18.4, 'ALWAYS ON GUARD', 'Your body hunts these *all the time*.'],
   ],
   end: { start: CF_END, word: 'IMMUNE PATROL', sub: 'Your body hunts *rogue cells*.' },
   voice: [
@@ -28,15 +28,15 @@ const EPISODE = {
     [6.1, 'One, two, four, eight, sixteen!'],
     [8.7, 'But your immune cells spot them.'],
     [11.3, 'They destroy the rogue cells, one by one.'],
-    [15.4, 'Your body hunts cells like this all the time.'],
+    [15.3, 'Your body hunts cells like this all the time.'],
     [19.0, 'Did you know this? Comment!'],
   ],
   music: [[0, 'tense'], [3.0, 'danger'], [CF_WIN, 'victory']],
   cues: [
     [0.02, 'whoosh'], [0.25, 'rise'], [CF_HIT, 'zap'], [CF_HIT + 0.02, 'boom'], [1.1, 'buzz'], [2.0, 'alarm'], [2.5, 'alarm'],
-    [3.0, 'rise'], [3.7, 'split'], [4.5, 'whoosh'], [5.1, 'split'], [5.7, 'whoosh'], [6.2, 'split'], [6.7, 'rise'], [7.15, 'split'], [7.2, 'boom'],
+    [2.0, 'blip'], [3.0, 'rise'], [3.7, 'split'], [4.5, 'whoosh'], [5.1, 'split'], [5.7, 'whoosh'], [6.2, 'split'], [6.7, 'rise'], [7.15, 'split'], [7.2, 'boom'],
     [7.8, 'growl'], [8.2, 'whoosh'], [9.4, 'whoosh'],
-    [CF_WIN, 'chime'], [CF_WIN + 0.05, 'sparkle'], [16.0, 'whoosh'], [17.4, 'blip'],
+    [CF_WIN, 'chime'], [CF_WIN + 0.05, 'sparkle'], [17.6, 'whoosh'],
   ],
   post: {
     caption: 'How one cell can start a cancer. Sunlight (UV) or copying mistakes can break a cell\'s DNA. If the damage hits the genes that work as the cell\'s brakes and accelerators, the cell can start dividing when it should not: 1, 2, 4, 8, 16... (in real life it usually takes several such mistakes, built up over years). The good news: your immune system patrols your body, and killer immune cells (like cytotoxic T cells and NK cells) can spot many of these rogue cells and make them self-destruct. Did you know this?',
@@ -55,7 +55,7 @@ const EPISODE = {
     captions: [
       ['FREN YOK', 'Kendini *durmadan* kopyalar.'],
       ['YAKALANDI!', '*Bağışıklık hücrelerin* onları yok eder.'],
-      ['HEP NÖBETTE', 'Bunu *biliyor* muydun?'],
+      ['HEP NÖBETTE', 'Vücudun bunları *hep* avlar.'],
     ],
     end: { word: 'BAĞIŞIKLIK', sub: 'Vücudun *bozuk hücreleri* avlar.' },
     voice: [
@@ -64,7 +64,7 @@ const EPISODE = {
       [6.1, 'Bir, iki, dört, sekiz, on altı!'],
       [8.7, 'Ama bağışıklık hücrelerin onları fark eder.'],
       [11.3, 'Bozuk hücreleri tek tek yok ederler.'],
-      [15.4, 'Vücudun bunu her zaman yapar.'],
+      [15.3, 'Vücudun bunu her zaman yapar.'],
       [19.0, 'Bunu biliyor muydun? Yorum yaz!'],
     ],
     labels: { UV: 'UV', 'DNA BROKEN!': 'DNA BOZULDU!', 'BRAKES: OFF': 'FREN: YOK', 'ROGUE CELLS': 'BOZUK HÜCRE', 'IMMUNE CELLS': 'BAĞIŞIKLIK', 'ON PATROL': 'NÖBETTE', 'HEALTHY': 'SAĞLIKLI' },
@@ -135,7 +135,7 @@ const EPISODE = {
       scene.add(c); S.tis.push(c);
     }
     // ---- UV streak + impact ring ----
-    S.NP = 10; S.uv = E.swarm(S.NP, 0xd8a8ff, 0.16, 'oct'); S.uv.material.emissive.setRGB(0.6, 0.3, 0.9); scene.add(S.uv);
+    S.NP = 10; S.uv = E.swarm(S.NP, 0xd8a8ff, 0.28, 'oct'); S.uv.material.emissive.setRGB(0.6, 0.3, 0.9); scene.add(S.uv);
     S.uvHead = new THREE.Object3D(); scene.add(S.uvHead);
     S.ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 18), E.mat(0xffffff, { opacity: 0.8, emissive: 0xffffff, extra: { side: THREE.DoubleSide } }));
     scene.add(S.ring);
@@ -177,7 +177,7 @@ const EPISODE = {
       const breathe = 1 + 0.035 * Math.sin(t * 5 + i * 1.7) + (g === 0 ? 0.06 * hitGlow : 0);
       m.scale.setScalar(Math.max(0.001, sc * breathe * (1 - kill)));
       m.position.copy(pos).add(new THREE.Vector3(0.03 * Math.sin(t * 3 + i), 0.03 * Math.cos(t * 2.6 + i * 2), 0));
-      if (g === 0 && t < 3.0) { m.rotation.z = 0.05 * Math.sin(t * 2.2) + 0.15 * hitGlow * Math.sin(t * 40); }
+      if (g === 0 && t < 3.0) { const fl = t < CF_HIT ? 0.06 * (t / CF_HIT) * Math.sin(t * 30) : 0; m.rotation.z = 0.05 * Math.sin(t * 2.2) + fl + 0.15 * hitGlow * Math.sin(t * 40); }
       m.material.color.copy(g === 0 ? healthy.clone().lerp(rogue, turn) : rogue);
       const hit = g === 4 ? pulse(t, S.killT[i] - 0.08, 0.3) : 0;
       m.material.emissive.setRGB(0.55 * hitGlow + 0.35 * alarm * (g === 0 ? 1 : 0) + 0.45 * hit, 0.1 * hitGlow + 0.45 * hit, 0.5 * hitGlow + 0.45 * hit);
@@ -187,7 +187,13 @@ const EPISODE = {
     let count = 1;
     for (let g = 0; g < 4; g++) if (t >= CF_DIV[g][1]) count *= 2;
     if (t >= CF_DIV[3][1]) count = alive;
-    if (t > 3.0 && t < 16.6) E.counter('ROGUE CELLS', count, count ? '#c890ff' : '#7dffb0');
+    const ca = sstep(3.0, 3.3, t) * (1 - sstep(CF_WIN + 0.4, CF_WIN + 0.8, t));
+    if (ca > 0.01) E.hud((ctx) => {
+      ctx.save(); ctx.globalAlpha = ca;
+      E.text(EPISODE.__lang === 'tr' ? 'BOZUK HÜCRE' : 'ROGUE CELLS', E.W - 14, 78, 2, '#cccccc', 'right');
+      E.text(String(count), E.W - 14, 96, 4, count ? '#c890ff' : '#7dffb0', 'right');
+      ctx.restore();
+    });
     // ---------- apoptotic fragments ----------
     for (let j = 0; j < 16; j++) {
       const p0 = S.P[4][j], k = seg(t, S.killT[j] + 0.1, S.killT[j] + 0.9);
@@ -205,7 +211,11 @@ const EPISODE = {
       const contact = (i) => { const p = S.P[4][i], d = p.clone().sub(S.C); d.z += 0.9; d.normalize(); return p.clone().addScaledVector(d, S.SC[4] + 0.36); };
       let pos;
       const t0 = S.killT[list[0]];
-      if (t < t0 - 0.15) pos = S.entry[h].clone().lerp(contact(list[0]), easeInOut(seg(t, 8.0 + h * 0.25, t0 - 0.15)));
+      let peek = 0;
+      if (t < 7.9) {   // early tease: one immune cell peeks in from the right edge during the alarm
+        peek = h === 0 ? easeInOut(seg(t, 1.9, 2.4)) * (1 - easeInOut(seg(t, 2.8, 3.3))) : 0;
+        pos = new THREE.Vector3(1.9, -0.7, 1.2).lerp(new THREE.Vector3(0.95, -0.45, 1.2), peek);
+      } else if (t < t0 - 0.15) pos = S.entry[h].clone().lerp(contact(list[0]), easeInOut(seg(t, 8.0 + h * 0.25, t0 - 0.15)));
       else {
         pos = contact(list[list.length - 1]);
         for (let q = 0; q < list.length; q++) {
@@ -221,12 +231,12 @@ const EPISODE = {
       // lunge at each kill
       let lunge = 0; list.forEach((i) => { lunge += pulse(t, S.killT[i] - 0.15, 0.3); });
       c.position.copy(pos).add(new THREE.Vector3(0, 0.03 * Math.sin(t * 4 + h), 0));
-      c.scale.setScalar(1 + 0.18 * lunge);
+      c.scale.setScalar(1.3 * (1 + 0.18 * lunge));
       c.rotation.set(0.3 * Math.sin(t + h), t * 0.8 + h, 0);
-      c.visible = t > 7.9;
+      c.visible = t > 7.9 || peek > 0.01;
     });
     // ---------- background tissue: comes forward at the win ----------
-    const fw = easeInOut(seg(t, CF_WIN + 0.2, CF_WIN + 1.8));
+    const fw = easeInOut(seg(t, 15.4, CF_WIN + 0.6));
     S.tis.forEach((c, i) => {
       c.position.copy(c.userData.home).lerp(c.userData.front, fw);
       c.position.y += 0.05 * Math.sin(t * 0.7 + i);
@@ -235,8 +245,8 @@ const EPISODE = {
       c.userData.mem.material.color.setRGB(b, b * 0.56, b * 0.69);
     });
     // ---------- UV streak (already flying on frame 0) ----------
-    const u = t < CF_HIT ? (t + 0.3) / (CF_HIT + 0.3) : -1;
-    const tgt = [0.55, 1.15, 0.7], src = [2.4, 2.9, 1.0];
+    const u = t < CF_HIT ? (t + 0.15) / (CF_HIT + 0.15) : -1;
+    const tgt = [0.5, 1.1, 0.7], src = [1.5, 2.1, 1.2];
     for (let k = 0; k < S.NP; k++) {
       const q = u - k * 0.05;
       if (u < 0 || q < 0 || q > 1) { S.uv.set(k, 0, 0, -99, 0); continue; }
@@ -262,9 +272,9 @@ const EPISODE = {
       S.sp.set(i, Math.cos(a) * d[1] * (0.6 + k * 0.5), 0.45 + Math.sin(a) * d[1] * (0.6 + k * 0.5), 1.0, 1 - k, t * 4 + i);
     }); S.sp.done();
     // ---------- camera ----------
-    const K = [[0, [0, 0.45, 5.4]], [CF_HIT, [0, 0.45, 5.4]], [1.3, [0.1, 0.6, 4.7]], [2.9, [0, 0.5, 5.0]], [3.8, [0, 0.45, 6.2]],
-      [5.2, [0, 0.45, 7.6]], [6.3, [0, 0.45, 8.9]], [7.4, [0, 0.45, 10.6]], [9.0, [0, 0.4, 11.2]], [CF_WIN, [0, 0.45, 10.2]],
-      [16.6, [0, 0.45, 7.4]], [CF_D, [0, 0.45, 7.0]]];
+    const K = [[0, [0, 0.45, 5.0]], [CF_HIT, [0.05, 0.5, 4.6]], [1.3, [0.1, 0.6, 4.7]], [2.9, [0, 0.5, 5.0]], [3.8, [0, 0.45, 6.2]],
+      [5.2, [0, 0.45, 7.6]], [6.3, [0, 0.45, 8.9]], [7.4, [0, 0.45, 10.6]], [9.2, [0, 0.4, 10.8]], [10.4, [0, 0.4, 8.9]], [CF_WIN, [0, 0.45, 8.6]],
+      [18.2, [0, 0.45, 7.2]], [CF_D, [0, 0.45, 7.0]]];
     let c = K[K.length - 1][1];
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((v, j) => lerp(v, P1[j], k)); break; }
     E.cam(c[0] + 0.06 * E.noise1(t * 0.4, 2), c[1] + 0.04 * E.noise1(t * 0.4, 5), c[2], c[0], c[1], 0);
@@ -272,10 +282,10 @@ const EPISODE = {
     const V = (x, y, z = 0.8) => new THREE.Vector3(x, y, z);
     const blink = (r) => Math.floor(t * r) % 2;
     if (t < CF_HIT - 0.05) E.tag('UV', S.uvHead, blink(8) ? '#ffffff' : '#c890ff', -30, 4);
-    if (t > CF_HIT + 0.1 && t < 1.95) E.tag('DNA BROKEN!', V(0.1, 0.85), blink(8) ? '#ffffff' : '#c890ff', -70, 3);
-    if (t > 2.0 && t < 3.0) E.tag('BRAKES: OFF', V(0.1, 0.85), blink(6) ? '#ff5060' : '#ffffff', -70, 3);
+    if (t > CF_HIT + 0.1 && t < 1.95) E.tag('DNA BROKEN!', V(0.1, 0.85), blink(8) ? '#ffffff' : '#c890ff', -40, 3);
+    if (t > 2.0 && t < 2.85) E.tag('BRAKES: OFF', V(0.1, 0.85), blink(6) ? '#ff5060' : '#ffffff', -40, 3);
     if (t > 8.6 && t < 10.6) E.tag('IMMUNE CELLS', S.imm[0], '#7fd0ff', -50, 3);
-    if (t > 16.3 && t < CF_END) E.tag('ON PATROL', S.imm[1], '#7fd0ff', -50, 3);
+    if (t > CF_WIN + 0.3 && t < CF_END - 0.25) E.tag('ON PATROL', S.imm[2], '#7fd0ff', -50, 3);
   },
 };
 // one hit per kill: punch on even, pop on odd (sorted by time)
