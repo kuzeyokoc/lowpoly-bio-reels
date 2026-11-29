@@ -18,7 +18,7 @@ const EPISODE = {
   hook: { lines: ['THIS CELL', "WON'T STOP"], start: 0, end: 3.0 },
   captions: [
     [3.2, 6.6, 'NO BRAKES', 'It copies itself *again* and *again*.'],
-    [9.0, 12.6, 'CAUGHT!', 'Your *immune cells* kill them.'],
+    [9.7, 13.0, 'CAUGHT!', 'Your *immune cells* kill them.'],
     [16.0, 18.4, 'ALWAYS ON GUARD', 'Your body hunts these *all the time*.'],
   ],
   end: { start: CF_END, word: 'IMMUNE PATROL', sub: 'Your body hunts *rogue cells*.' },
@@ -112,7 +112,7 @@ const EPISODE = {
       }));
     }
     // ---- kill order for the 16 last-generation cells: sorted by angle, dealt to 3 hunters ----
-    const ang = P[4].map((p, i) => [Math.atan2(p.y - S.C.y, p.x - S.C.x), i]).sort((a, b) => a[0] - b[0]);
+    const ang = P[4].map((p, i) => [-p.y, i]).sort((a, b) => a[0] - b[0]);   // top cells die first (above the caption), bottom ones after it
     S.killT = new Array(16); S.hunt = [[], [], []];
     ang.forEach(([, i], q) => { S.killT[i] = CF_K0 + q * CF_KS; S.hunt[q % 3].push(i); });
     // ---- immune cells (blue, spiky) ----
@@ -121,8 +121,8 @@ const EPISODE = {
       c.userData.mem.material.map = E.tex64(0xffffff, 'dots', 40 + h); c.userData.mem.material.needsUpdate = true;
       E.spikes(c, 10, 0.42, 0.22, 0xbfe8ff, 50 + h); scene.add(c); return c;
     });
-    S.entry = [new THREE.Vector3(-2.7, 2.1, 0.8), new THREE.Vector3(2.8, 1.0, 0.8), new THREE.Vector3(-2.6, -0.6, 0.8)];
-    S.rest = [new THREE.Vector3(-1.05, 0.95, 0.9), new THREE.Vector3(1.1, 0.55, 0.9), new THREE.Vector3(-0.1, -0.15, 1.0)];
+    S.entry = [new THREE.Vector3(-2.1, 2.0, 0.8), new THREE.Vector3(2.15, 1.2, 0.8), new THREE.Vector3(-2.1, 0.3, 0.8)];
+    S.rest = [new THREE.Vector3(-1.05, 0.95, 0.9), new THREE.Vector3(1.1, 0.55, 0.9), new THREE.Vector3(-0.1, 0.4, 1.0)];
     // ---- apoptotic fragments: 5 per killed cell ----
     S.frag = E.swarm(80, 0xb070ff, 0.13, 'blob'); scene.add(S.frag);
     S.fragD = Array.from({ length: 80 }, () => { const a = R() * Math.PI * 2; return [Math.cos(a), Math.sin(a), R() * 0.6 + 0.2, 0.6 + R() * 0.6]; });
@@ -276,7 +276,7 @@ const EPISODE = {
     }); S.sp.done();
     // ---------- camera ----------
     const K = [[0, [0, 0.45, 5.0]], [CF_HIT, [0.05, 0.5, 4.6]], [1.3, [0.1, 0.6, 4.7]], [2.9, [0, 0.5, 5.0]], [3.8, [0, 0.45, 6.2]],
-      [5.2, [0, 0.45, 7.6]], [6.3, [0, 0.45, 8.9]], [7.4, [0, 0.45, 10.6]], [8.6, [0, 0.45, 10.4]], [9.8, [0, 0.72, 8.9]], [CF_WIN, [0, 0.72, 8.6]],
+      [5.2, [0, 0.45, 7.6]], [6.3, [0, 0.45, 8.9]], [7.4, [0, 0.45, 10.6]], [8.6, [0, 0.45, 10.4]], [9.8, [0, 0.95, 8.9]], [CF_WIN, [0, 0.95, 8.6]],
       [18.2, [0, 0.45, 7.2]], [CF_D, [0, 0.45, 7.0]]];
     let c = K[K.length - 1][1];
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((v, j) => lerp(v, P1[j], k)); break; }
