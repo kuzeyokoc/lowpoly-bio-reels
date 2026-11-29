@@ -83,7 +83,7 @@
       "title": "The Sun Glues Your DNA Together",
       "date": "2026-11-28",
       "format": "loop",
-      "youtube": null,
+      "youtube": "https://www.youtube.com/watch?v=_CrsZi0qCz4",
       "experiment": "short-loop"
     }
   ],
@@ -122,11 +122,5 @@
     "Bacteriophages: viruses that hunt bacteria",
     "Tardigrades: how they survive almost anything"
   ],
-  "experiments": [
-    {
-      "after_utc": "2026-11-28T16:30:00Z",
-      "name": "sunburn-reupload",
-      "do": "Do NOT make a new reel this run. The sunburn reel (episodes/what-a-sunburn-does-to-your-dna.js) is already rendered and passed review, but its YouTube upload failed (Zapier throttled). Upload it now: video URL https://raw.githubusercontent.com/kuzeyokoc/lowpoly-bio-reels/1518e3c61e630d2ff193581b178c715227cf928b/what-a-sunburn-does-to-your-dna.mp4 , title 'The Sun Glues Your DNA Together', Turkish localization 'Güneş DNA\\'nı Birbirine Yapıştırır', description/tags from its post block (re-render with render.py --preview only if you need post.txt). Then first comment, set its `youtube` link in topics.json `done`, update the hub. Do not advance queue[0]. If the upload is throttled again, retry once after 2 minutes, then report the failure."
-    }
-  ]
+  "experiments": []
 }
