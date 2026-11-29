@@ -23,7 +23,7 @@ const EPISODE = {
   captions: [
     [3.2, 6.7, 'LOCKED ON', 'It spots the *bad ID tag*.'],
     [7.0, 10.6, 'KILL SHOT', 'Holes, then *poison* goes in.'],
-    [15.2, 19.6, 'NEXT TARGET!', 'It hunts *again and again*.'],
+    [13.6, 19.6, 'NEXT TARGET!', 'It hunts *again and again*.'],
   ],
   voice: [
     [0.2, 'This cell hunts cancer inside you.'],
@@ -39,7 +39,7 @@ const EPISODE = {
     [3.2, 'whoosh'], [4.2, 'blip'], [5.0, 'rise'], [5.4, 'thud'], [6.0, 'click'], [6.6, 'tick'],
     [9.9, 'bubble'], [10.4, 'bubble'], [10.9, 'bubble'], [11.0, 'whoosh'], [11.4, 'bubble'], [11.7, 'rise'],
     [KT_BOOM, 'boom'], [KT_BOOM + 0.02, 'split'], [12.6, 'sparkle'], [13.2, 'chime'],
-    [KT_NEXT, 'whoosh'], [16.4, 'blip'], [17.5, 'tick'], [18.3, 'tick'], [19.0, 'rise'], [KT_WIND, 'whoosh'],
+    [KT_NEXT, 'whoosh'], [16.4, 'blip'], [17.5, 'tick'], [18.3, 'tick'], [19.0, 'rise'], [19.6, 'blip'], [KT_WIND, 'whoosh'],
   ],
   post: {
     caption: 'Meet your cancer hitman: the killer T cell (cytotoxic T cell). Almost every cell in your body shows little ID tags (MHC class I) that carry bits of the proteins it makes. When a cell turns cancerous, those tags can show abnormal proteins. A killer T cell that recognizes one locks on, punches holes in the target (perforin) and sends in enzymes (granzymes) that make the cell self-destruct (apoptosis). Then it moves on to the next target. Cancer cells sometimes learn to hide, which is one reason some cancers still grow. Did you know this?',
@@ -68,7 +68,7 @@ const EPISODE = {
       [13.0, 'Katil T hücrelerin bunu hep yapar.'],
       [17.3, 'Bunu biliyor muydun? Yorum yaz!'],
     ],
-    labels: { 'KILLER T CELL': 'KATİL T HÜCRESİ', 'CANCER CELL': 'KANSER HÜCRESİ', 'BAD ID!': 'BOZUK KİMLİK!', 'SELF-DESTRUCT!': 'KENDİNİ YOK ET!', POISON: 'ZEHİR', 'NEXT!': 'SIRADAKİ!' },
+    labels: { 'DESTROYED!': 'YOK EDİLDİ!', 'KILLER T CELL': 'KATİL T HÜCRESİ', 'CANCER CELL': 'KANSER HÜCRESİ', 'BAD ID!': 'BOZUK KİMLİK!', 'SELF-DESTRUCT!': 'KENDİNİ YOK ET!', POISON: 'ZEHİR', 'NEXT!': 'SIRADAKİ!' },
     post: {
       caption: 'Kanser avcınla tanış: katil T hücresi (sitotoksik T hücresi). Vücudundaki neredeyse her hücre, ürettiği proteinlerden parçalar taşıyan küçük kimlik etiketleri (MHC sınıf I) gösterir. Bir hücre kanserleşince bu etiketlerde anormal proteinler görünebilir. Bunu tanıyan katil T hücresi hedefe kilitlenir, zarında delikler açar (perforin) ve hücreyi kendini yok etmeye zorlayan enzimler (granzimler) gönderir (apoptoz). Sonra sıradaki hedefe geçer. Kanser hücreleri bazen saklanmayı öğrenir; bazı kanserlerin yine de büyümesinin bir nedeni bu. Bunu biliyor muydun?',
       hashtags: ['#shorts', '#biyoloji', '#biology', '#lowpoly', '#kanser', '#bağışıklık', '#thücresi', '#bilim'],
@@ -77,13 +77,13 @@ const EPISODE = {
 
   setup(E) {
     const { THREE, scene, rng } = E, S = E.state, R = rng(91);
-    S.RC = new THREE.Vector3(0.3, 0.25, 0);          // cancer cell centre
+    S.RC = new THREE.Vector3(0.45, 0.12, 0);          // cancer cell centre
     S.RR = 0.74;                                      // cancer cell radius
     S.TR = 0.5;                                       // T cell radius
     S.dir = new THREE.Vector3(-0.6, 0.8, 0.18).normalize();   // from the cancer cell towards the T cell
     S.TD = S.RC.clone().addScaledVector(S.dir, S.RR + S.TR - 0.08);     // docked
-    S.TS = S.TD.clone().addScaledVector(S.dir, 0.85).add(new THREE.Vector3(-0.05, -0.05, 0.45));   // charge start
-    S.TV = S.TD.clone().addScaledVector(S.dir, 0.55).add(new THREE.Vector3(-0.15, 0.1, 0.3));    // after the kill
+    S.TS = S.TD.clone().addScaledVector(S.dir, 0.85).add(new THREE.Vector3(0.3, -0.45, 0.45));   // charge start
+    S.TV = S.TD.clone().addScaledVector(S.dir, 0.3).add(new THREE.Vector3(0.25, 0.0, 0.3));    // after the kill
     S.RIN = new THREE.Vector3(2.5, -0.35, -0.6);      // the next cancer cell slides in from here
     // ---- cancer cell: lumpy purple blob + bumps + bad ID tags (one material, tinted per frame) ----
     S.can = new THREE.Group(); scene.add(S.can);
@@ -107,7 +107,7 @@ const EPISODE = {
     // holes punched by the granules (dark discs with a yellow rim), local to the cancer cell
     S.holes = []; const R2 = rng(5);
     for (let i = 0; i < KT_NG; i++) {
-      const d = S.dir.clone().add(new THREE.Vector3((R2() - 0.5) * 0.9, (R2() - 0.5) * 0.9, (R2() - 0.2) * 0.7)).normalize();
+      const d = S.dir.clone().add(new THREE.Vector3(0.6 + (R2() - 0.5) * 0.9, -0.4 + (R2() - 0.5) * 0.9, 1.2 + (R2() - 0.2) * 0.5)).normalize();
       const g = new THREE.Group();
       const rim = new THREE.Mesh(new THREE.CircleGeometry(0.085, 6), E.mat(0xffe14d, { emissive: 0x806000 })); g.add(rim);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.06, 6), E.mat(0x12001c)); hole.position.z = 0.004; g.add(hole);
@@ -152,7 +152,7 @@ const EPISODE = {
   update(E, t) {
     const S = E.state, { THREE, sstep, seg, lerp, easeInOut, easeOut, easeIn, pulse } = E;
     const W = 2 * Math.PI / KT_D;                     // one loop = one period
-    const tw = t >= KT_WIND - 0.3 ? t - KT_D : t;     // wrapped time for things that cross the seam
+    const tw = t >= KT_D - 2.8 ? t - KT_D : t;     // wrapped time for things that cross the seam
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     // ---------- cancer cell ----------
     const slideIn = easeOut(seg(t, KT_NEXT, 18.6));                     // the next one arrives
@@ -195,7 +195,7 @@ const EPISODE = {
     // ---------- T cell ----------
     const charge = easeIn(seg(tw, -0.9, KT_DOCK));
     let tp;
-    if (tw < KT_DOCK) tp = S.TS.clone().lerp(S.TD, charge);
+    if (t < KT_DOCK || t >= KT_WIND) tp = S.TS.clone().lerp(S.TD, charge);
     else if (t < 11.0) tp = S.TD.clone();
     else if (t < KT_NEXT + 1) tp = S.TD.clone().lerp(S.TV, easeInOut(seg(t, 11.0, 12.6)));
     else tp = S.TV.clone().lerp(S.TS, easeInOut(seg(t, 17.0, KT_WIND)));
@@ -260,7 +260,7 @@ const EPISODE = {
     S.tgt.position.set(cpos.x, cpos.y, 0.85);
     S.tgt.scale.setScalar(lerp(1.9, 0.98, easeOut(lock)) * (1 + 0.6 * pop));
     S.tgt.rotation.z = (1 - easeOut(lock)) * 2.2 + 0.1 * Math.sin(t * 9);
-    S.tgtMat.opacity = 0.9 * (1 - pop) * (0.75 + 0.25 * Math.sin(t * 20));
+    S.tgtMat.opacity = 0.9 * (1 - pop) * sstep(-2.6, -2.0, tw) * (0.75 + 0.25 * Math.sin(t * 20));
     // impact / scan / boom rings
     const rings = [[KT_DOCK, contactT, 0xffffff, 1.6], [4.2, S.RC, 0xff8090, 2.2], [KT_BOOM, S.RC, 0xd0a8ff, 3.2]];
     S.ring.visible = false;
@@ -279,24 +279,26 @@ const EPISODE = {
     if (t > KT_BOOM && t < KT_BOOM + 0.5) E.shake(1.1 * (1 - seg(t, KT_BOOM, KT_BOOM + 0.5)));
     E.flash('#d0a8ff', 0.55 * Math.max(0, 1 - Math.abs(t - KT_BOOM - 0.02) / 0.16));
     E.flash('#7dffb0', 0.2 * pulse(t, 13.2, 0.4));
+    E.flash('#ffffff', 0.25 * Math.max(0, 1 - Math.abs(t - (KT_D - 1.4)) / 0.1));   // covers the name tags fading back in before the seam
     // ---------- camera (periodic: last key = first key) ----------
-    const K = [[0, [-0.11, 0.78, 7.1]], [KT_DOCK, [-0.09, 0.74, 6.7]], [3.0, [-0.04, 0.76, 6.4]], [6.8, [0.0, 0.7, 6.5]],
-      [9.8, [0.07, 0.62, 6.6]], [KT_BOOM, [0.11, 0.6, 7.2]], [KT_NEXT, [0.07, 0.68, 8.2]], [18.0, [-0.03, 0.75, 7.8]],
-      [KT_WIND, [-0.12, 0.8, 7.4]], [KT_D, [-0.11, 0.78, 7.1]]];
+    const K = [[0, [0.04, 0.65, 6.5]], [KT_DOCK, [0.06, 0.61, 6.1]], [3.0, [0.11, 0.63, 5.8]], [6.8, [0.15, 0.57, 5.9]],
+      [9.8, [0.22, 0.49, 6.0]], [KT_BOOM, [0.26, 0.47, 6.6]], [KT_NEXT, [0.22, 0.55, 7.3]], [18.0, [0.12, 0.62, 7.2]],
+      [KT_WIND, [0.03, 0.67, 6.8]], [KT_D, [0.04, 0.65, 6.5]]];
     let c = K[K.length - 1][1];
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((v, j) => lerp(v, P1[j], k)); break; }
     E.cam(c[0] + 0.05 * Math.sin(t * W * 2), c[1] + 0.04 * Math.sin(t * W * 3 + 1), c[2], c[0], c[1] - 0.1, 0);
     // ---------- tags ----------
     const blink = (r) => Math.floor(t * r) % 2;
-    const tagT = V(0, 0, 0).copy(S.T.position).add(V(-0.35, -0.5, 0.4));
-    if (tw > -1.4 && tw < 1.2) {
+    const tagT = V(0, 0, 0).copy(S.T.position).add(V(-0.1, -0.5, 0.4));
+    if (tw > -1.4 && tw < 1.35) {
       E.tag('KILLER T CELL', tagT, '#7fd0ff', 30, 3);
-      E.tag('CANCER CELL', V(cpos.x + 0.25, cpos.y - 0.5, 0.8), '#ff7088', 34, 3);
+      E.tag('CANCER CELL', V(cpos.x - 0.05, cpos.y - 0.5, 0.8), '#ff7088', 34, 3);
     }
     if (t > KT_FLAG && t < 3.0) E.tag('BAD ID!', S.flagHead, blink(8) ? '#ffffff' : '#ff3048', -30, 3);
     if (t > 7.15 && t < 9.6) E.tag('POISON', S.grHead, '#ffe14d', -30, 3);
-    if (t > 10.2 && t < KT_BOOM + 0.3) E.tag('SELF-DESTRUCT!', V(S.RC.x - 0.1, S.RC.y + 0.95, 0.8), blink(7) ? '#ffffff' : '#c890ff', -20, 3);
-    if (t > 16.2 && t < 18.8) E.tag('NEXT!', V(cpos.x, cpos.y + 0.85, 0.8), blink(6) ? '#ffffff' : '#ff3048', -20, 3);
+    if (t > 10.2 && t < KT_BOOM) E.tag('SELF-DESTRUCT!', V(S.RC.x - 0.1, S.RC.y + 0.95, 0.8), blink(7) ? '#ffffff' : '#c890ff', -20, 3);
+    if (t > KT_BOOM + 0.05 && t < 13.9) E.tag('DESTROYED!', V(S.RC.x - 0.1, S.RC.y + 0.7, 0.8), blink(8) ? '#ffffff' : '#7dffb0', -20, 3);
+    if (t > 16.2 && t < 19.65) E.tag('NEXT!', V(cpos.x, cpos.y + 0.85, 0.8), blink(6) ? '#ffffff' : '#ff3048', -20, 3);
   },
 };
 // granule shots: pew on fire, pop on hit
