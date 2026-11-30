@@ -99,13 +99,16 @@
       "date": "2026-11-29",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=jb15YN31tG4"
+    },
+    {
+      "slug": "this-germ-melts-your-teeth",
+      "title": "This Germ Melts Holes in Your Teeth",
+      "date": "2026-11-30",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=nZNj8Ko4e6I"
     }
   ],
   "queue": [
-    {
-      "topic": "The bacteria that eats your teeth",
-      "notes": "Villain story: one mouth bacterium turns sugar into acid and drills a cavity."
-    },
     {
       "topic": "How a fever fights an infection",
       "notes": "Your body turns up the heat to cook the invader."
