@@ -82,7 +82,7 @@ const EPISODE = {
       [15.6, 'Günde iki kez fırçala!'],
       [18.9, 'Günde kaç kez fırçalıyorsun? Yorum yaz!'],
     ],
-    labels: { SUGAR: 'ŞEKER', GERM: 'MİKROP', ACID: 'ASİT', 'HOLE!': 'DELİK!', GERMS: 'MİKROPLAR', 'GERMS GONE!': 'TEMİZ!', TOOTH: 'DİŞ', 'BRUSH?': 'FIRÇA?' },
+    labels: { SUGAR: 'ŞEKER', GERM: 'MİKROP', ACID: 'ASİT', 'HOLE!': 'DELİK!', GERMS: 'MİKROPLAR', 'GERMS GONE!': 'TEMİZ!', TOOTH: 'DİŞ', 'BRUSH?': 'FIRÇA?', BRUSH: 'FIRÇA' },
     post: {
       caption: 'Diş çürüğünün arkasındaki mikropla tanış: Streptococcus mutans. Dişlerindeki yapışkan plakta yaşayan bir bakteri. Şekerle beslenir ve onu aside (laktik asit) çevirir. Asit plağın pH değerini yaklaşık 5,5\'in altına düşürünce, vücudunun en sert maddesi olan diş minesinden mineralleri çözmeye başlar. Şeker sık ve bol olursa hasar onarımı geçer: bir delik, yani çürük. Günde iki kez florürlü macunla fırçalamak plağı temizler ve mineyi korumaya yardım eder. Günde kaç kez fırçalıyorsun?',
       hashtags: ['#shorts', '#biyoloji', '#biology', '#lowpoly', '#diş', '#dişçürüğü', '#bakteri', '#bilim'],
@@ -158,14 +158,16 @@ const EPISODE = {
     });
     S.crowdTag = new THREE.Object3D(); scene.add(S.crowdTag);
     // fling time of each crowd germ and the hero = first time the brush passes its x during sweep 1
-    const flingAt = (x) => { for (let t = TG_BR[0][0]; t < TG_BR[1][0]; t += 0.01) if (TG_bx(t) - 0.35 < x) return t; return TG_BR[1][0]; };
-    S.crowdD.forEach((c) => { c.f = flingAt(c.x); });
-    S.heroF = flingAt(0.5);
+    // pass 1 (leftward) clears the right half, pass 2 (rightward) the left half, pass 3 (leftward) flings the hero last
+    const flingAt = (x, p) => { const right = TG_BR[p][1] > TG_BR[p - 1][1];
+      for (let t = TG_BR[p - 1][0]; t < TG_BR[p][0]; t += 0.01) if (right ? TG_bx(t) + 0.35 > x : TG_bx(t) - 0.35 < x) return t; return TG_BR[p][0]; };
+    S.crowdD.forEach((c) => { c.pass = c.x > 0 ? 1 : 2; c.f = flingAt(c.x, c.pass); });
+    S.heroF = flingAt(0.5, 3);
     // ---------- the toothbrush ----------
     S.brush = new THREE.Group(); scene.add(S.brush);
     const bh = new THREE.Mesh(E.faceJitter(new THREE.BoxGeometry(0.75, 0.24, 1.9), 0x2f8cff, 0.06, 11), E.mat(0, { vc: true })); bh.position.y = 0.62; S.brush.add(bh);
-    const hd = new THREE.Mesh(E.faceJitter(new THREE.BoxGeometry(4.2, 0.2, 0.42), 0x2f8cff, 0.06, 12), E.mat(0, { vc: true })); hd.position.set(2.35, 0.78, 0); hd.rotation.z = 0.06; S.brush.add(hd);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.21, 0.2), E.mat(0xffffff)); stripe.position.set(2.8, 0.84, 0.12); stripe.rotation.z = 0.06; S.brush.add(stripe);
+    const hd = new THREE.Mesh(E.faceJitter(new THREE.BoxGeometry(2.6, 0.2, 0.42), 0x2f8cff, 0.06, 12), E.mat(0, { vc: true })); hd.position.set(1.55, 0.74, 0); hd.rotation.z = 0.06; S.brush.add(hd);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.21, 0.2), E.mat(0xffffff)); stripe.position.set(1.9, 0.8, 0.12); stripe.rotation.z = 0.06; S.brush.add(stripe);
     const bri = E.swarm(30, 0xffffff, 0.14, 'rod'); S.brush.add(bri);
     for (let i = 0; i < 30; i++) bri.set(i, -0.24 + (i % 3) * 0.24, 0.29, -0.8 + Math.floor(i / 3) * 0.178, 1, 0);
     bri.done();
@@ -219,13 +221,15 @@ const EPISODE = {
       if (i === 5) b.rotation.set(0.12 * Math.sin(t * 1.3) + 0.15 * spit, -0.25 + 0.15 * Math.sin(t * 0.9), 0.08 * Math.sin(t * 2.1));
       b.material.emissive.setRGB(0.25 * rage + 0.1 * gulps, 0.05 * gulps, 0.35 * rage + 0.12 * gulps);
     });
+    const grip = sstep(15.4, 15.9, t) * (t < S.heroF ? 1 : 0);
+    if (grip > 0) S.beads.forEach((b, i) => { b.position.x += 0.04 * grip * Math.sin(t * 40 + i); });
     S.mouth.scale.set(1, 1 + 2.5 * Math.min(1, gulps) + 2.2 * spit * (0.6 + 0.4 * Math.sin(t * 14)), 1);
     S.eyes.forEach((e, i) => { e.scale.setScalar(1 + 0.25 * rage); });
     // fling off by the brush
-    const fk = seg(t, S.heroF, S.heroF + 1.0);
-    S.germ.position.set(-3.2 * easeOut(fk), 1.6 * Math.sin(fk * Math.PI) * 0.9 + 0.6 * fk, 0.4 * fk);
-    S.germ.rotation.set(0, 0, 2.6 * fk);
-    S.germ.scale.setScalar(Math.max(0.001, 1 - 0.85 * fk));
+    const fk = seg(t, S.heroF, S.heroF + 0.9);
+    S.germ.position.set(-0.7 * easeOut(fk), 1.9 * Math.sin(fk * Math.PI * 0.8), 1.6 * easeIn(fk));
+    S.germ.rotation.set(1.5 * fk, 0, 4.2 * fk);
+    S.germ.scale.setScalar(Math.max(0.001, (1 + 0.6 * Math.sin(fk * Math.PI)) * (1 - easeIn(fk))));
     S.germ.visible = fk < 0.999;
     // ---------- sugar ----------
     const head = S.beads[5].position, mouthW = new THREE.Vector3(); S.mouthPt.getWorldPosition(mouthW);
@@ -233,7 +237,7 @@ const EPISODE = {
       const t0 = c.land - (i === 0 ? 0.65 : 0.55);
       let x = c.x, y, z = c.z, s = 1;
       if (t < t0) { S.sugM.set(i, 0, 0, -99, 0); return; }
-      if (t < c.land) { const k = easeIn(seg(t, t0, c.land)); y = lerp(2.7, -0.05, k); x += 0.12 * (1 - k); }
+      if (t < c.land) { const k = easeIn(seg(t, t0, c.land)); y = lerp(i === 0 ? 1.7 : 2.7, -0.05, k); x += 0.12 * (1 - k); }
       else {
         const bounce = 0.12 * Math.abs(Math.sin((t - c.land) * 9)) * Math.max(0, 1 - (t - c.land) * 3);
         y = -0.05 + bounce;
@@ -279,7 +283,7 @@ const EPISODE = {
     S.crowdD.forEach((c, i) => {
       const k = spring(seg(t, c.in, c.in + 0.45), 1.6), f = seg(t, c.f, c.f + 0.8);
       if (k <= 0 || f >= 1) { S.crowd.set(2 * i, 0, 0, -99, 0); S.crowd.set(2 * i + 1, 0, 0, -99, 0); return; }
-      const fx = -2.6 * easeOut(f), fy = 1.2 * Math.sin(f * Math.PI) + 0.4 * f, s = Math.max(0.001, k * (1 - f) * (1 + 0.08 * Math.sin(t * 5 + c.ph)));
+      const fx = (c.pass === 2 ? 2.6 : -2.6) * easeOut(f), fy = 1.2 * Math.sin(f * Math.PI) + 0.4 * f, s = Math.max(0.001, k * (1 - f) * (1 + 0.08 * Math.sin(t * 5 + c.ph)));
       const ax = Math.cos(c.a + t * 0.6) * 0.11, az = Math.sin(c.a + t * 0.6) * 0.11;
       S.crowd.set(2 * i, c.x + ax + fx, 0.04 + fy, c.z + az, s, t * 2 + i);
       S.crowd.set(2 * i + 1, c.x - ax + fx, 0.04 + fy, c.z - az, s, t * 2 + i + 1);
@@ -293,7 +297,7 @@ const EPISODE = {
     S.brush.visible = main || peek > 0.001;
     const lift = 0.5 * sstep(16.7, 17.4, t);
     if (main) S.brush.position.set(TG_bx(t), 0.05 + 0.04 * Math.sin(t * 30) + lift, 0.0);
-    else S.brush.position.set(lerp(2.7, 1.25, peek), 0.2 + 0.05 * Math.sin(t * 6), 0.75);
+    else S.brush.position.set(lerp(2.6, 1.0, peek), 0.3 + 0.05 * Math.sin(t * 6), 0.5);
     S.brush.rotation.set(-0.45, 0, 0.05 * Math.sin(t * 7));
     S.foamD.forEach((f, i) => {
       const k = seg(t, f.b, f.b + 1.3);
@@ -322,8 +326,8 @@ const EPISODE = {
       [7.2, [0.12, 1.8, 3.9, 0.12, 0.45, 0.1]],
       [8.6, [0.12, 1.95, 4.1, 0.12, 0.35, 0.1]],
       [11.2, [0, 4.3, 8.6, 0, -1.1, 0]],
-      [13.3, [0, 3.5, 6.8, 0, -0.55, 0]],
-      [17.2, [0, 3.2, 6.3, 0, -0.45, 0]],
+      [13.3, [0, 3.3, 6.6, 0, -0.1, 0]],
+      [17.2, [0, 3.0, 6.1, 0, -0.1, 0]],
       [TG_D, [0, 3.6, 7.4, 0, -0.8, 0]],
     ];
     let c = K[K.length - 1][1];
@@ -342,13 +346,14 @@ const EPISODE = {
     });
     // ---------- tags ----------
     const blink = (r) => Math.floor(t * r) % 2;
-    if (t < 1.3) E.tag('SUGAR', S.sugHead, '#ffffff', -36, 3);
+    if (t > 0.3 && t < 1.3) E.tag('SUGAR', S.sugHead, '#ffffff', 34, 3);
     if (t < 2.6) E.tag('TOOTH', V(-0.6, -0.05, 0.75), '#f4efe2', 30, 3);
     if (t > 7.6 && t < 8.6) E.tag('BRUSH?', S.brush, blink(6) ? '#5aa8ff' : '#ffffff', -40, 3);
-    if (t > 1.35 && t < 3.1) E.tag('GERM', S.beads[5], blink(6) ? '#c890ff' : '#ffffff', -46, 3);
+    if (t > 1.35 && t < 3.1) E.tag('GERM', S.beads[3], blink(6) ? '#c890ff' : '#ffffff', 46, 3);
     if (t > 3.7 && t < 5.6) E.tag('ACID', S.acidHit, blink(8) ? '#b8ff3a' : '#ffffff', -40, 3);
     if (t > TG_COL + 0.1 && t < 8.9) E.tag('HOLE!', V(TG_HOLE[0], -0.2, TG_HOLE[1]), blink(8) ? '#ff5060' : '#ffffff', -44, 3);
     if (t > 10.6 && t < 13.3) E.tag('GERMS', S.crowdTag, '#c890ff', -40, 3);
+    if (t > 13.9 && t < 14.8) E.tag('BRUSH', V(Math.min(1.2, TG_bx(t)), 0.7, 0), '#5aa8ff', -40, 3);
     if (t > TG_WIN && t < TG_END - 0.1) E.tag('GERMS GONE!', V(-0.3, 0.3, 0), '#b8ff3a', -60, 3);
   },
 };
