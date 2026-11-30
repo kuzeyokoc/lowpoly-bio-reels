@@ -10,7 +10,8 @@ const TG_HOLE = [0.15, 0.42]; // hole centre (x, z) on the crown top
 const TG_HR = 0.62;           // final hole radius
 const TG_END = 18.6;
 // brush path: [t, x] keyframes (eased between), bristle tips skim the crown top
-const TG_BR = [[13.4, 4.6], [14.4, -2.7], [15.2, 1.9], [16.0, -2.5], [16.9, 4.8]];
+const TG_BR = [[13.6, 4.6], [14.6, -2.7], [15.5, 1.9], [16.4, -2.5], [17.4, 4.8]];
+const TG_WIN = 17.4;
 const TG_bx = (t) => {
   if (t <= TG_BR[0][0]) return TG_BR[0][1];
   for (let i = 1; i < TG_BR.length; i++) if (t <= TG_BR[i][0]) {
@@ -29,13 +30,13 @@ const EPISODE = {
   captions: [
     [3.3, 6.8, 'ACID ATTACK', 'It turns sugar into *acid*.'],
     [9.4, 13.0, 'CAVITY!', 'Acid melts a *hole* in your tooth.'],
-    [14.2, 18.0, 'FIGHT BACK', 'Brushing sweeps the *germs* off.'],
+    [14.0, 18.3, 'FIGHT BACK', 'Brushing sweeps the *germs* off.'],
   ],
   end: { start: TG_END, word: 'CAVITY', sub: 'Sugar + germs = *acid*.' },
   voice: [
     [0.2, 'This germ in your mouth eats your sugar.'],
     [3.3, 'Then it spits out acid.'],
-    [5.6, 'Acid melts enamel, the hardest thing in you.'],
+    [5.6, 'It melts the hardest thing in your body.'],
     [9.4, 'Until it opens a hole. A cavity!'],
     [12.6, 'But brushing sweeps these germs away.'],
     [15.6, 'So brush twice a day!'],
@@ -48,8 +49,8 @@ const EPISODE = {
     [3.4, 'pew'], [3.7, 'fizzle'], [4.3, 'pew'], [4.9, 'fizzle'], [5.4, 'pew'], [6.0, 'fizzle'],
     [TG_COL - 0.05, 'punch'], [TG_COL, 'boom'], [7.2, 'fizzle'], [7.9, 'pew'], [8.6, 'fizzle'], [9.3, 'alarm'],
     [9.0, 'whoosh'], [10.4, 'drop'], [11.4, 'growl'], [12.2, 'alarm'],
-    [13.4, 'whoosh'], [14.4, 'whoosh'], [15.2, 'whoosh'], [16.0, 'whoosh'],
-    [16.9, 'chime'], [16.95, 'sparkle'], [17.6, 'whoosh'],
+    [7.45, 'whoosh'], [13.6, 'whoosh'], [14.6, 'whoosh'], [15.5, 'whoosh'], [16.4, 'whoosh'],
+    [TG_WIN, 'chime'], [TG_WIN + 0.05, 'sparkle'], [17.9, 'pop'], [18.2, 'victory'],
   ],
   post: {
     caption: 'Meet the germ behind cavities: Streptococcus mutans, a bacterium that lives in the sticky plaque on your teeth. It feeds on sugar and turns it into acid (lactic acid). When the acid drops the pH in the plaque below about 5.5, it starts dissolving minerals out of your enamel, the hardest substance in your body. Enough sugar, often enough, and the damage outpaces repair: a hole, a cavity. Brushing twice a day with fluoride toothpaste scrubs off the plaque and helps protect the enamel. How often do you brush?',
@@ -81,7 +82,7 @@ const EPISODE = {
       [15.6, 'Günde iki kez fırçala!'],
       [18.9, 'Günde kaç kez fırçalıyorsun? Yorum yaz!'],
     ],
-    labels: { SUGAR: 'ŞEKER', GERM: 'MİKROP', ACID: 'ASİT', 'HOLE!': 'DELİK!', GERMS: 'MİKROPLAR', 'GERMS GONE!': 'TEMİZ!', ENAMEL: 'MİNE' },
+    labels: { SUGAR: 'ŞEKER', GERM: 'MİKROP', ACID: 'ASİT', 'HOLE!': 'DELİK!', GERMS: 'MİKROPLAR', 'GERMS GONE!': 'TEMİZ!', TOOTH: 'DİŞ', 'BRUSH?': 'FIRÇA?' },
     post: {
       caption: 'Diş çürüğünün arkasındaki mikropla tanış: Streptococcus mutans. Dişlerindeki yapışkan plakta yaşayan bir bakteri. Şekerle beslenir ve onu aside (laktik asit) çevirir. Asit plağın pH değerini yaklaşık 5,5\'in altına düşürünce, vücudunun en sert maddesi olan diş minesinden mineralleri çözmeye başlar. Şeker sık ve bol olursa hasar onarımı geçer: bir delik, yani çürük. Günde iki kez florürlü macunla fırçalamak plağı temizler ve mineyi korumaya yardım eder. Günde kaç kez fırçalıyorsun?',
       hashtags: ['#shorts', '#biyoloji', '#biology', '#lowpoly', '#diş', '#dişçürüğü', '#bakteri', '#bilim'],
@@ -163,8 +164,8 @@ const EPISODE = {
     // ---------- the toothbrush ----------
     S.brush = new THREE.Group(); scene.add(S.brush);
     const bh = new THREE.Mesh(E.faceJitter(new THREE.BoxGeometry(0.75, 0.24, 1.9), 0x2f8cff, 0.06, 11), E.mat(0, { vc: true })); bh.position.y = 0.62; S.brush.add(bh);
-    const hd = new THREE.Mesh(E.faceJitter(new THREE.BoxGeometry(4.2, 0.2, 0.42), 0x2f8cff, 0.06, 12), E.mat(0, { vc: true })); hd.position.set(2.35, 0.95, 0); hd.rotation.z = 0.17; S.brush.add(hd);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.21, 0.2), E.mat(0xffffff)); stripe.position.set(2.8, 1.03, 0.12); stripe.rotation.z = 0.17; S.brush.add(stripe);
+    const hd = new THREE.Mesh(E.faceJitter(new THREE.BoxGeometry(4.2, 0.2, 0.42), 0x2f8cff, 0.06, 12), E.mat(0, { vc: true })); hd.position.set(2.35, 0.78, 0); hd.rotation.z = 0.06; S.brush.add(hd);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.21, 0.2), E.mat(0xffffff)); stripe.position.set(2.8, 0.84, 0.12); stripe.rotation.z = 0.06; S.brush.add(stripe);
     const bri = E.swarm(30, 0xffffff, 0.14, 'rod'); S.brush.add(bri);
     for (let i = 0; i < 30; i++) bri.set(i, -0.24 + (i % 3) * 0.24, 0.29, -0.8 + Math.floor(i / 3) * 0.178, 1, 0);
     bri.done();
@@ -287,40 +288,43 @@ const EPISODE = {
     S.crowd.done();
     if (cn) S.crowdTag.position.set(cx / cn, 0.15, cz / cn);
     // ---------- toothbrush ----------
-    const bx = TG_bx(t), bon = t > TG_BR[0][0] - 0.1 && t < TG_BR[TG_BR.length - 1][0] + 0.1;
-    S.brush.visible = bon;
-    const lift = 0.5 * sstep(16.2, 16.9, t);
-    S.brush.position.set(bx, 0.05 + 0.04 * Math.sin(t * 30) + lift, 0.0);
-    S.brush.rotation.set(0, 0, 0.05 * Math.sin(t * 7));
+    const peek = easeInOut(seg(t, 7.3, 7.8)) * (1 - easeInOut(seg(t, 8.5, 9.0)));
+    const main = t > TG_BR[0][0] - 0.1 && t < TG_BR[TG_BR.length - 1][0] + 0.1;
+    S.brush.visible = main || peek > 0.001;
+    const lift = 0.5 * sstep(16.7, 17.4, t);
+    if (main) S.brush.position.set(TG_bx(t), 0.05 + 0.04 * Math.sin(t * 30) + lift, 0.0);
+    else S.brush.position.set(lerp(2.7, 1.25, peek), 0.2 + 0.05 * Math.sin(t * 6), 0.75);
+    S.brush.rotation.set(-0.45, 0, 0.05 * Math.sin(t * 7));
     S.foamD.forEach((f, i) => {
       const k = seg(t, f.b, f.b + 1.3);
-      if (k <= 0 || k >= 1 || f.b > 16.2) { S.foam.set(i, 0, 0, -99, 0); return; }
+      if (k <= 0 || k >= 1 || f.b > 16.6) { S.foam.set(i, 0, 0, -99, 0); return; }
       const x0 = TG_bx(f.b);
       S.foam.set(i, Math.max(-1.55, Math.min(1.55, x0 + f.dx)), 0.08 + 0.15 * k, f.dz * 0.9, f.s * Math.sin(k * Math.PI), t + i);
     });
     S.foam.done();
     S.spD.forEach((d, i) => {
-      const k = seg(t, 16.9 + d[2], 16.9 + d[2] + 1.0);
+      const k = seg(t, TG_WIN + d[2], TG_WIN + d[2] + 1.0);
       if (k <= 0 || k >= 1) { S.sp.set(i, 0, 0, -99, 0); return; }
       const a = d[0] + k * 1.4;
       S.sp.set(i, Math.cos(a) * d[1], 0.3 + 0.6 * k, Math.sin(a) * d[1] * 0.6, 1.2 * (1 - k), t * 4 + i);
     });
     S.sp.done();
-    E.flash('#b8ff3a', 0.25 * pulse(t, 16.9, 0.4));
-    [14.4, 15.2, 16.0].forEach((b) => { if (t > b - 0.1 && t < b + 0.2) E.shake(0.3); });
+    E.flash('#b8ff3a', 0.3 * pulse(t, TG_WIN, 0.4) + 0.18 * pulse(t, 17.9, 0.35));
+    [14.6, 15.5, 16.4].forEach((b) => { if (t > b - 0.1 && t < b + 0.2) E.shake(0.3); });
     // ---------- tooth idle ----------
-    S.tooth.rotation.y = 0;
+    const bnc = pulse(t, 17.9, 0.5);
+    S.tooth.position.y = 0.12 * bnc; S.tooth.rotation.y = 0.06 * Math.sin(t * 2) * sstep(TG_WIN, 18.2, t);
     // ---------- camera ----------
     const K = [
-      [0, [-0.25, 1.75, 3.9, -0.25, 0.62, -0.2]],
-      [3.0, [-0.1, 1.85, 4.1, -0.1, 0.55, -0.1]],
+      [0, [0.1, 2.5, 5.7, 0.1, 0.3, -0.1]],
+      [3.0, [0.05, 1.95, 4.3, 0.05, 0.5, -0.1]],
       [5.0, [0.08, 1.75, 3.7, 0.1, 0.5, 0.05]],
       [7.2, [0.12, 1.8, 3.9, 0.12, 0.45, 0.1]],
       [8.6, [0.12, 1.95, 4.1, 0.12, 0.35, 0.1]],
       [11.2, [0, 4.3, 8.6, 0, -1.1, 0]],
-      [13.3, [0, 4.0, 8.1, 0, -1.0, 0]],
-      [16.8, [0, 3.7, 7.6, 0, -0.85, 0]],
-      [TG_D, [0, 3.5, 7.2, 0, -0.8, 0]],
+      [13.3, [0, 3.5, 6.8, 0, -0.55, 0]],
+      [17.2, [0, 3.2, 6.3, 0, -0.45, 0]],
+      [TG_D, [0, 3.6, 7.4, 0, -0.8, 0]],
     ];
     let c = K[K.length - 1][1];
     for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [ta, P0] = K[i - 1], [tb, P1] = K[i], k = easeInOut(seg(t, ta, tb)); c = P0.map((v, j) => lerp(v, P1[j], k)); break; }
@@ -330,7 +334,7 @@ const EPISODE = {
     if (ba > 0.01) E.hud((ctx) => {
       ctx.save(); ctx.globalAlpha = ba;
       const v = 1 - 0.75 * hk, X = E.W - 14 - 84, Y = 98;
-      E.text(lang ? 'MİNE' : 'ENAMEL', E.W - 14, 78, 2, '#cccccc', 'right');
+      E.text(lang ? 'DİŞ' : 'TOOTH', E.W - 14, 78, 2, '#cccccc', 'right');
       ctx.fillStyle = '#000'; ctx.fillRect(X - 3, Y - 3, 90, 18);
       ctx.fillStyle = '#3a1020'; ctx.fillRect(X, Y, 84, 12);
       ctx.fillStyle = v > 0.6 ? '#f4efe2' : (Math.floor(t * 6) % 2 ? '#ff3048' : '#ffd23f'); ctx.fillRect(X, Y, Math.round(84 * v), 12);
@@ -339,10 +343,12 @@ const EPISODE = {
     // ---------- tags ----------
     const blink = (r) => Math.floor(t * r) % 2;
     if (t < 1.3) E.tag('SUGAR', S.sugHead, '#ffffff', -36, 3);
+    if (t < 2.6) E.tag('TOOTH', V(-0.6, -0.05, 0.75), '#f4efe2', 30, 3);
+    if (t > 7.6 && t < 8.6) E.tag('BRUSH?', S.brush, blink(6) ? '#5aa8ff' : '#ffffff', -40, 3);
     if (t > 1.35 && t < 3.1) E.tag('GERM', S.beads[5], blink(6) ? '#c890ff' : '#ffffff', -46, 3);
     if (t > 3.7 && t < 5.6) E.tag('ACID', S.acidHit, blink(8) ? '#b8ff3a' : '#ffffff', -40, 3);
     if (t > TG_COL + 0.1 && t < 8.9) E.tag('HOLE!', V(TG_HOLE[0], -0.2, TG_HOLE[1]), blink(8) ? '#ff5060' : '#ffffff', -44, 3);
     if (t > 10.6 && t < 13.3) E.tag('GERMS', S.crowdTag, '#c890ff', -40, 3);
-    if (t > 16.9 && t < TG_END - 0.2) E.tag('GERMS GONE!', V(-0.3, 0.3, 0), '#b8ff3a', -60, 3);
+    if (t > TG_WIN && t < TG_END - 0.1) E.tag('GERMS GONE!', V(-0.3, 0.3, 0), '#b8ff3a', -60, 3);
   },
 };
