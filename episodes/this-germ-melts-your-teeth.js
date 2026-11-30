@@ -11,7 +11,7 @@ const TG_HR = 0.62;           // final hole radius
 const TG_END = 18.6;
 // brush path: [t, x] keyframes (eased between), bristle tips skim the crown top
 const TG_BR = [[13.6, 4.6], [14.6, -2.7], [15.5, 1.9], [16.4, -2.5], [17.4, 4.8]];
-const TG_WIN = 17.4;
+const TG_WIN = 17.0;
 const TG_bx = (t) => {
   if (t <= TG_BR[0][0]) return TG_BR[0][1];
   for (let i = 1; i < TG_BR.length; i++) if (t <= TG_BR[i][0]) {
@@ -221,7 +221,9 @@ const EPISODE = {
       if (i === 5) b.rotation.set(0.12 * Math.sin(t * 1.3) + 0.15 * spit, -0.25 + 0.15 * Math.sin(t * 0.9), 0.08 * Math.sin(t * 2.1));
       b.material.emissive.setRGB(0.25 * rage + 0.1 * gulps, 0.05 * gulps, 0.35 * rage + 0.12 * gulps);
     });
-    const grip = sstep(15.4, 15.9, t) * (t < S.heroF ? 1 : 0);
+    const near = (t > 13.9 && t < 15.4) ? Math.max(0, 1 - Math.abs(TG_bx(t) - 0.3) / 1.1) : 0;
+    const grip = Math.max(near, sstep(15.4, 15.9, t)) * (t < S.heroF ? 1 : 0);
+    if (near > 0) S.beads.forEach((b, i) => { if (i >= 3) { b.position.y -= 0.35 * near * (i - 2) / 3; b.position.z -= 0.3 * near; } });
     if (grip > 0) S.beads.forEach((b, i) => { b.position.x += 0.04 * grip * Math.sin(t * 40 + i); });
     S.mouth.scale.set(1, 1 + 2.5 * Math.min(1, gulps) + 2.2 * spit * (0.6 + 0.4 * Math.sin(t * 14)), 1);
     S.eyes.forEach((e, i) => { e.scale.setScalar(1 + 0.25 * rage); });
@@ -296,7 +298,7 @@ const EPISODE = {
     const main = t > TG_BR[0][0] - 0.1 && t < TG_BR[TG_BR.length - 1][0] + 0.1;
     S.brush.visible = main || peek > 0.001;
     const lift = 0.5 * sstep(16.7, 17.4, t);
-    if (main) S.brush.position.set(TG_bx(t), 0.05 + 0.04 * Math.sin(t * 30) + lift, 0.0);
+    if (main) S.brush.position.set(TG_bx(t), 0.05 + 0.04 * Math.sin(t * 30) + lift, lerp(0.55, 0.0, sstep(15.35, 15.75, t)));   // in front of the hero on passes 1-2, onto it on pass 3
     else S.brush.position.set(lerp(2.6, 1.0, peek), 0.3 + 0.05 * Math.sin(t * 6), 0.5);
     S.brush.rotation.set(-0.45, 0, 0.05 * Math.sin(t * 7));
     S.foamD.forEach((f, i) => {
@@ -353,7 +355,7 @@ const EPISODE = {
     if (t > 3.7 && t < 5.6) E.tag('ACID', S.acidHit, blink(8) ? '#b8ff3a' : '#ffffff', -40, 3);
     if (t > TG_COL + 0.1 && t < 8.9) E.tag('HOLE!', V(TG_HOLE[0], -0.2, TG_HOLE[1]), blink(8) ? '#ff5060' : '#ffffff', -44, 3);
     if (t > 10.6 && t < 13.3) E.tag('GERMS', S.crowdTag, '#c890ff', -40, 3);
-    if (t > 13.9 && t < 14.8) E.tag('BRUSH', V(Math.min(1.2, TG_bx(t)), 0.7, 0), '#5aa8ff', -40, 3);
+    if (t > 14.2 && t < 14.9) E.tag('BRUSH', V(Math.min(0.9, TG_bx(t)), 0.7, 0.55), '#5aa8ff', -40, 3);
     if (t > TG_WIN && t < TG_END - 0.1) E.tag('GERMS GONE!', V(-0.3, 0.3, 0), '#b8ff3a', -60, 3);
   },
 };
