@@ -3,6 +3,8 @@
 Make today's reel, upload it to YouTube Shorts, and report back. Work unattended: don't ask questions, make reasonable calls.
 All on-screen text and captions are in English.
 
+**Usage budget:** the owner's weekly Claude limit runs out if runs are heavy. Keep each run lean: one English render, no Turkish render, no extra previews beyond what is needed, reviewer max 2 rounds, no optional experiments.
+
 ## 1. Tools
 - Check python3 with numpy, Pillow and playwright (chromium), plus ffmpeg and gh.
 - Install anything missing: `pip install --break-system-packages numpy pillow`, `apt-get install -y ffmpeg`.
@@ -13,7 +15,7 @@ All on-screen text and captions are in English.
 - If `vendor/three.module.min.js` is missing, run `npm pack three@0.160.0` and extract `build/three.module.min.js`.
 
 ## 2. Topic and format
-- This job runs 3 times a day (posts around 12:00, 16:00, 20:00 Istanbul; at least 4 h apart, never add extra posts in between: close posts steal each other's test audience); each run makes one reel.
+- This job runs 2 times a day (posts around 12:00 and 20:00 Istanbul; at least 4 h apart, never add extra posts in between: close posts steal each other's test audience); each run makes one reel.
 - Run `git pull` first. The topic is `topics.json` → `queue[0]`.
 - A queue item is either a string, or an object `{"topic": "...", "steps": ["...", ...], "notes": "..."}`. For an object, `topic` is the topic (with "(loop)" as usual), `steps` is the required outline: each step becomes one chapter, in that order, and every step must appear in the video (you may split or merge wording, but not drop a step). `notes` are extra wishes from the owner. Still research and fix any step that is inaccurate, and say so in the report.
 - **Owner experiments:** if `topics.json` has `"experiments"` (a list of `{"after_utc": "...", "name": "...", "do": "..."}`), take the first one whose `after_utc` has passed, follow its `do` text for this reel (it overrides the normal rules where they conflict, e.g. Turkish as main language, or a shorter length), set `"experiment": "<name>"` on the `done` entry, remove it from the list, and say so in the report. These come from the owner.
@@ -41,7 +43,7 @@ All on-screen text and captions are in English.
 - Run `python3 render.py episodes/<slug>.js --preview` and look at `out/<slug>/check.png`.
 - Fix any text overflow, hidden or offscreen actors, empty-looking frames, or page errors, then preview again. For loops, confirm frame 0 matches the last frame.
 - Run the full render: `python3 render.py episodes/<slug>.js`.
-- Then render the Turkish version: `python3 render.py episodes/<slug>.js --lang tr`, and check one of its frames for text overflow.
+- Do NOT render a Turkish video (saves usage: only ~2% of viewers are in Turkey). Still write the episode's `tr` block, because the Turkish title/description localization on YouTube uses it.
 - Grab 2 frames with ffmpeg and look at them. Check the audio with `ffmpeg -i out/<slug>/<slug>.mp4 -af volumedetect -f null -`: the mean should be around -15 to -20 dB.
 - If the render fails, debug and retry, up to 3 attempts.
 
@@ -50,14 +52,14 @@ All on-screen text and captions are in English.
   length, audio and the loop seam, and writes `qc_opening.png` / `qc_loop.png`.
 - Then ask the `reel-reviewer` agent (`.claude/agents/reel-reviewer.md`) to review the slug. If that agent type is not available,
   start a general-purpose agent and tell it to follow `.claude/agents/reel-reviewer.md` exactly.
-- If either says FAIL: apply the fixes, re-render, and run the gate again. Up to 3 rounds. Only upload a reel that passes both.
-  If it still fails after 3 rounds, upload the best version anyway and list the remaining problems in the report.
+- If either says FAIL: apply the fixes, re-render, and run the gate again. Up to 2 rounds. Only upload a reel that passes both.
+  If it still fails after 2 rounds, upload the best version anyway and list the remaining problems in the report.
 - Put the reviewer's SCORES line in the report.
 
 ## 6. Upload the video to GitHub (videos branch)
 GitHub Releases can't be created from cloud sessions, so videos live on the `videos` branch (MP4s only, never merged into main).
 - `git fetch origin videos && git worktree add /tmp/videos FETCH_HEAD` (if the branch doesn't exist yet: `git worktree add --orphan -b videos /tmp/videos`).
-- Copy `out/<slug>/<slug>.mp4`, `out/<slug>-tr/<slug>-tr.mp4` and `out/<slug>/thumb.png` (as `<slug>.png`) into `/tmp/videos`, commit, and `git -C /tmp/videos push origin HEAD:videos`.
+- Copy `out/<slug>/<slug>.mp4` and `out/<slug>/thumb.png` (as `<slug>.png`) into `/tmp/videos`, commit, and `git -C /tmp/videos push origin HEAD:videos`.
 - The public video URL is `https://raw.githubusercontent.com/<owner>/<repo>/<sha>/<slug>.mp4`, where `<sha>` is `git -C /tmp/videos rev-parse HEAD` after the push (the `videos/` branch URL can 404 for minutes after a push). Get owner/repo from `git remote get-url origin`.
 - Check it with `curl -sIL <url>`: it should end in HTTP 200 with a size matching the file.
 - This URL is also the MP4 download link for Instagram.
@@ -90,7 +92,7 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
   `{"snippet": {"videoId": "<id>", "topLevelComment": {"snippet": {"textOriginal": "<question>"}}}}`.
   Use the same easy question as the video's ending, in English plus a Turkish line below it. If it fails, note it in the report.
 
-## 7c. Reply to new comments
+## 7c. Reply to new comments (skip this step entirely when the commentThreads check in step 2 showed no new viewer comments)
 - GET `https://www.googleapis.com/youtube/v3/commentThreads` (part=snippet,replies, allThreadsRelatedToChannelId=UCNUxFl7xGpsJBoGnkc_KUWA,
   maxResults=50, order=time). Skip any thread that already has a reply from our channel (a reply whose authorChannelId.value is
   UCNUxFl7xGpsJBoGnkc_KUWA) and skip our own first comments.
@@ -116,7 +118,7 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 
 ## 9. Report (final message, ready to paste)
 - YouTube link (or the upload error).
-- MP4 download links (the raw URLs from step 6) for the English and the Turkish version, for posting to Instagram by hand.
+- MP4 download link (the raw URL from step 6), for posting to Instagram by hand.
 - Instagram caption + hashtags, in English and in Turkish.
 - Sources list.
 
