@@ -106,13 +106,16 @@
       "date": "2026-11-30",
       "format": "story",
       "youtube": "https://www.youtube.com/watch?v=nZNj8Ko4e6I"
+    },
+    {
+      "slug": "your-fever-is-a-weapon",
+      "title": "Your Fever Is a Weapon",
+      "date": "2026-12-01",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=3rcLe2-GxCw"
     }
   ],
   "queue": [
-    {
-      "topic": "How a fever fights an infection",
-      "notes": "Your body turns up the heat to cook the invader."
-    },
     {
       "topic": "The cell that eats dead cells in your body",
       "notes": "Macrophage as a hungry hero."
