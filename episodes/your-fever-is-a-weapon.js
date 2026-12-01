@@ -19,7 +19,7 @@ const FV_PAR = [-1, -1, 0, 1, 0, 1];
 const FV_BORN = [-99, -99, FV_S1, FV_S1, FV_S2, FV_S2];
 const FV_REST = [-0.3, 0.22, 0.15];
 const FV_GS = 1.15, FV_WS = 1.05;   // germ / immune cell scale
-const FV_BRAIN = [-0.3, 2.3, -0.3];
+const FV_BRAIN = [-0.6, 2.0, -0.3];
 const fvEase = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 const fvSS = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const fvHeat = (t) => fvEase(Math.min(1, Math.max(0, (t - FV_HOT[0]) / (FV_HOT[1] - FV_HOT[0])))) * (1 - fvEase(Math.min(1, Math.max(0, (t - FV_COOL[0]) / (FV_COOL[1] - FV_COOL[0])))));
@@ -33,7 +33,7 @@ const EPISODE = {
   title: 'Your Fever Is a Weapon',
   duration: FV_D, loop: true, bpm: 132,
   palette: { bg1: '#0b1a3a', bg2: '#03060f', accent: '#ff5a3c', hl: '#ffd23f' },
-  hook: { lines: ['YOUR FEVER', 'IS A WEAPON'], start: 0, end: 3.0, wrapIn: 0.7 },
+  hook: { lines: ['YOUR FEVER', 'IS A WEAPON'], start: 0, end: 2.0, wrapIn: 0.7 },
   captions: [
     [3.3, 7.3, 'HEAT UP!', 'Your brain turns up your *body heat*.'],
     [7.8, 12.5, 'HEAT HELPS', 'Germs slow down. Your *immune cells* speed up.'],
@@ -164,7 +164,7 @@ const EPISODE = {
       let [x, y] = base(i);
       const b = FV_BORN[i];
       if (b > 0 && t < b + 0.6) { const [px, py] = base(FV_PAR[i]), k = spring(seg(t, b, b + 0.6), 0.5); x = lerp(px, x, k); y = lerp(py, y, k); }
-      if (i === 0 && t >= FV_NEW && t < FV_SPL) { const k = easeOut(seg(t, FV_NEW, FV_SPL - 0.3)), M = [(FV_HOME[0][0] + FV_HOME[1][0]) / 2, (FV_HOME[0][1] + FV_HOME[1][1]) / 2]; x = lerp(0.95, M[0], k); y = lerp(2.1, M[1], k) + 0.08 * Math.sin(k * 7); }
+      if (i === 0 && t >= FV_NEW && t < FV_SPL) { const k = easeOut(seg(t, FV_NEW, FV_SPL - 0.3)), M = [(FV_HOME[0][0] + FV_HOME[1][0]) / 2, (FV_HOME[0][1] + FV_HOME[1][1]) / 2]; x = lerp(-0.95, M[0], k); y = lerp(2.1, M[1], k) + 0.08 * Math.sin(k * 7); }
       if ((i === 0 || i === 1) && t >= FV_SPL) { const M = [(FV_HOME[0][0] + FV_HOME[1][0]) / 2, (FV_HOME[0][1] + FV_HOME[1][1]) / 2], k = spring(seg(t, FV_SPL, FV_SPL + 0.7), 0.5); x = lerp(M[0], x, k); y = lerp(M[1], y, k); }
       return [x, y];
     };
@@ -218,7 +218,7 @@ const EPISODE = {
     let [wx, wy] = wpos(t);
     const alarm = pulse(t, 1.95, 1.2);
     const hop = Math.abs(Math.sin(t * 9)) * 0.12 * alarm + 0.13 * pulse(t, 15.9, 0.45) + 0.1 * pulse(t, 12.2, 0.4);
-    const up = sstep(3.0, 3.6, t) * (1 - sstep(7.2, 7.8, t)) + sstep(13.0, 13.6, t) * (1 - sstep(16.6, 17.4, t));   // stay above the caption box
+    const up = sstep(3.0, 3.6, t) * (1 - sstep(7.8, 8.3, t)) + sstep(13.0, 13.6, t) * (1 - sstep(16.6, 17.4, t));   // stay above the caption box
     wy += hop + 0.03 * W(4, 0.5) + 0.32 * up;
     wx += 0.02 * W(3, 2.0);
     const powered = sstep(7.3, 7.8, t) * (1 - sstep(12.4, 13.2, t));
@@ -232,7 +232,7 @@ const EPISODE = {
     S.wMouth.scale.set(1, 1 + 4 * chompP, 1);
     // pupils look at the next target (or at the germs)
     let lx = 0.5, ly = 0.4;
-    { const k = FV_EATT.findIndex((e) => e > t); if (k >= 0 && t > 7.6) { const [gx, gy] = tgt(k); lx = gx - wx; ly = gy - wy; } else if (t > FV_NEW - 0.2 && t < FV_D) { lx = 1; ly = 1.2; } else if (t < 3.0) { lx = 0.6; ly = 1; } }
+    { const k = FV_EATT.findIndex((e) => e > t); if (k >= 0 && t > 7.6) { const [gx, gy] = tgt(k); lx = gx - wx; ly = gy - wy; } else if (t > FV_NEW - 0.2 && t < FV_D) { lx = -0.4 + 1.0 * sstep(18.9, 19.7, t); ly = 1; } else if (t < 3.0) { lx = 0.6; ly = 1; } }
     const ln = Math.hypot(lx, ly) || 1;
     S.wEyes.forEach(({ p }) => p.position.set(0.025 * lx / ln, 0.025 * ly / ln, 0.06));
     // speed trail (positions a moment ago) while hunting
@@ -301,8 +301,8 @@ const EPISODE = {
       [5.4, [-0.1, 0.9, 4.9, -0.1, 0.98, 0]],
       [7.4, [0.0, 0.85, 5.6, 0.0, 0.92, 0]],
       [10.2, [0.0, 1.0, 5.1, 0.0, 1.08, 0]],
-      [12.6, [0.0, 0.8, 5.6, 0.0, 0.88, 0]],
-      [15.2, [-0.05, 0.62, 5.3, -0.05, 0.7, 0]],
+      [12.6, [0.0, 0.8, 5.0, 0.0, 0.88, 0]],
+      [15.2, [-0.05, 0.62, 4.7, -0.05, 0.7, 0]],
       [17.6, [0.0, 0.95, 5.3, 0.0, 1.02, 0]],
       [D, [-0.12, 1.05, 5.0, -0.12, 1.12, 0]],
     ];
@@ -320,16 +320,16 @@ const EPISODE = {
       const lvl = Math.round((Y1 - Y0) * (0.26 + 0.6 * heat)), red = hot && Math.floor(t * 6) % 2 ? '#ff6a3c' : '#ff2a2a';
       ctx.fillStyle = red; ctx.fillRect(X - 3, Y1 - lvl, 6, lvl + 4); ctx.fillRect(X - 9, BY - 9, 18, 18);
       ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(X - 6, BY - 6, 4, 4);
-      E.text(read, E.W - 8, 168, 3, hot ? (Math.floor(t * 4) % 2 ? '#ff5a3c' : '#ffd23f') : '#ffffff', 'right');
+      E.text(read, E.W - 8, 168, 3, hot ? (Math.floor(t * 4) % 2 ? '#ffffff' : '#ffd23f') : '#ffffff', 'right');
     });
     // ---------- tags (fade in/out) ----------
     const blink = (r) => Math.floor(t * r) % 2;
     const fa = (a, b) => sstep(a, a + 0.2, t) * (1 - sstep(b - 0.2, b, t));
     E.tag('IMMUNE CELL', S.wbc, '#7fc4ff', -96, 3, Math.max(1 - sstep(1.6, 1.8, t), sstep(D - 0.3, D, t), fa(7.5, 9.2)));
     E.tag('GERMS', S.germs[2].grp, blink(6) ? '#b8ff5a' : '#ffffff', -40, 3, fa(0.55, 1.85));
-    E.tag('BRAIN', S.brain, blink(8) ? '#ff9ab8' : '#ffffff', -48, 3, fa(2.2, 3.7));
+    E.tag('BRAIN', S.brain, blink(8) ? '#ff9ab8' : '#ffffff', 44, 3, fa(2.2, 3.7));
     E.tag('TOO HOT!', S.germs[2].grp, blink(6) ? '#ff5a3c' : '#ffffff', -40, 3, fa(5.6, 7.4));
-    E.tag('GERMS GONE!', new THREE.Vector3(-0.1, 1.45, 0), '#b8ff5a', -30, 3, fa(12.2, 13.5));
+    E.tag('GERMS GONE!', new THREE.Vector3(-0.45, 1.2, 0), '#b8ff5a', -30, 3, fa(12.2, 13.5));
     E.tag('SWEAT', new THREE.Vector3(0.3, 1.6, 0.7), '#7fd8ff', -10, 3, fa(14.0, 15.6));
     E.tag('NEW GERM!', S.germs[0].grp, blink(6) ? '#b8ff5a' : '#ffffff', -40, 3, t > FV_NEW ? fa(FV_NEW + 0.3, FV_SPL) : 0);
   },
