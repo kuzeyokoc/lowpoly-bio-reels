@@ -118,7 +118,7 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 
 ## 9. Report (final message, ready to paste)
 - YouTube link (or the upload error).
-- MP4 download links (the raw URLs from step 6) for the English and the Turkish version, for posting to Instagram by hand.
+- MP4 download link (the raw URL from step 6), for posting to Instagram by hand.
 - Instagram caption + hashtags, in English and in Turkish.
 - Sources list.
 
