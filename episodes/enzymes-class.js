@@ -8,6 +8,7 @@ const EPISODE = {
   slug: 'enzymes-class',
   title: 'Enzymes: Your Body\'s Tiny Machines',
   duration: EZ_D, loop: false, bpm: 104,
+  mix: { music: 0.4, sfx: 0.6, duck: 0.85 },   // class version: quiet music so the voice is easy to follow
   palette: { bg1: '#0c1a2a', bg2: '#02060a', accent: '#5cd0ff', hl: '#ffd23f' },
   hook: { lines: ['YOUR BODY HAS', 'TINY MACHINES'], start: 0, end: 4.0 },
   captions: [
