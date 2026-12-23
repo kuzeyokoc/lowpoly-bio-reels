@@ -15,15 +15,17 @@ const EPISODE = {
   series: { name: 'BODY VILLAINS', n: 1 },
   hook: { lines: ['ONE GERM', "WON'T DIE"], start: 0, end: 2.5 },
   captions: [
-    [2.8, 4.8, 'SURVIVOR', 'A lucky *mutation* saved it.'],
+    [2.8, 4.8, 'SURVIVOR', 'It *survived* the medicine.'],
     [8.7, 10.1, 'ALL COPIES', 'Every one is *resistant*.'],
   ],
   cta: { start: 12.7, text: "WHO'S NEXT?", sub: 'SUBSCRIBE' },
   voice: [
     [0.15, 'One germ just will not die.'],
     [2.6, 'A lucky mutation saved it from the medicine.'],
-    [5.2, 'So it copies itself.'],
-    [6.9, 'Two. Four. Eight. Sixteen.'],
+    [4.7, 'So it copies itself.'],
+    [6.05, 'Four.'],
+    [7.05, 'Eight.'],
+    [8.05, 'Sixteen.'],
     [9.3, 'Try the same pill again?'],
     [11.0, 'Nothing.'],
     [12.2, 'Meet the superbug.'],
@@ -39,7 +41,7 @@ const EPISODE = {
   tr: {
     title: 'Bu Mikrop İlaca Gülüyor',
     hook: { lines: ['Bir mikrop', 'ölmüyor'] },
-    captions: [['KURTULAN', 'Şanslı bir *mutasyon* onu korudu.'], ['HEPSİ KOPYA', 'Hepsi *dirençli*.']],
+    captions: [['KURTULAN', 'İlaçtan *sağ çıktı*.'], ['HEPSİ KOPYA', 'Hepsi *dirençli*.']],
     labels: { 'BODY VILLAINS': 'VÜCUDUN KÖTÜLERİ', GERMS: 'MİKROPLAR', 'STILL ALIVE': 'HÂLÂ YAŞIYOR', 'NO EFFECT!': 'ETKİSİZ!', SUPERBUG: 'SÜPER MİKROP', COPIES: 'KOPYA', "WHO'S NEXT?": 'SIRADA KİM VAR?', SUBSCRIBE: 'ABONE OL' },
     post: { caption: 'Antibiyotikler bakterileri öldürür, ama bazen tek bir mikrop onu koruyan rastgele bir mutasyon taşır. İlaç rakiplerini yok eder, kurtulan çoğalır ve her kopya bu korumayı miras alır. Antibiyotik direnci budur: dirençli olan vücudun değil, mikroptur.', hashtags: ['#shorts', '#biyoloji', '#biology', '#lowpoly', '#bakteri', '#antibiyotik', '#bilim'] },
   },
@@ -62,7 +64,7 @@ const EPISODE = {
   update(E, t) {
     const S = E.state, { seg, lerp, sstep, easeIn, easeOut, easeInOut, spring, pulse, keys, win } = E, H = [0, 0.75, 0];
     // ---------- camera ----------
-    const c = keys([[0, [0, 0.75, 7.2]], [0.42, [0, 0.8, 6.4]], [1.6, [0, 0.75, 6.9]], [2.3, [0, 0.75, 6.6]], [3.1, [0.12, 0.62, 3.5]], [4.6, [0.12, 0.62, 3.2]], [5.4, [0, 0.8, 4.6]], [6.4, [0, 0.75, 5.8]], [7.4, [0, 0.8, 7.0]], [8.6, [0, 0.85, 8.2]], [10.2, [0, 0.85, 7.9]], [11.4, [0, 0.8, 7.9]], [12.3, [0.02, 0.42, 3.7]], [SB_D, [0.04, 0.44, 3.3]]], t);
+    const c = keys([[0, [0, 0.75, 7.2]], [0.42, [0, 0.8, 6.4]], [1.6, [0, 0.75, 6.9]], [2.3, [0, 0.75, 6.6]], [3.1, [0.12, 0.62, 3.5]], [4.6, [0.02, 0.62, 3.5]], [5.4, [0, 0.8, 4.6]], [6.4, [0, 0.75, 5.8]], [7.4, [0, 0.8, 7.0]], [8.6, [0, 0.85, 8.2]], [10.2, [0, 0.85, 7.9]], [11.4, [0, 0.8, 7.9]], [12.3, [0.02, 0.42, 3.7]], [SB_D, [0.04, 0.44, 3.3]]], t);
     E.cam(c[0] + 0.05 * Math.sin(t * 1.3), c[1] + 0.25 + 0.03 * Math.sin(t * 1.7), c[2], c[0], c[1], 0);
     // ---------- crowd: scared, then popped by the medicine ----------
     S.crowd.forEach((g, i) => {
@@ -70,7 +72,7 @@ const EPISODE = {
       const push = 0.35 * easeOut(seg(t, SB_HIT, SB_HIT + 0.4)), a = Math.atan2(y - 0.75, x); g.position.set(x + Math.cos(a) * push, y + Math.sin(a) * push, 0); g.rotation.set(0, -0.15, 0.25 * Math.sin(i * 2.3) + 0.14 * Math.sin(t * 16 + i)); E.squash(g, 0.3 * k, 0.95 + 0.2 * k); g.userData.wave(t * 1.6 + i); E.pose(g.userData.face, { mood: 'scared', to: 'dead', k: sstep(SB_HIT, die - 0.04, t), look: [-Math.cos(a), -Math.sin(a) + 0.4] });
     });
     // ---------- pill 1 is already falling at frame 0; pill 2 shatters ----------
-    const [p1, p2] = S.halves, f1 = easeIn(seg(t, -0.35, SB_HIT)); p1.visible = t < SB_HIT; p1.position.set(lerp(0.9, 0.15, f1), lerp(4.4, 1.5, f1), 0.7); p1.rotation.set(0.2, 0, -0.5 + t * 3); p1.scale.setScalar(1.15);
+    const [p1, p2] = S.halves, f1 = easeIn(seg(t, -0.35, SB_HIT)); p1.visible = t < SB_HIT; p1.position.set(lerp(0.9, 0.15, f1), lerp(3.5, 1.5, f1), 0.7); p1.rotation.set(0.2, 0, -0.5 + t * 3); p1.scale.setScalar(1.15);
     S.powder.play(t, SB_HIT, [0.1, 1.2, 0.7], { speed: 2.6, life: 1.4, grav: 0.3 });
     const f2 = easeIn(seg(t, 9.75, SB_PILL2)); p2.visible = t > 9.7 && t < SB_PILL2; p2.position.set(lerp(-1.2, 0, f2), lerp(5.4, 1.35, f2), 1.1); p2.rotation.set(0.2, 0, 0.6 + t * 4); p2.scale.setScalar(1.3);
     S.shards.play(t, SB_PILL2, [0, 1.35, 1.2], { speed: 2.4, life: 1.0, grav: 1.6 });
@@ -82,7 +84,7 @@ const EPISODE = {
       const out = i ? sstep(11.5, 12.1, t) : 0, d = Math.hypot(x1, y1 - 0.75) || 1, away = 1.6 * out;
       g.position.set(lerp(x0, x1, k) + x1 / d * away + 0.03 * Math.sin(t * 2.2 + i), lerp(y0, y1, k) + (y1 - 0.75) / d * away + 0.03 * Math.sin(t * 2.7 + i * 2), z);
       const parent = SB_SPLIT.reduce((a, s, q) => a + (i < (1 << q) ? pulse(t, s - 0.22, 0.44) : 0), 0), duck = pulse(t, SB_PILL2, 0.4), flinch = i === 0 ? pulse(t, SB_HIT, 0.5) : 0;
-      E.squash(g, 0.22 * parent - 0.28 * duck - 0.35 * flinch + 0.05 * laugh * Math.sin(t * 15) * (i === 0 ? 1 : 0), (i ? 0.35 + 0.6 * Math.min(1.1, k) : 1));
+      E.squash(g, 0.22 * parent - 0.28 * duck + 0.16 * pulse(t, 8.75 + 0.12 * (3 - y1), 0.35) - 0.35 * flinch + 0.05 * laugh * Math.sin(t * 15) * (i === 0 ? 1 : 0), (i ? 0.35 + 0.6 * Math.min(1.1, k) : 1));
       g.rotation.set(0, -0.2, 0.05 * Math.sin(t * 2.5 + i) + (i === 0 ? 0.1 * pulse(t, 3.4, 0.7) + 0.05 * laugh * Math.sin(t * 7.5) : 0)); g.userData.wave(t + i * 0.7);
       const cx = i ? 0 : 0.35 * Math.sin(t * 1.4), scared = i === 0 ? sstep(0.05, 0.2, t) * (1 - sstep(1.7, 2.2, t)) : 0;
       const mood = i === 0 && t < 2.3 ? { mood: 'smug', to: 'scared', k: scared } : t < SB_PILL2 - 0.7 ? { mood: 'smug', to: 'angry', k: i ? 0.5 : 0 } : t < 11.3 ? { mood: 'smug', to: 'scared', k: 0.7 * win(t, 9.8, SB_PILL2 + 0.15, 0.15) } : { mood: 'smug' };
@@ -93,7 +95,7 @@ const EPISODE = {
     SB_SPLIT.forEach((s, i) => E.hit(t, s, { power: 0.45 + 0.1 * i, color: '#ff9a5a', pos: H }));
     E.hit(t, SB_PILL2, { power: 1.0, color: '#ffffff', pos: [0, 1.35, 1] });
     // ---------- labels ----------
-    const n = SB_SPLIT.filter((s) => t > s).length; if (t > 4.95 && t < 9.6) E.counter('COPIES', String(1 << n), '#ff7a5a');
-    E.tag('STILL ALIVE', S.bugs[0], '#ffb02e', -96, 3, win(t, 1.35, 2.45)); E.tag('NO EFFECT!', new E.THREE.Vector3(0, 1.35, 1), '#ffffff', -70, 4, win(t, 10.7, 11.8)); E.tag('SUPERBUG', S.bugs[0], '#ffb02e', -146, 4, win(t, 12.25, SB_D + 1));
+    const n = SB_SPLIT.filter((s) => t > s).length; E.counter('COPIES', String(1 << n), '#ffd23f', win(t, 4.9, 9.7, 0.3)); const above = new E.THREE.Vector3(0, 1.36, 0);
+    E.tag('STILL ALIVE', above, '#ffb02e', -20, 3, win(t, 1.35, 2.45)); E.tag('NO EFFECT!', new E.THREE.Vector3(0, 1.35, 1), '#ffffff', -20, 4, win(t, 10.7, 11.8)); E.tag('SUPERBUG', above, '#ffb02e', -20, 4, win(t, 12.25, SB_D + 1));
   },
 };

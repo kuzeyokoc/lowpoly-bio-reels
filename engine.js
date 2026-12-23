@@ -601,7 +601,7 @@ async function startReel(EP) {
     hit(t, at, o = {}) { const k = t - at, p = o.power ?? 1; if (k < 0 || k > 0.6) return; const d = Math.max(0, 1 - k / 0.32);
       shake = Math.max(shake, 0.9 * p * d); if (k < 0.2) this.flash(o.color ?? '#ffffff', 0.32 * p * (1 - k / 0.2)); zoomPunch = Math.max(zoomPunch, 0.055 * p * d * d); if (o.pos && o.ring !== false) rings.push({ pos: o.pos, k: k / 0.6, color: o.color ?? '#ffffff', p }); },
     tag(text, obj, color = '#fff', dy = -18, sc = 2, alpha = 1) { if (alpha > 0.01) tags.push({ text: tl(text), obj, color, dy, sc, alpha }); },   // sc = text scale (2 default, 3 = big), alpha = fade 0..1
-    counter(label, value, color = '#fff') { counter = { label: tl(label), value, color }; },
+    counter(label, value, color = '#fff', alpha = 1) { if (alpha > 0.01) counter = { label: tl(label), value, color, alpha }; },
     hud(fn) { extraHUD.push(fn); },          // custom 2D drawing: fn(ctx, helpers)
     text: (s, x, y, sc, c, align, shadow) => drawText(ctx, s, x, y, sc, c, align, shadow),
     state: {},
@@ -708,8 +708,11 @@ async function startReel(EP) {
   function drawCounter() {
     if (!counter) return;
     const lab = counter.label, val = String(counter.value);
+    ctx.save(); ctx.globalAlpha = counter.alpha ?? 1;
+    if (V2) { const w = Math.max(textW(lab, 2), textW(val, 4)) + 16; ctx.fillStyle = 'rgba(4,2,8,0.72)'; ctx.fillRect(W - 6 - w, 72, w, 58); }   // dark plate: readable over any actor
     drawText(ctx, lab, W - 14, 78, 2, '#cccccc', 'right');
     drawText(ctx, val, W - 14, 96, 4, counter.color, 'right');
+    ctx.restore();
   }
   const END = EP.end || null; // {start, word, sub}
   function drawEnd(t) {

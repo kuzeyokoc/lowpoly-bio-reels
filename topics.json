@@ -134,6 +134,10 @@
     }
   ],
   "queue": [
+    {
+      "topic": "One germ survives antibiotics: the superbug (BODY VILLAINS #1)",
+      "notes": "READY-MADE, approved by the owner on 2026-12-23 for the 12:00 post. The episode is already written: episodes/the-germ-that-wont-die.js. Don't write a new one and don't change it unless qc.py fails: skip the research and writing steps, do a full render (no --lang tr), run qc.py and one reel-reviewer round (it already passed), then upload it and do every later step as usual (post text and sources are in the file; description starts with 'Body Villains #1'; then set series.next to 2)."
+    },
     "How caffeine tricks your brain",
     "Why yawning is contagious",
     "How a tattoo stays in your skin",
@@ -144,7 +148,6 @@
     "Why your muscles are sore the day after the gym",
     "What happens in your body when you hold your breath",
     "Why antibiotics kill bacteria but not you",
-    "Antibiotic resistance: how superbugs evolve",
     "How your lungs swap oxygen for CO2 (loop)",
     "Autophagy: your cells eat themselves",
     "Photosynthesis inside a chloroplast (loop)",
