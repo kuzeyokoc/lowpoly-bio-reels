@@ -134,7 +134,7 @@ def voice_track(lines, duration, lang='en'):
 def build_audio(meta, duration, path):
     vo = voice_track(meta.get('voice') or [], duration, meta.get('lang') or 'en')
     mix = np.zeros(int(SR * (duration + 2)))
-    mix[:int(SR * duration)] += music(duration, meta['music'], meta['bpm'], meta['loop']) * 0.8
+    mix[:int(SR * duration)] += music(duration, meta['music'], meta['bpm'], meta['loop']) * 0.8 * (meta.get('mix') or {}).get('music', 0.4)   # quiet music: the voice must be easy to follow
     cues = list(meta['cues'])
     for c in (meta['captions'] if vo is None else []):  # typing blips (skipped under a voiceover)
         body = c[3].replace('*', ''); st = c[0] + .15
@@ -145,12 +145,12 @@ def build_audio(meta, duration, path):
     if meta.get('end') and not meta['loop']: cues.append([meta['end']['start'] + .2, 'victory'])
     for t, name in cues:
         s = sfx(name); o = int(t * SR)
-        if 0 <= o < len(mix): mix[o:o + len(s)] += s[:len(mix) - o] * 0.9
+        if 0 <= o < len(mix): mix[o:o + len(s)] += s[:len(mix) - o] * 0.9 * (meta.get('mix') or {}).get('sfx', 0.6)
     mix = mix[:int(SR * duration)]
     if vo is not None:   # duck music + sfx under the voice, then lay the voice on top
         vo = vo[:len(mix)]
         env = np.convolve(np.abs(vo) > 0.02, np.ones(int(SR * 0.25)) / int(SR * 0.25), mode='same')
-        duck = 1 - 0.65 * np.clip(env * 3, 0, 1)
+        duck = 1 - (meta.get('mix') or {}).get('duck', 0.85) * np.clip(env * 3, 0, 1)
         mix = np.tanh(mix * 1.1) * 0.9 * duck + vo * 1.15
     mix = np.tanh(mix * 1.1) * 0.9
     mix /= max(1e-6, np.abs(mix).max()) / 0.89
