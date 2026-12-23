@@ -21,6 +21,11 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
   Chapters are fast (3–4 s each).
 Prefer loops (about 3 of every 4 reels): real retention data shows loops are rewatched (128% average view) while a 41 s story lost viewers at 60%. Never 3 of the same format in a row.
 
+## Who watches (Studio, 2026-11-29)
+- Age: 13-17 = 34%, 25-34 = 29%, 18-24 = 16%. Gender: 80% male. Location: USA 39%, Turkey 2%.
+- So: write for an English-speaking teen/young-adult guy who likes action. Battle/villain framing (invaders, rogue cells, weapons, attacks, "your body vs X"), gross-but-true facts, and school biology topics students meet in class (exam-revision value).
+- Keep language simple and American spelling (tumor, color). Turkish stays as title/description localization only.
+
 ## Viral levers (apply to every Short)
 - TOPIC: favour things viewers feel themselves ("why do I...?", "what happens when you..."): goosebumps, hiccups, brain freeze,
   cracking knuckles, yawning. Textbook processes only when framed through the viewer ("your", "you").
@@ -50,6 +55,21 @@ VOICEOVER STATUS: ON (owner approved). Every episode gets a `voice` list.
 - Keep each line shorter than the gap to the next one (about 2.5 words per second). Music and sfx duck automatically under the voice.
 - Turkish render (`--lang tr`) gets no voice unless `tr.voice` is given.
 
+## Model budget: 300 triangles + 64x64 texture (owner rule, from 2026-11-28)
+- Every model (one mesh / one character) uses **at most 300 triangles** and **one 64x64 pixel texture**, drawn with hard pixels (no smoothing). Think PS1-era low poly: few polygons, detail comes from the pixel texture, not from more triangles.
+- Use `E.blob(r, color, {tex:'cell'})` or `E.mat(color, {map: E.tex64(color, kind, seed)})`. Kinds: 'cell', 'noise', 'stripes', 'dots', 'scales', or your own drawing function `(g, R, shade) => {...}` on the 64x64 canvas.
+- Icosahedron detail 1 = 80 tris, detail 2 = 320 (too many: use detail 1 + lumpy). Instanced crowds count per copy, not in total.
+- The engine prints `TRI BUDGET` warnings in the render log for any mesh over 300; fix them before upload.
+
+## Smooth connections between beats (owner rule, from 2026-11-28)
+- No hard cuts and no jumps. Every beat flows into the next one:
+  - **Camera:** always ease (easeInOut) from one framing to the next over 0.6-1.2 s. Never set a new camera position instantly.
+  - **Carry an object across:** the thing we end one beat on is the thing we start the next beat with (the same cell, bone or label moves, grows or opens into the next scene).
+  - **Morph, don't swap:** change looks with fades, x-ray reveals, zoom-throughs or growing/shrinking, not by objects popping in or out. Anything new scales or fades in over at least 0.25 s.
+  - **Labels and captions:** fade or slide; a new caption starts only after the old one is gone or replaces it in place.
+  - **Sound:** a whoosh or rise covers each camera move, so audio connects the beats too.
+- The reviewer checks this: a visible jump between two frames 1/30 s apart (other than a planned flash or hit) is a FAIL.
+
 ## Big, iconic, close (framing rules)
 Lesson from a successful pixel-art science Short (36K likes): one huge recognizable subject, close camera, big labels, clean background.
 (Learn the principles only; never copy another channel's video, characters or look.)
@@ -61,6 +81,9 @@ Lesson from a successful pixel-art science Short (36K likes): one huge recogniza
   (`E.tag`) in large letters, rather than relying on the small caption box.
 
 ## Hook and retention (most important section)
+WINNER (2026-11-29): "This Cell Forgot How to Stop" (cancer, one cell as the villain) - 60% of viewers watched to the END, our best ever.
+What it had: a dramatic "your cells" story, a clear villain (one cell that breaks the rules), stakes you care about (your own body), and a hopeful twist.
+Lean new topics toward this: one cell / germ / process "going rogue" or "fighting back" inside YOU.
 Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
 Heart Is Electric (25 s loop): 47% kept watching / 53% swiped away, average view 0:32 = 128% (people rewatched it).
 Lessons: (1) LOOPS hold viewers far better than stories, so default to a 20-25 s seamless loop; use a story only when the topic

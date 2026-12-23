@@ -77,11 +77,59 @@
       "date": "2026-11-28",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=mHmCjquEFC4"
+    },
+    {
+      "slug": "what-a-sunburn-does-to-your-dna",
+      "title": "The Sun Glues Your DNA Together",
+      "date": "2026-11-28",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=_CrsZi0qCz4",
+      "experiment": "short-loop"
+    },
+    {
+      "slug": "this-cell-forgot-how-to-stop",
+      "title": "This Cell Forgot How to Stop",
+      "date": "2026-11-29",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=64RmSOLr0Gw"
+    },
+    {
+      "slug": "how-your-body-kills-a-cancer-cell",
+      "title": "This Cell Kills Cancer",
+      "date": "2026-11-29",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=jb15YN31tG4"
+    },
+    {
+      "slug": "this-germ-melts-your-teeth",
+      "title": "This Germ Melts Holes in Your Teeth",
+      "date": "2026-11-30",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=nZNj8Ko4e6I"
+    },
+    {
+      "slug": "your-fever-is-a-weapon",
+      "title": "Your Fever Is a Weapon",
+      "date": "2026-12-01",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=3rcLe2-GxCw"
+    },
+    {
+      "slug": "your-body-eats-its-dead-cells",
+      "title": "Your Body Eats Its Own Dead Cells",
+      "date": "2026-12-23",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=u0W61ECQ1YA"
+    },
+    {
+      "slug": "why-you-get-brain-freeze",
+      "title": "Brain Freeze Isn't in Your Brain",
+      "date": "2026-12-23",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=DcslMhWeKDI"
     }
   ],
   "queue": [
-    "What a sunburn does to your DNA",
-    "Brain freeze: why ice cream hurts your head",
     "How caffeine tricks your brain",
     "Why yawning is contagious",
     "How a tattoo stays in your skin",
@@ -111,16 +159,5 @@
     "Bacteriophages: viruses that hunt bacteria",
     "Tardigrades: how they survive almost anything"
   ],
-  "experiments": [
-    {
-      "after_utc": "2026-11-28T14:30:00Z",
-      "name": "short-loop",
-      "do": "Make a 12-15 s seamless loop with ONE fact, 3-4 voice lines, at most 2 captions. qc.py length limits do not apply to this reel (12-15 s is intended)."
-    },
-    {
-      "after_utc": "2026-11-28T16:30:00Z",
-      "name": "turkish",
-      "do": "Upload the TURKISH render as the main YouTube video: Turkish title and description, default_language and default_audio_language 'tr', English as the localization, first comment in Turkish with one English line."
-    }
-  ]
+  "experiments": []
 }

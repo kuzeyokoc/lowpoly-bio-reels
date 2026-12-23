@@ -134,7 +134,7 @@ def voice_track(lines, duration, lang='en'):
 def build_audio(meta, duration, path):
     vo = voice_track(meta.get('voice') or [], duration, meta.get('lang') or 'en')
     mix = np.zeros(int(SR * (duration + 2)))
-    mix[:int(SR * duration)] += music(duration, meta['music'], meta['bpm'], meta['loop']) * 0.8 * (meta.get('mix') or {}).get('music', 0.4)
+    mix[:int(SR * duration)] += music(duration, meta['music'], meta['bpm'], meta['loop']) * 0.8 * (meta.get('mix') or {}).get('music', 0.4)   # quiet music: the voice must be easy to follow
     cues = list(meta['cues'])
     for c in (meta['captions'] if vo is None else []):  # typing blips (skipped under a voiceover)
         body = c[3].replace('*', ''); st = c[0] + .15

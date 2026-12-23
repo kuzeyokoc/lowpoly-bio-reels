@@ -150,13 +150,32 @@ async function startReel(EP) {
     }
     p.needsUpdate = true; return geo;
   }
-  const mat = (color, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: o.vc ? 0xffffff : color, flatShading: true, vertexColors: !!o.vc, transparent: o.opacity !== undefined, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000 }, o.extra || {}));
-  /* generic blob: icosahedron detail 1 (80 tris) */
+  const mat = (color, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ map: o.map || null, color: o.vc ? 0xffffff : color, flatShading: true, vertexColors: !!o.vc, transparent: o.opacity !== undefined, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000 }, o.extra || {}));
+  /* tex64(): a 64x64 pixel texture (house rule: every model <= 300 triangles, one 64x64 texture, hard pixels).
+     kind: 'cell' (speckled membrane), 'noise', 'stripes', 'dots', 'scales', or a function (g, R) drawing on the 64x64 canvas. */
+  const TEXC = new Map();
+  function tex64(color = 0xffffff, kind = 'noise', seed = 1) {
+    const id = color + kind.toString() + seed; if (TEXC.has(id)) return TEXC.get(id);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), R = rng(seed), base = new THREE.Color(color);
+    const sh = (k) => { const c = base.clone().multiplyScalar(k); return '#' + c.getHexString(); };
+    g.fillStyle = sh(1); g.fillRect(0, 0, 64, 64);
+    if (typeof kind === 'function') kind(g, R, sh);
+    else {
+      for (let i = 0; i < 64 * 64; i++) { const v = R(); if (v < 0.18) { g.fillStyle = sh(0.86 + R() * 0.1); g.fillRect(i % 64, (i / 64) | 0, 1, 1); } else if (v > 0.94) { g.fillStyle = sh(1.12); g.fillRect(i % 64, (i / 64) | 0, 1, 1); } }
+      if (kind === 'cell') for (let i = 0; i < 26; i++) { g.fillStyle = sh(0.7); g.fillRect((R() * 62) | 0, (R() * 62) | 0, 2, 2); g.fillStyle = sh(1.25); g.fillRect((R() * 63) | 0, (R() * 63) | 0, 1, 1); }
+      if (kind === 'stripes') for (let y = 0; y < 64; y += 6) { g.fillStyle = sh(0.78); g.fillRect(0, y, 64, 2); }
+      if (kind === 'dots') for (let i = 0; i < 40; i++) { g.fillStyle = sh(i % 2 ? 0.65 : 1.3); g.fillRect((R() * 61) | 0, (R() * 61) | 0, 3, 3); }
+      if (kind === 'scales') for (let y = 0; y < 64; y += 8) for (let x = (y / 8 % 2) * 4; x < 64; x += 8) { g.fillStyle = sh(0.75); g.fillRect(x, y + 6, 7, 1); g.fillRect(x + 7, y, 1, 7); }
+    }
+    const tx = new THREE.CanvasTexture(cv); tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestFilter; tx.generateMipmaps = false; tx.colorSpace = THREE.SRGBColorSpace;
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping; TEXC.set(id, tx); return tx;
+  }
+  /* generic blob: icosahedron detail 1 (80 tris). o.tex = texture kind -> 64x64 pixel texture */
   function blob(r = 1, color = 0xffffff, o = {}) {
     let geo = new THREE.IcosahedronGeometry(r, o.detail ?? 1);
     geo = lumpy(geo, o.lumpy ?? 0.1, o.seed ?? 1);
     geo = faceJitter(geo, color, o.jitter ?? 0.09, o.seed ?? 1);
-    const m = new THREE.Mesh(geo, mat(color, { vc: true, opacity: o.opacity, emissive: o.emissive }));
+    const m = new THREE.Mesh(geo, mat(color, { vc: true, opacity: o.opacity, emissive: o.emissive, map: o.tex ? tex64(0xffffff, o.tex, o.seed ?? 1) : null }));
     return m;
   }
   /* a cell = membrane blob + nucleus; ~100 tris */
@@ -388,12 +407,12 @@ async function startReel(EP) {
   const E = {
     THREE, scene, camera, renderer, W, H, P,
     clamp, lerp, sstep, seg, easeOut, easeIn, easeInOut, backOut, rng, noise1, hash, pulse,
-    blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive, pixelStage,
+    tex64, blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive, pixelStage,
     lights: { hemi, sun },
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
     flash(color, a) { if (a > 0.001) flash = { color, a: clamp(a) }; },
-    tag(text, obj, color = '#fff', dy = -18, sc = 2) { tags.push({ text: tl(text), obj, color, dy, sc }); },   // sc = text scale (2 default, 3 = big)
+    tag(text, obj, color = '#fff', dy = -18, sc = 2, alpha = 1) { if (alpha > 0.01) tags.push({ text: tl(text), obj, color, dy, sc, alpha }); },   // sc = text scale (2 default, 3 = big), alpha = fade 0..1
     counter(label, value, color = '#fff') { counter = { label: tl(label), value, color }; },
     hud(fn) { extraHUD.push(fn); },          // custom 2D drawing: fn(ctx, helpers)
     text: (s, x, y, sc, c, align, shadow) => drawText(ctx, s, x, y, sc, c, align, shadow),
@@ -401,6 +420,8 @@ async function startReel(EP) {
   };
 
   EP.setup(E);
+  /* triangle budget: warn about any single model over 300 triangles */
+  scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.userData.budget !== false) { const tri = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (tri > 300) console.warn('TRI BUDGET: mesh with ' + tri + ' triangles (max 300)'); } });
   /* "limited animation" style (EP.style === 'limited' or render.py --style limited): motion snaps to EP.stepFps poses/s, meshes get dark outlines */
   const LIMITED = EP.style === 'limited' || EP.__style === 'limited';
   const STEP = EP.stepFps || 10;
@@ -420,8 +441,10 @@ async function startReel(EP) {
   const hook = EP.hook || null;   // {lines:['ONE CELL','GOES ROGUE'], colors:[...], start, end}
   function drawHook(t) {
     if (!hook) return;
-    const a = ((hook.start ?? 0.15) <= 0.001 ? 1 : sstep(hook.start, hook.start + 0.35, t)) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));   // start:0 = visible on frame 0
+    let a = ((hook.start ?? 0.15) <= 0.001 ? 1 : sstep(hook.start, hook.start + 0.35, t)) * (1 - sstep((hook.end ?? 3.2) - 0.4, hook.end ?? 3.2, t));   // start:0 = visible on frame 0
+    if (hook.wrapIn && EP.loop) a = Math.max(a, sstep(EP.duration - hook.wrapIn, EP.duration - 0.05, t));   // loops: fade the hook back in before the seam so the last frame matches frame 0
     if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a;   // really fade (before: the hook only slid, then vanished in one frame)
     hook.lines.forEach((ln, i) => {
       let sc = 4; while (textW(ln, sc) > W - 24 && sc > 2) sc--;
       const pop = (hook.start ?? 0) <= 0.001 ? 1 : backOut(seg(t, (hook.start ?? 0) + i * 0.08, (hook.start ?? 0) + i * 0.08 + 0.15));   // start:0 -> line 1 is already there on frame 0
@@ -431,6 +454,7 @@ async function startReel(EP) {
       const s2 = Math.max(1, Math.round(sc * pop));
       const w = textW(ln, s2); drawSegs(ctx, [{ s: ln, c: col }], Math.round(W / 2 - w / 2), y + (sc - s2) * 3, s2, '#000');
     });
+    ctx.restore();
   }
   function drawCaption(t) {
     const c = CAP.find(c => t >= c[0] && t < c[1]); if (!c) return;
@@ -459,12 +483,14 @@ async function startReel(EP) {
       const p = tg.obj.isVector3 ? v3.copy(tg.obj) : tg.obj.getWorldPosition(v3); p.project(camera);
       if (p.z > 1) continue;
       const x = Math.round((p.x * .5 + .5) * W), y = Math.round((-p.y * .5 + .5) * H);
+      ctx.save(); ctx.globalAlpha = tg.alpha ?? 1;
       const sc = tg.sc || 2, bh = 9 * sc, w = textW(tg.text, sc) + 10, ty = y + tg.dy - Math.round(bh / 2);
       const bx = clamp(x - w / 2, 4, W - w - 4);
       ctx.fillStyle = '#000'; ctx.fillRect(x - 1, Math.min(ty + bh, y), 2, Math.abs(y - ty - bh));
       ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(bx, ty, w, bh);
       ctx.fillStyle = tg.color; ctx.fillRect(bx, ty + bh - 2, w, 2);
       drawText(ctx, tg.text, bx + 5, ty + Math.round(sc / 2) + 1, sc, tg.color, 'left', null);
+      ctx.restore();
     }
   }
   function drawCounter() {
@@ -480,7 +506,7 @@ async function startReel(EP) {
     ctx.fillStyle = `rgba(4,2,6,${0.78 * a})`; ctx.fillRect(0, 0, W, H);
     const pop = backOut(seg(t, END.start + 0.2, END.start + 0.6));
     let sc = 4; while (textW(END.word, sc) > W - 24 && sc > 2) sc--;
-    const s2 = Math.max(1, Math.round(sc * pop)); if (pop > 0) drawText(ctx, END.word, W / 2, 230 + (sc - s2) * 3, s2, P.accent, 'center');
+    const s2 = Math.max(1, Math.round(sc * pop)); if (t > END.start + 0.2 && pop > 0.05) drawText(ctx, END.word, W / 2, 230 + (sc - s2) * 3, s2, P.accent, 'center');
     if (END.sub) { const ls = wrapMarkup(END.sub, 26); ls.forEach((ln, i) => { const w = ln.reduce((a, p) => a + p.s.length, 0) * 12 - 2; if (t > END.start + 0.7) drawSegs(ctx, ln.map(p => ({ s: p.s, c: p.h ? P.hl : P.text })), Math.round(W / 2 - w / 2), 280 + i * 18, 2, '#000'); }); }
     if (t > END.start + 1.2) {
       const blink = Math.floor(t * 3) % 2 ? P.text : P.accent;
