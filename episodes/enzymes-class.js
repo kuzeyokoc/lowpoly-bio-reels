@@ -123,12 +123,13 @@ const EPISODE = {
     for (let i = 0; i < S.NS; i++) {
       let x = 0, y = 0, z = 0.4, sep = 0, on = 0, spin = t * 0.8 + i, half = 0;
       if (t > 22 && t < 94) {
-        const T = t < 36 ? 12 : 8, u = cyc(22, T, i), side = i % 2 ? 1 : -1;
-        on = (t < 36 || i < 2) ? 1 : 0;
-        if (u < 0.35) { const k = easeOut(u / 0.35); x = lerp(side * 2.4, H.x, k); y = lerp(2.8, H.y, k); z = lerp(0.6, H.z, k); spin = (1 - k) * 4; }
-        else if (u < 0.6) { x = H.x; y = H.y; z = H.z; spin = 0; grip = Math.max(grip, Math.sin(Math.PI * (u - 0.35) / 0.25)); if (u > 0.5) sep = 0.08 * Math.sin(t * 40); }
-        else { const k = easeInOut((u - 0.6) / 0.4); x = H.x; y = lerp(H.y, H.y + 1.6, k); z = H.z; sep = lerp(0.05, 2.4, k); spin = 0; half = k * 2; }
-        if (den > 0.5 && u < 0.6) { const k = clamp((u - 0.25) / 0.35); x = lerp(H.x, side * 2.6, k); y = lerp(H.y + 0.3, 3.0, k); spin = t * 3; grip = 0; sep = 0; }
+        // ONE plug at a time: fly in, sit in the hole, split sideways; the next only comes once the products are gone
+        const P = t < 36 ? 4 : 5, n = Math.floor((t - 22) / P), u = ((t - 22) / P) % 1, side = n % 2 ? 1 : -1;
+        on = (n % S.NS === i) ? 1 : 0;
+        if (u < 0.3) { const k = easeOut(u / 0.3); x = lerp(H.x + side * 0.8, H.x, k); y = lerp(3.0, H.y, k); z = H.z; spin = (1 - k) * 3; }
+        else if (u < 0.55) { x = H.x; y = H.y; z = H.z; spin = 0; grip = Math.max(grip, Math.sin(Math.PI * (u - 0.3) / 0.25)); if (u > 0.47) sep = 0.04 * Math.sin(t * 40); }
+        else { const k = easeInOut((u - 0.55) / 0.4); x = H.x; y = H.y + 0.5 * k; z = H.z; sep = lerp(0.05, 2.8, k); spin = 0; half = k * 1.5; if (u > 0.95) on = 0; }
+        if (den > 0.5 && u < 0.55) { const k = clamp((u - 0.2) / 0.35); x = lerp(H.x, side * 2.6, k); y = lerp(H.y + 0.35, 3.0, k); spin = t * 3; grip = 0; sep = 0; }
         on *= 1 - seg(t, 93, 94);
       } else if (t > 6) {
         const a = t * 0.4 + i * 1.57; x = Math.cos(a) * 1.9; y = Math.sin(a) * 1.6 + 0.6; on = spring(seg(t, 6 + i * 0.3, 7 + i * 0.3)) * (1 - seg(t, 21, 22));
