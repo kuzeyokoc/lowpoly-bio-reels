@@ -1,5 +1,9 @@
 {
   "channel": "",
+  "series": {
+    "name": "BODY VILLAINS",
+    "next": 1
+  },
   "done": [
     {
       "slug": "one-cell-goes-rogue",

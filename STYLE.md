@@ -14,12 +14,39 @@ pixel edges. Pixel-art bitmap text. Chiptune music plus 8-bit SFX. The tone is p
 - Needs: python3, numpy, Pillow, playwright with chromium, ffmpeg.
 
 ## Choosing the format (mixed, chosen per topic)
-- **Story** (`loop:false`, about 20–25 s, never over 28 s): a process with a clear start, crisis and resolution (immune response, clotting, digestion of a meal, a vaccine).
-  Hook 0–2.5 s, then 4 chapters of 3–5 s, then a short end card of about 2 s (`end:{start, word, sub}`).
-- **Loop** (`loop:true`, 18–28 s): a cycle (heartbeat, Krebs-style cycles, the cell cycle, a breath, a neuron firing, viral replication).
+- **Story** (`loop:false`, 12–15 s): a process with a clear start, crisis and resolution (immune response, clotting, digestion of a meal, a vaccine).
+  Hook 0–2.5 s, then 2 beats of 3–5 s, then the payoff with the follow card (`cta`).
+- **Loop** (`loop:true`, 12–15 s): a cycle (heartbeat, Krebs-style cycles, the cell cycle, a breath, a neuron firing, viral replication).
   The final frame must match frame 0 exactly. Design every motion as periodic, or make the end state equal the start state. No end card.
   Chapters are fast (3–4 s each).
 Prefer loops (about 3 of every 4 reels): real retention data shows loops are rewatched (128% average view) while a 41 s story lost viewers at 60%. Never 3 of the same format in a row.
+
+## 15 seconds, series, follow card (owner decision, from 2026-12-23: overrides every older length below)
+- **Length: 12-15 s for every Short**, loop or story (`qc.py` fails anything over 15.6 s). One hook, 2 beats, one payoff. Max 2 captions, 5-7 voice lines.
+  Why: our 15 s sunburn loop is the most viewed reel (1.8K against about 1.3K for most others). That is one video, so this is a test: after 10 reels of
+  12-15 s compare their median views and average view % with the older 19-25 s reels and tell the owner whether to keep it.
+- **Series:** when the topic has a villain (germ, rogue cell, toxin, parasite...), add `series: {name: 'BODY VILLAINS', n: <topics.json series.next>}`. The engine draws a small
+  badge above the hook. After the upload add 1 to `series.next`. Put "Body Villains #n" in the first line of the description, not in the title.
+  Topics without a villain get no badge: don't force it.
+- **Follow card:** every Short has `cta: {start, end, text, sub: 'SUBSCRIBE'}` for its last ~2 s (stories: `start` = duration - 2.3, no `end`, and NO end card).
+  Loops: place it so `end` is at least 0.4 s before the seam. `text` is at most 16 characters: a question ("WHO'S NEXT?") or the next topic
+  ("NEXT: CAFFEINE"). Only name a next topic that really is next in the queue. No caption may be on screen at the same time (same spot).
+- **Class videos** (1-3 min lessons, only when the owner asks): `qc.py --long`, add to the YouTube playlist "Biology Class" (id PLcwaBkgjtnvQ) with
+  `youtube_add_video_to_playlist`, no series badge. They are meant for teachers and search, not for the Shorts feed.
+
+## Engine v2 look (automatic) and how to use it
+Same style (low poly, hard pixels), better light. You get this for free in every episode: pixel shadows, contact shade, a dark outline and a lit rim on
+every silhouette, glow, a living blurred background, breathing cells. `EP.look: 'v1'` turns it off. Worked example: `episodes/the-germ-that-wont-die.js` (read it first).
+- **Don't build your own background** (big planes, drifting dots): the engine draws one from `palette.bg1/bg2`. Pick bg1 as a clear mid-dark colour (`#173a4a`), bg2 almost black.
+- **Glow** comes from `emissive`: give it to the few things that matter (signals, acid, sparks), never to big surfaces.
+- **Actors** (all within the 300 triangle budget): `E.bacterium(r, len, color, {face:true})` with `g.userData.wave(t)` for its tails, `E.virus(r, color, {face:true})`,
+  `E.immune(r, color)` (spiky white cell with a face), `E.rbc(r)` (real dented red cell).
+- **Faces:** `const f = E.face(parent, r, {mood})`, then every frame `E.pose(f, {mood:'smug', to:'scared', k, look:[x,y], blink, talk})`. Moods: happy, angry, scared, sad, dead, smug.
+  Built-in actors keep theirs in `g.userData.face`. Characters react to every hit: change mood, blink, look at the threat.
+- **Impacts:** `E.hit(t, at, {power, color, pos})` = shake + light flash + punch-in + shock ring in one call. `const b = E.burst(n, color)` in setup and `b.play(t, at, [x,y,z], {speed, life, grav})`
+  in update = debris. Use both on every big moment, with an sfx cue at the same time.
+- **Motion:** `E.squash(obj, k)` (stretch before a move, squash on landing), `E.keys([[t, value], ...], t)` for eased camera or value tracks, `E.win(t, a, b, fade)` for tag alpha.
+- **Flashes** now add light instead of covering the picture; keep them under 0.25 s.
 
 ## Who watches (Studio, 2026-11-29)
 - Age: 13-17 = 34%, 25-34 = 29%, 18-24 = 16%. Gender: 80% male. Location: USA 39%, Turkey 2%.
@@ -41,9 +68,9 @@ Data: every reel loses ~half its viewers in the first second no matter how stron
 Mitosis 42%, Nerves 47.6% kept watching). The reels are too complicated for a 20 s scroll, and many viewers are not native English
 speakers. So:
 - Each Short tells ONE surprising fact or ONE action (e.g. "your nerve signal travels 120 m/s", "a white blood cell eats a germ").
-- At most 3 beats (setup -> action -> payoff). No numbered 4-step lessons, no mV values, no ion names, no Latin terms unless the whole
+- At most 2-3 beats (setup -> action -> payoff). No numbered 4-step lessons, no mV values, no ion names, no Latin terms unless the whole
   video is about that one word. If a 12-year-old could not repeat it after one watch, cut it down.
-- Captions: at most 6-8 simple words per caption, at most 3 captions in the whole video. Let the picture tell the story.
+- Captions: at most 6-8 simple words per caption, at most 2 captions in the whole video. Let the picture tell the story.
 - Hook text = the fact itself in plain words ("YOUR NERVES / ARE THIS FAST"), not a topic label.
 - The detailed, multi-step explanation is for the long video (coming later), not the Short.
 This overrides the step-counter advice below: use STEP counters only if the topic is literally a 3-step process.
@@ -86,8 +113,8 @@ What it had: a dramatic "your cells" story, a clear villain (one cell that break
 Lean new topics toward this: one cell / germ / process "going rogue" or "fighting back" inside YOU.
 Real data (Cut Stops Bleeding, 41 s story): 58.5% kept watching / 41.5% swiped away, average view 0:25 (~60%).
 Heart Is Electric (25 s loop): 47% kept watching / 53% swiped away, average view 0:32 = 128% (people rewatched it).
-Lessons: (1) LOOPS hold viewers far better than stories, so default to a 20-25 s seamless loop; use a story only when the topic
-truly needs one, and keep it 25-30 s. (2) Both lost ~half the viewers in the first second: the OPENING is the #1 problem on every reel.
+Lessons: (1) LOOPS hold viewers far better than stories, so default to a seamless loop; use a story only when the topic
+truly needs one. (2) Both lost ~half the viewers in the first second: the OPENING is the #1 problem on every reel.
 Targets for every reel: kept watching >= 70%, average view >= 80% (loops can pass 100%).
 People decide to keep watching in the first second. Every reel must pass these rules:
 0. **Hook text on frame 0:** use `hook: {start: 0, ...}` so both lines are on screen in the very first frame (no fade-in).
@@ -120,7 +147,7 @@ People decide to keep watching in the first second. Every reel must pass these r
       3D with the camera starting close (about half distance) and pulling back (e.g. the cell splitting with `divCell`, a protein leaving
       the nucleus to a ribosome).
    For things inside the cell but outside the nucleus (ribosomes, mitochondria, ER), use the 3D dive and stay 3D. Whole-body or organ
-   topics (heart, lungs, bones) skip the dive. These episodes use `loop:false` and an end card.
+   topics (heart, lungs, bones) skip the dive. These episodes use `loop:false` and a follow card.
    Worked example: `episodes/mitosis-dive-demo.js` (3D dive -> pixel nucleus: copy, line up, pull apart -> zoom out -> 3D split).
 10. **Steps make it gripping.** If the topic is a process with steps (from the queue's `steps`, or your own research), show them as numbered chapters
    with a visible progress counter (`E.counter('STEP', n, ...)` or "STEP 2/4" in the caption head). Each step gets its own visual hit

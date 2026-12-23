@@ -8,7 +8,7 @@ Our real data: ~half of viewers swipe away in the first second when the opening 
 while a 41 s story lost viewers at 60%. Targets: >= 70% kept watching, >= 80% average view.
 
 Steps:
-1. Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` if the episode has `loop: true`, or `--end <end.start>` for a story). Record every PASS/FAIL line.
+1. Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` if the episode has `loop: true`, `--long` for a class video). Record every PASS/FAIL line.
    If `no_dead_stretch` fails, name the exact seconds and say what should happen there instead.
 2. Read `out/<slug>/qc_opening.png` (frames at 0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0 s). Judge like a bored viewer scrolling:
    - Frame 0: is the main actor already on screen, big (not a dot in a corner), and clearly doing something?
@@ -25,9 +25,9 @@ Steps:
 4a. BIG AND ICONIC: does the main actor fill at least half the frame height in most check.png frames, with a recognizable
    silhouette, on a calm dark background, with big labels? A small blob in a busy scene = FAIL ("make the actor 2x bigger, move the
    camera closer, remove background extras").
-4b. SIMPLE ENOUGH: is the reel about ONE idea a 12-year-old non-native English speaker could repeat after one watch? More than 3
+4b. SIMPLE ENOUGH: is the reel about ONE idea a 12-year-old non-native English speaker could repeat after one watch? More than 2
    captions, captions over ~8 words, jargon (ion names, units, Latin terms) or a 4+ step lesson = FAIL with a concrete cut list.
-5. Read the episode file `episodes/<slug>.js` and check: duration (loops 18-26 s, stories 18-28 s), that the payoff is teased early and
+5. Read the episode file `episodes/<slug>.js` and check: duration 12-15 s, a `cta` follow card in the last ~2 s that no caption overlaps (loops: gone 0.4 s before the seam), that the payoff is teased early and
    lands in the last 3 s, caption body <= 2-3 short lines,
    hook lines <= 13 characters, if it has a `tr` block its captions count matches.
 

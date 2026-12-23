@@ -28,6 +28,7 @@ All on-screen text and captions are in English.
 - Targets: "viewed vs swiped away" >= 70% kept watching, averageViewPercentage >= 80%. The swipe-away share is only in YouTube Studio (Etkileşim tab), not the API; if the owner shared numbers in topics.json `notes`, use them.
 - Judge reels only once they are at least 24 h old. Rank by: averageViewPercentage first (above 80% is great for Shorts; loops can pass 100%), then likes per view, then views.
 - Lean format, length, hook style and topic type toward the winners. Every run must also try ONE small change versus the last reel (a different hook style, length, colour mood or opening) and say in the report what it tried, so we learn what works.
+- Length test: once 10 reels with date >= 2026-12-24 are at least 48 h old, compare their median views and averageViewPercentage with the older reels and put the result in the report (see STYLE.md "15 seconds").
 - Mention the best and worst reel (with their retention once available) in the report.
 
 ## 3. Research
@@ -35,9 +36,9 @@ All on-screen text and captions are in English.
 - Every caption claim must be supported by a source, and the sources go in `post.sources`.
 
 ## 4. Write the episode
-- Read STYLE.md fully, and read `episodes/how-a-cut-stops-bleeding.js` and `episodes/how-a-vaccine-trains-you.js` as references.
+- Read STYLE.md fully, and read `episodes/the-germ-that-wont-die.js` as the reference (15 s, engine v2 actors, hits, series badge, follow card).
 - Write `episodes/<slug>.js`, following STYLE.md exactly: framing, caption length limits (body max 3 lines of 24 characters), pure `update(t)`, accuracy rules.
-- Make it visually rich: a clear main actor, 4 to 6 beats, camera moves, sfx cues on every visual hit, a counter or tags where they help, and a music mood arc.
+- Make it visually rich: a clear main actor, 2 to 3 beats in 12-15 s, camera moves, sfx cues on every visual hit, a counter or tags where they help, and a music mood arc.
 
 ## 5. Render and check
 - Run `python3 render.py episodes/<slug>.js --preview` and look at `out/<slug>/check.png`.
@@ -48,7 +49,7 @@ All on-screen text and captions are in English.
 - If the render fails, debug and retry, up to 3 attempts.
 
 ## 5b. Quality gate (required before any upload)
-- Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` for loops, or `--end <end.start>` for stories so the end card is not counted as a dead stretch). It measures motion in the first second, the 0 -> 1 s change,
+- Run `python3 qc.py out/<slug>/<slug>.mp4` (add `--loop` for loops). It measures motion in the first second, the 0 -> 1 s change,
   length, audio and the loop seam, and writes `qc_opening.png` / `qc_loop.png`.
 - Then ask the `reel-reviewer` agent (`.claude/agents/reel-reviewer.md`) to review the slug. If that agent type is not available,
   start a general-purpose agent and tell it to follow `.claude/agents/reel-reviewer.md` exactly.
@@ -106,6 +107,7 @@ GitHub Releases can't be created from cloud sessions, so videos live on the `vid
 - Topic ideas from comments: add good, specific requests to the FRONT of `topics.json` queue and mention them in the report.
 
 ## 8. Save state
+- If the reel had a `series` badge, add 1 to `topics.json` `series.next`.
 - In `topics.json`, remove `queue[0]` (string or object) and append to `done`: `{slug, title, date (today, Europe/Istanbul), format: "story" or "loop", youtube: "<video url or null>"}`.
 - If fewer than 7 topics remain in the queue, append 10 fresh topics in the "Viral levers" style of STYLE.md (things viewers feel themselves), specific, visual biology topics that don't duplicate anything done or queued, marking cycles with " (loop)".
 - Commit `episodes/<slug>.js` and `topics.json`, plus any engine.js / render.py / sfx.py fixes. Keep those backward compatible with older episodes.

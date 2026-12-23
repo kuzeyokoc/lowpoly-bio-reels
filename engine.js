@@ -1,9 +1,11 @@
 /* ================================================================
-   LOWPOLY BIO REEL ENGINE  v1
+   LOWPOLY BIO REEL ENGINE  v2
    - Renders at 360x640, shown/exported with hard pixel scaling (x3 = 1080x1920)
    - Episode = { meta, duration, loop, palette, hook, captions, cues, music,
                  setup(E), update(E, t) }  — update MUST be a pure function of t
    - Pixel-art bitmap font for all text (no web fonts)
+   - v2 look (on by default, EP.look = 'v1' turns it off): hard pixel shadows, contact shade, dark outline + lit rim on every
+     silhouette, glow on emissive parts, a living out-of-focus background, dithered colours, breathing cells
    ================================================================ */
 const W = 360, H = 640;
 
@@ -92,6 +94,66 @@ function wrapMarkup(str, cols) {
   return lines;
 }
 
+/* ---------- v2 look: shaders ---------- */
+const FX_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const FX_LIB = `
+  float bayer(vec2 p){ vec2 a = mod(floor(p), 4.0); vec2 b = mod(a, 2.0), c = floor(a / 2.0);
+    float lo = b.x * 2.0 + b.y * 3.0 - 4.0 * b.x * b.y, hi = c.x * 2.0 + c.y * 3.0 - 4.0 * c.x * c.y; return (4.0 * lo + hi + 0.5) / 16.0; }
+  vec3 toLin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+  vec3 toSrgb(vec3 c){ c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }`;
+/* background: palette gradient + a soft light behind the actor + big out-of-focus cells that drift (whole cycles per video, so loops stay seamless) */
+const FX_BG = `varying vec2 vUv; uniform vec3 bg1, bg2, acc; uniform float ph, asp; uniform vec2 par; uniform vec2 res;` + FX_LIB + `
+  float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+  void main(){
+    vec2 uv = (floor(vUv * res) + 0.5) / res;
+    vec3 c = mix(bg2, bg1, smoothstep(0.0, 1.0, uv.y));
+    vec2 q = (uv - vec2(0.5 , 0.62)) * vec2(asp, 1.0) + par * 0.012;
+    c += bg1 * 1.0 * exp(-dot(q, q) * 8.0) + 0.012;
+    vec3 cellc = mix(bg1 * 2.1 + 0.03, acc, 0.16);
+    for (int i = 0; i < 11; i++) { float f = float(i), d = 0.35 + 0.65 * h1(f + 3.0), r = 0.035 + 0.10 * h1(f + 9.0) * d;
+      vec2 p = vec2((h1(f + 1.0) - 0.5) * 0.75, h1(f + 5.0));
+      float k = 1.0 + floor(h1(f + 7.0) * 2.0), a = 6.28318 * (k * ph + h1(f));
+      p += vec2(cos(a) * 0.035, sin(a) * 0.045) - par * 0.03 * d;
+      p = vec2(mod(p.x + 0.45, 0.9) - 0.45, mod(p.y + 0.15, 1.3) - 0.15);
+      vec2 e = vec2((uv.x - 0.5) * asp, uv.y) - p; float wob = 1.0 + 0.10 * sin(atan(e.y, e.x) * 3.0 + a);
+      float l = length(e) / (r * wob);
+      float body = 1.0 - smoothstep(0.80, 1.02, l), rim = smoothstep(0.55, 0.88, l) * body;
+      c = mix(c, cellc, (0.22 * body + 0.30 * rim) * d * (0.45 + 0.55 * uv.y)); }
+    gl_FragColor = vec4(toLin(c), 1.0);
+  }`;
+/* glow source: bright AND colourful pixels (emissive parts), not plain white surfaces */
+const FX_GLOW = `varying vec2 vUv; uniform sampler2D tex; uniform vec2 px; void main(){ vec3 s = vec3(0.0);
+    for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) { vec3 c = min(texture2D(tex, vUv + (vec2(float(x), float(y)) - 0.5) * px * 2.0).rgb, 2.0);
+      float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = mx > 0.0 ? (mx - mn) / mx : 0.0; s += c * smoothstep(0.92, 1.7, mx) * smoothstep(0.3, 0.75, sat); }
+    gl_FragColor = vec4(s * 0.25, 1.0); }`;
+const FX_BLUR = `varying vec2 vUv; uniform sampler2D tex; uniform vec2 dir; void main(){ vec3 s = texture2D(tex, vUv).rgb * 0.227;
+    s += (texture2D(tex, vUv + dir).rgb + texture2D(tex, vUv - dir).rgb) * 0.1945; s += (texture2D(tex, vUv + dir * 2.0).rgb + texture2D(tex, vUv - dir * 2.0).rgb) * 0.1216;
+    s += (texture2D(tex, vUv + dir * 3.0).rgb + texture2D(tex, vUv - dir * 3.0).rgb) * 0.054; s += (texture2D(tex, vUv + dir * 4.0).rgb + texture2D(tex, vUv - dir * 4.0).rgb) * 0.0162;
+    gl_FragColor = vec4(s, 1.0); }`;
+const FX_POST = `varying vec2 vUv; uniform sampler2D tex, dep, glow; uniform vec2 px; uniform float near, far, focal, fx; uniform vec3 ink;` + FX_LIB + `
+  float Z(vec2 u){ float d = texture2D(dep, u).x; return near * far / (far - d * (far - near)); }
+  void main(){
+    vec3 c = texture2D(tex, vUv).rgb;
+    if (fx > 0.5) {
+      float z = Z(vUv), up = Z(vUv + vec2(0.0, px.y)), dn = Z(vUv - vec2(0.0, px.y)), rt = Z(vUv + vec2(px.x, 0.0)), lf = Z(vUv - vec2(px.x, 0.0));
+      float th = 0.018 * min(z, 30.0) + 0.02;
+      // contact shade: darker where something sits close in front
+      if (z < far * 0.6) { float occ = 0.0, r = clamp(0.16 * focal / z, 2.0, 16.0), a0 = bayer(gl_FragCoord.xy) * 6.28318;
+        for (int i = 0; i < 8; i++) { float a = a0 + float(i) * 2.39996, q = r * sqrt((float(i) + 0.7) / 8.0); float d = z - Z(vUv + vec2(cos(a), sin(a)) * q * px); occ += smoothstep(0.03, 0.12, d) * (1.0 - smoothstep(0.35, 0.9, d)); }
+        c *= 1.0 - 0.5 * smoothstep(0.1, 0.75, occ / 8.0); }
+      // lit rim on the side facing the light (up/right), shade on the other side
+      if (z < far * 0.6) { float far1 = max(up, rt) - z, far2 = max(dn, lf) - z; float flatv = min(abs(up + dn - 2.0 * z), abs(rt + lf - 2.0 * z));
+        if (far1 > th * 2.0) c = c * 1.45 + 0.035 * (0.3 + c); else if (far2 > th * 2.0) c *= 0.66; }
+      // dark outline just outside a nearer shape
+      float dv = max(max(0.0, (z - up) - 2.0 * abs(dn - z)), max(0.0, (z - dn) - 2.0 * abs(up - z))), dh = max(max(0.0, (z - rt) - 2.0 * abs(lf - z)), max(0.0, (z - lf) - 2.0 * abs(rt - z)));
+      if (max(dv, dh) > th) c = mix(c, ink, 0.82);
+      c += min(texture2D(glow, vUv).rgb * 0.6, 0.45);
+    }
+    c = toSrgb(c);
+    if (fx > 0.5) { c = mix(c, c * c * (3.0 - 2.0 * c), 0.28); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = max(vec3(0.0), mix(vec3(l), c, 1.10)); float n = 44.0; c = floor(c * n + bayer(gl_FragCoord.xy)) / n; }
+    gl_FragColor = vec4(c, 1.0);
+  }`;
+
 /* ---------- engine ---------- */
 async function startReel(EP) {
   const THREE = window.THREE;
@@ -123,6 +185,59 @@ async function startReel(EP) {
     const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d');
     const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, P.bg1); gr.addColorStop(1, P.bg2); g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.magFilter = THREE.NearestFilter; scene.background = tx;
+  }
+
+  /* ---------- v2 look: light rig, shadows, background, post effects ---------- */
+  const V2 = !((EP.__style || EP.look) === 'v1');
+  const TIME = { value: 0 };   // 0..1 over the video (seamless for loops)
+  let post = null;
+  if (V2) {
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;
+    sun.castShadow = true; sun.shadow.mapSize.set(640, 640); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; scene.add(sun.target);
+    hemi.groundColor.set(P.bg1).lerp(new THREE.Color(0x6a4a80), 0.35);
+    const back = new THREE.DirectionalLight(new THREE.Color(P.accent).lerp(new THREE.Color(0xffffff), 0.8), 1.3); back.position.set(-5, 3, -4); scene.add(back);
+    const rt = (w, h, o = {}) => { const r = new THREE.WebGLRenderTarget(w, h, Object.assign({ type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }, o)); return r; };
+    const lin = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
+    const col3 = (h) => { const c = new THREE.Color(); c.set(h); c.convertLinearToSRGB(); return new THREE.Vector3(c.r, c.g, c.b); };
+    const qs = new THREE.Scene(), qc = new THREE.Camera(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
+    const sm = (fs, u) => new THREE.ShaderMaterial({ vertexShader: FX_VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false });
+    const bgT = rt(W / 2, H / 2, { depthBuffer: false }), g1 = rt(W / 4, H / 4, lin), g2 = rt(W / 4, H / 4, lin);
+    const bgM = sm(FX_BG, { bg1: { value: col3(P.bg1) }, bg2: { value: col3(P.bg2) }, acc: { value: col3(P.accent) }, ph: TIME, asp: { value: W / H }, par: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2(W / 2, H / 2) } });
+    const glowM = sm(FX_GLOW, { tex: { value: null }, px: { value: new THREE.Vector2(1 / W, 1 / H) } }), blurM = sm(FX_BLUR, { tex: { value: null }, dir: { value: new THREE.Vector2() } });
+    const postM = sm(FX_POST, { tex: { value: null }, dep: { value: null }, glow: { value: g1.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, near: { value: camera.near }, far: { value: camera.far }, focal: { value: H / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) }, fx: { value: 1 }, ink: { value: new THREE.Color(P.bg2).multiplyScalar(0.5) } });
+    const pass = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); };
+    const stock = scene.background; let sceneT = null;
+    const sunDir = new THREE.Vector3(), ctr = new THREE.Vector3(), ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+    post = {
+      render(look) {
+        const w = glc.width, h = glc.height;
+        if (!sceneT || sceneT.width !== w) { sceneT = rt(w, h); sceneT.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); glowM.uniforms.px.value.set(1 / w, 1 / h); postM.uniforms.px.value.set(1 / w, 1 / h); postM.uniforms.focal.value = h / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); }
+        const flat = !!(camera.userData.stage && camera.userData.stage.visible);   // full-screen pixel art: leave it untouched
+        // see-through things cast no shadow; unlit and sprite materials never do
+        scene.traverseVisible(o => { if (!o.isMesh) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; const lit = m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial;
+          o.castShadow = o.userData.shadow !== false && lit && !(m.transparent && m.opacity < 0.85); o.receiveShadow = lit; });
+        // the shadow frustum follows the camera; snapped to shadow pixels so edges don't crawl
+        const dist = camera.position.distanceTo(look), ext = Math.min(14, dist * 0.42 + 0.8), base = sun.userData.dir || (sun.userData.dir = sun.position.clone());
+        sunDir.copy(base).normalize(); az.copy(sunDir); ax.crossVectors(UP, az).normalize(); ay.crossVectors(az, ax);
+        const q = 2 * ext / 640, sx = Math.round(look.dot(ax) / q) * q, sy = Math.round(look.dot(ay) / q) * q; ctr.set(0, 0, 0).addScaledVector(ax, sx).addScaledVector(ay, sy).addScaledVector(az, look.dot(az));
+        sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(sunDir, 20); const sc = sun.shadow.camera; sc.left = sc.bottom = -ext; sc.right = sc.top = ext; sc.near = 1; sc.far = 45; sc.updateProjectionMatrix();
+        if (scene.background === stock || scene.background === bgT.texture) { bgM.uniforms.par.value.set(camera.position.x, camera.position.y); pass(bgM, bgT); scene.background = bgT.texture; }
+        renderer.setRenderTarget(sceneT); renderer.render(scene, camera);
+        glowM.uniforms.tex.value = sceneT.texture; pass(glowM, g1);
+        for (let i = 1; i <= 2; i++) { blurM.uniforms.tex.value = g1.texture; blurM.uniforms.dir.value.set(i * 4 / W, 0); pass(blurM, g2); blurM.uniforms.tex.value = g2.texture; blurM.uniforms.dir.value.set(0, i * 4 / H); pass(blurM, g1); }
+        postM.uniforms.tex.value = sceneT.texture; postM.uniforms.dep.value = sceneT.depthTexture; postM.uniforms.fx.value = flat ? 0 : 1; pass(postM, null);
+        sun.position.copy(base);
+      },
+    };
+  }
+  /* breathing: soft bodies ripple a little (vertex shader, whole cycles per video) */
+  function breathe(m, amp, seed) {
+    if (!V2 || !(amp > 0)) return m;
+    m.onBeforeCompile = (sh) => { sh.uniforms.uPh = TIME; sh.uniforms.uCy = { value: Math.max(1, Math.round((EP.duration || 20) * 0.45)) };
+      sh.vertexShader = 'uniform float uPh, uCy;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        { vec3 q = normalize(position + 1e-5); float a = 6.28318 * uCy * uPh + ${(seed % 7).toFixed(2)};
+          transformed += position * ${amp.toFixed(4)} * (sin(a + q.x * 3.0 + q.y * 2.0) + 0.6 * sin(2.0 * a + q.y * 4.0 - q.z * 3.0)); }`); };
+    m.customProgramCacheKey = () => 'br' + amp.toFixed(4) + (seed % 7).toFixed(2); return m;
   }
 
   /* output canvas */
@@ -175,7 +290,7 @@ async function startReel(EP) {
     let geo = new THREE.IcosahedronGeometry(r, o.detail ?? 1);
     geo = lumpy(geo, o.lumpy ?? 0.1, o.seed ?? 1);
     geo = faceJitter(geo, color, o.jitter ?? 0.09, o.seed ?? 1);
-    const m = new THREE.Mesh(geo, mat(color, { vc: true, opacity: o.opacity, emissive: o.emissive, map: o.tex ? tex64(0xffffff, o.tex, o.seed ?? 1) : null }));
+    const m = new THREE.Mesh(geo, breathe(mat(color, { vc: true, opacity: o.opacity, emissive: o.emissive, map: o.tex ? tex64(0xffffff, o.tex, o.seed ?? 1) : null }), o.breathe ?? ((o.lumpy ?? 0.1) >= 0.05 ? 0.014 : 0), o.seed ?? 1));
     return m;
   }
   /* a cell = membrane blob + nucleus; ~100 tris */
@@ -358,7 +473,7 @@ async function startReel(EP) {
     if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
     const dist = 2, hh = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ww = hh * camera.aspect;
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), new THREE.MeshBasicMaterial({ map: tex, fog: false, depthTest: false, depthWrite: false, transparent: true }));
-    plane.position.set(0, 0, -dist); plane.renderOrder = 999; plane.visible = false;
+    plane.position.set(0, 0, -dist); plane.renderOrder = 999; plane.visible = false; camera.userData.stage = plane;
     if (!camera.parent) scene.add(camera); camera.add(plane);
     const put = (x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < PW && y < PH) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } };
     const P = {
@@ -399,19 +514,92 @@ async function startReel(EP) {
     const m = new THREE.Mesh(faceJitter(new THREE.TorusGeometry(r * 0.7, r * 0.38, 4, 7), color, 0.08, o.seed ?? 4), mat(color, { vc: true })); return m;
   }
 
+  /* ---------- v2 actors (every mesh <= 300 triangles) ---------- */
+  /* face(): one shared, expressive face for any cell or germ. parent looks along +z; r = body radius.
+     pose each frame: E.pose(face, {mood, to, k, look:[x,y], blink:0..1, talk:0..1}) - moods: happy, angry, scared, sad, dead, smug */
+  const MOODS = { happy: { tilt: -0.12, by: 0.10, eye: 1, curve: 0.55, open: 0.0, x: 0 }, angry: { tilt: 0.45, by: -0.02, eye: 0.92, curve: -0.45, open: 0.1, x: 0 }, scared: { tilt: -0.42, by: 0.17, eye: 1.28, curve: -0.25, open: 0.75, x: 0 },
+    sad: { tilt: -0.38, by: 0.06, eye: 0.95, curve: -0.55, open: 0, x: 0 }, dead: { tilt: 0, by: 0.05, eye: 1, curve: -0.3, open: 0, x: 1 }, smug: { tilt: 0.28, by: 0.02, eye: 0.85, curve: 0.65, open: 0.05, x: 0 } };
+  function face(parent, r = 1, o = {}) {
+    const g = new THREE.Group(), ink = o.ink ?? 0x1a0814, z = r * (o.z ?? 0.86); g.position.set((o.x ?? 0) * r, (o.y ?? 0.12) * r, 0); parent.add(g);
+    const bx = (w, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w * r, h * r, d * r), mat(c)); m.userData.shadow = false; return m; };
+    const eyes = [-1, 1].map((sd) => {
+      const e = new THREE.Group(); e.position.set(sd * r * 0.34, r * 0.14, z); g.add(e);
+      const w = blob(r * 0.23, 0xffffff, { lumpy: 0.02, jitter: 0.03, seed: 5 }); w.scale.z = 0.7; e.add(w);
+      const p = blob(r * 0.125, ink, { lumpy: 0.02, jitter: 0.02, seed: 6 }); e.add(p);
+      const hl = bx(0.05, 0.05, 0.03, 0xffffff); hl.material.emissive.setRGB(1, 1, 1); p.add(hl); hl.position.set(-r * 0.045, r * 0.05, r * 0.11);
+      const br = bx(0.42, 0.095, 0.1, o.brow ?? ink); e.add(br);
+      const xs = [1, -1].map((q) => { const b = bx(0.46, 0.11, 0.08, ink); b.rotation.z = q * Math.PI / 4; b.position.z = r * 0.12; e.add(b); return b; });
+      return { e, w, p, br, xs, sd };
+    });
+    const mouth = Array.from({ length: 5 }, (_, i) => { const b = bx(0.16, 0.105, 0.34, i === 2 && o.tongue ? o.tongue : ink); g.add(b); return b; });
+    g.userData = { r, z, eyes, mouth }; pose(g, { mood: o.mood ?? 'happy' }); return g;
+  }
+  function pose(g, o = {}) {
+    const { r, z, eyes, mouth } = g.userData, a = MOODS[o.mood ?? 'happy'], b = MOODS[o.to ?? o.mood ?? 'happy'], k = clamp(o.k ?? 0), m = (n) => lerp(a[n], b[n], k), lk = o.look || [0, 0], bl = clamp(o.blink ?? 0), op = Math.max(m('open'), o.talk ?? 0), X = m('x');
+    for (const { e, w, p, br, xs, sd } of eyes) {
+      const al = Math.max(0.001, 1 - X); w.scale.set(m('eye') * al, m('eye') * al * (1 - 0.88 * bl), 0.7 * al); p.scale.set(al, al * (1 - 0.88 * bl), al); p.position.set(lk[0] * r * 0.09, lk[1] * r * 0.09, r * 0.1);
+      w.visible = p.visible = al > 0.02; xs.forEach((q) => { q.visible = X > 0.02; q.scale.setScalar(Math.max(0.001, X)); });
+      br.position.set(0, r * (0.27 + m('by')), r * 0.12); br.rotation.z = -sd * -m('tilt'); br.visible = X < 0.6;
+    }
+    mouth.forEach((q, i) => { const u = (i - 2) / 2, c = m('curve'); q.position.set(u * r * 0.28, -r * 0.3 + r * 0.2 * c * (u * u - 0.5), z - r * 0.02 - r * 0.06 * u * u); q.rotation.z = u * c * 0.75; q.scale.y = 1 + op * 3.2 * (1 - 0.55 * u * u); });
+    return g;
+  }
+  /* virus: spiky ball. bacterium: capsule with waving tails (call b.userData.wave(t)). rbc: real dented red blood cell. immune: spiky white cell */
+  function virus(r = 1, color = 0xb04aff, o = {}) {
+    const g = new THREE.Group(), body = blob(r * 0.8, color, { seed: o.seed ?? 3, lumpy: 0.05, tex: 'dots', breathe: 0.01 }); g.add(body);
+    const st = faceJitter(new THREE.CylinderGeometry(r * 0.045, r * 0.07, r * 0.3, 4), o.stalk ?? color, 0.1, 2), kn = faceJitter(new THREE.IcosahedronGeometry(r * 0.13, 0), o.tip ?? 0xff5a8a, 0.1, 3), ms = mat(0, { vc: true }), mk = mat(0, { vc: true, emissive: 0x2a0616 }), n = o.n ?? 20;
+    for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996, d = new THREE.Vector3(q * Math.cos(a), y, q * Math.sin(a)); if (o.face && d.z > 0.62) continue;
+      const s1 = new THREE.Mesh(st, ms), k1 = new THREE.Mesh(kn, mk); s1.position.copy(d).multiplyScalar(r * 0.92); s1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); k1.position.copy(d).multiplyScalar(r * 1.1); g.add(s1); g.add(k1); }
+    g.userData.body = body; if (o.face) g.userData.face = face(g, r * 0.8, { mood: 'angry' }); return g;
+  }
+  function bacterium(r = 0.5, len = 1, color = 0x8ad03a, o = {}) {
+    const g = new THREE.Group(), geo = faceJitter(lumpy(new THREE.CapsuleGeometry(r, len, 3, 9), 0.03, o.seed ?? 4), color, 0.09, o.seed ?? 4); geo.rotateZ(Math.PI / 2);
+    const body = new THREE.Mesh(geo, breathe(mat(color, { vc: true, map: tex64(0xffffff, 'cell', o.seed ?? 4) }), 0.012, 2)); g.add(body);
+    const sg = faceJitter(new THREE.CylinderGeometry(r * 0.07, r * 0.09, r * 0.42, 4), o.tail ?? color, 0.1, 5), sm = mat(0, { vc: true }), tails = [-1, 0, 1].map((u) => Array.from({ length: 7 }, () => { const m = new THREE.Mesh(sg, sm); g.add(m); return m; }).map((m, i) => ({ m, i, u })));
+    g.userData = { body, wave(t) { for (const tl2 of tails) { let x = -len / 2 - r * 0.8, y = tl2[0].u * r * 0.45; for (const { m, i, u } of tl2) { const a = 0.55 * Math.sin(t * 9 - i * 0.9 + u * 1.7) * Math.min(1, 0.3 + i * 0.2), L = r * 0.38, nx = x - Math.cos(a) * L, ny = y + Math.sin(a) * L; m.position.set((x + nx) / 2, (y + ny) / 2, 0); m.rotation.z = Math.PI / 2 - a; x = nx; y = ny; } } } };
+    g.userData.wave(0); if (o.face) g.userData.face = face(g, r * 0.95, { mood: 'angry', x: len / 2 / (r * 0.95), y: 0.1, z: 0.88 }); return g;
+  }
+  function rbc(r = 1, color = 0xe0323f, o = {}) {
+    const P2 = [[0, 0.13], [0.3, 0.15], [0.62, 0.3], [0.88, 0.27], [1, 0], [0.88, -0.27], [0.62, -0.3], [0.3, -0.15], [0, -0.13]].map(([x, y]) => new THREE.Vector2(x * r, y * r));
+    const m = new THREE.Mesh(faceJitter(new THREE.LatheGeometry(P2.reverse(), 13), color, 0.07, o.seed ?? 4), breathe(mat(color, { vc: true, map: tex64(0xffffff, 'noise', 3) }), 0.01, o.seed ?? 4)); return m;
+  }
+  function immune(r = 1, color = 0x4aa8ff, o = {}) {
+    const g = new THREE.Group(), body = blob(r, color, { seed: o.seed ?? 8, lumpy: 0.07, tex: 'cell' }); g.add(body);
+    const geo = faceJitter(new THREE.ConeGeometry(r * 0.11, r * 0.34, 4), o.tip ?? 0xbfe6ff, 0.1, 4), m = mat(0, { vc: true }), n = o.n ?? 26;
+    for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996, d = new THREE.Vector3(q * Math.cos(a), y, q * Math.sin(a)); if (d.z > 0.55 && o.face !== false) continue;
+      const c = new THREE.Mesh(geo, m); c.position.copy(d).multiplyScalar(r * 1.1); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); g.add(c); }
+    g.userData.body = body; if (o.face !== false) g.userData.face = face(g, r, { mood: 'angry' }); return g;
+  }
+  /* burst: debris thrown out from a hit. b.play(t, at, [x,y,z], {speed, life, grav}) every frame (pure function of t; hidden outside its life) */
+  function burst(n = 24, color = 0xffd23f, o = {}) {
+    const sw = swarm(n, color, o.size ?? 0.08, o.shape ?? 'tet'), R = rng(o.seed ?? 21); if (o.glow !== false) sw.material.emissive.set(color).multiplyScalar(0.55); scene.add(sw);
+    const d = Array.from({ length: n }, () => { const u = R() * 2 - 1, a = R() * 6.283, q = Math.sqrt(1 - u * u); return [q * Math.cos(a), q * Math.sin(a), u * 0.6, 0.45 + 0.75 * R(), R() * 6]; });
+    return { mesh: sw, play(t, at, pos = [0, 0, 0], p = {}) { const life = p.life ?? 0.8, k = (t - at) / life, on = k > 0 && k < 1; sw.visible = on; if (!on) return; const e = 1 - Math.pow(1 - k, 2.6), sp = p.speed ?? 1.4;
+      d.forEach(([x, y, z, v, ph], i) => sw.set(i, pos[0] + x * v * sp * e, pos[1] + y * v * sp * e - (p.grav ?? 0.6) * k * k, (pos[2] ?? 0) + z * v * sp * e, 1.3 * (1 - k * k), t * 8 + ph)); sw.done(); } };
+  }
+  /* squash & stretch that keeps the volume: k > 0 tall, k < 0 flat */
+  const squash = (o, k, base = 1) => { const y = 1 + k, x = 1 / Math.sqrt(Math.max(0.2, y)); o.scale.set(base * x, base * y, base * x); };
+  /* eased keyframes: E.keys([[t, value or [values]], ...], t) */
+  const keys = (K, t) => { const f = (a, b, k) => Array.isArray(a) ? a.map((v, j) => lerp(v, b[j], k)) : lerp(a, b, k); if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) return f(K[i - 1][1], K[i][1], easeInOut(seg(t, K[i - 1][0], K[i][0]))); return K[K.length - 1][1]; };
+  /* fade window 0..1..0 */
+  const win = (t, a, b, f = 0.2) => sstep(a, a + f, t) * (1 - sstep(b - f, b, t));
+
   /* ---------- per-frame state ---------- */
-  let tags = [], counter = null, flash = null, shake = 0, extraHUD = [];
+  let tags = [], counter = null, flash = null, shake = 0, extraHUD = [], rings = [], zoomPunch = 0;
   const camPos = new THREE.Vector3(0, 0, 12), camLook = new THREE.Vector3();
   const v3 = new THREE.Vector3();
 
   const E = {
     THREE, scene, camera, renderer, W, H, P,
     clamp, lerp, sstep, seg, easeOut, easeIn, easeInOut, backOut, rng, noise1, hash, pulse,
-    tex64, blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, pixelArt, cellDive, pixelStage,
+    tex64, blob, cell, spikes, swarm, tube, disc, mat, faceJitter, lumpy, chromosome, chromoPose, divCell, divide, spring, face, pose, virus, bacterium, rbc, immune, burst, squash, keys, win, pixelArt, cellDive, pixelStage,
     lights: { hemi, sun },
     cam(x, y, z, lx = 0, ly = 0, lz = 0) { camPos.set(x, y, z); camLook.set(lx, ly, lz); },
     shake(a) { shake = Math.max(shake, a); },
     flash(color, a) { if (a > 0.001) flash = { color, a: clamp(a) }; },
+    /* one call for a full impact at time `at`: shake + light flash + camera punch-in + a pixel shock ring. at = when, o: {power, color, pos:[x,y,z] or object, ring:false} */
+    hit(t, at, o = {}) { const k = t - at, p = o.power ?? 1; if (k < 0 || k > 0.6) return; const d = Math.max(0, 1 - k / 0.32);
+      shake = Math.max(shake, 0.9 * p * d); if (k < 0.2) this.flash(o.color ?? '#ffffff', 0.32 * p * (1 - k / 0.2)); zoomPunch = Math.max(zoomPunch, 0.055 * p * d * d); if (o.pos && o.ring !== false) rings.push({ pos: o.pos, k: k / 0.6, color: o.color ?? '#ffffff', p }); },
     tag(text, obj, color = '#fff', dy = -18, sc = 2, alpha = 1) { if (alpha > 0.01) tags.push({ text: tl(text), obj, color, dy, sc, alpha }); },   // sc = text scale (2 default, 3 = big), alpha = fade 0..1
     counter(label, value, color = '#fff') { counter = { label: tl(label), value, color }; },
     hud(fn) { extraHUD.push(fn); },          // custom 2D drawing: fn(ctx, helpers)
@@ -478,6 +666,30 @@ async function startReel(EP) {
     }
     ctx.globalAlpha = 1;
   }
+  function drawRings() {   // shock rings: hard-pixel circles that grow and break up
+    for (const r of rings) {
+      const q = Array.isArray(r.pos) ? v3.set(r.pos[0], r.pos[1], r.pos[2] ?? 0) : r.pos.isVector3 ? v3.copy(r.pos) : r.pos.getWorldPosition(v3); q.project(camera); if (q.z > 1) continue;
+      const x = (q.x * .5 + .5) * W, y = (-q.y * .5 + .5) * H, R = lerp(14, 150 * r.p, easeOut(r.k)), n = 72; ctx.globalAlpha = 1 - r.k * r.k; ctx.fillStyle = r.color; const th = Math.max(2, Math.round(7 * (1 - r.k)));
+      for (let i = 0; i < n; i++) { if (hash(i * 7 + 3) < r.k * 0.9) continue; const a = i / n * Math.PI * 2; ctx.fillRect(Math.round((x + Math.cos(a) * R) / 2) * 2, Math.round((y + Math.sin(a) * R) / 2) * 2, th, th); }
+      ctx.globalAlpha = 1;
+    }
+  }
+  /* series badge: EP.series = {name:'BODY VILLAINS', n: 3}: small pill above the hook, on screen with the hook */
+  function drawSeries(t) {
+    const S = EP.series; if (!S || !hook) return; const e = hook.end ?? 3.2;
+    let a = 1 - sstep(e - 0.4, e, t); if (EP.loop && hook.wrapIn) a = Math.max(a, sstep(EP.duration - hook.wrapIn, EP.duration - 0.05, t)); if (a <= 0) return;
+    const s1 = tl(S.name) + ' ', s2 = '#' + S.n, w = textW(s1 + s2, 2) + 14, x = Math.round(W / 2 - w / 2), y = 62;
+    ctx.globalAlpha = a; ctx.fillStyle = P.accent; ctx.fillRect(x + 2, y, w - 4, 20); ctx.fillRect(x, y + 2, w, 16); drawSegs(ctx, [{ s: s1, c: '#0a0408' }, { s: s2, c: '#0a0408' }], x + 8, y + 3, 2, null); ctx.globalAlpha = 1;
+  }
+  /* follow card: EP.cta = {start, end, text:'NEXT: CAFFEINE', sub:'SUBSCRIBE'}: small box that slides up in the caption spot */
+  function drawCta(t) {
+    const c = EP.cta; if (!c) return; const en = c.end ?? EP.duration, k = backOut(seg(t, c.start, c.start + 0.28)), a = seg(t, c.start, c.start + 0.12) * (1 - seg(t, en - 0.25, en)); if (a <= 0) return;
+    const top = tl(c.text || ''), sub = tl(c.sub || 'SUBSCRIBE'), sc = textW(top, 3) > W - 60 ? 2 : 3, w = Math.max(textW(top, sc) + 24, textW(sub, 2) + 54), x = Math.round(W / 2 - w / 2), y = Math.round(440 + (1 - k) * 40), press = pulse(t, c.start + 0.75, 0.25);
+    ctx.globalAlpha = a; ctx.fillStyle = 'rgba(6,3,10,0.86)'; ctx.fillRect(x, y, w, 62); ctx.fillStyle = P.accent; ctx.fillRect(x, y, w, 3); ctx.fillRect(x, y + 59, w, 3);
+    drawText(ctx, top, W / 2, y + 10, sc, '#ffffff', 'center');
+    const bw = textW(sub, 2) + 22, bx = Math.round(W / 2 - bw / 2), by = y + 35 + Math.round(3 * press); ctx.fillStyle = press > 0.3 ? '#a01020' : '#e8202f'; ctx.fillRect(bx, by, bw, 20); drawText(ctx, sub, W / 2, by + 3, 2, '#ffffff', 'center', null);
+    ctx.globalAlpha = 1;
+  }
   function drawTags() {
     for (const tg of tags) {
       const p = tg.obj.isVector3 ? v3.copy(tg.obj) : tg.obj.getWorldPosition(v3); p.project(camera);
@@ -510,14 +722,14 @@ async function startReel(EP) {
     if (END.sub) { const ls = wrapMarkup(END.sub, 26); ls.forEach((ln, i) => { const w = ln.reduce((a, p) => a + p.s.length, 0) * 12 - 2; if (t > END.start + 0.7) drawSegs(ctx, ln.map(p => ({ s: p.s, c: p.h ? P.hl : P.text })), Math.round(W / 2 - w / 2), 280 + i * 18, 2, '#000'); }); }
     if (t > END.start + 1.2) {
       const blink = Math.floor(t * 3) % 2 ? P.text : P.accent;
-      drawText(ctx, (TEXT_LANG === 'tr' ? 'TAKİP ET' : 'FOLLOW FOR MORE'), W / 2, 372, 2, blink, 'center');
+      drawText(ctx, (END.follow ? tl(END.follow) : TEXT_LANG === 'tr' ? 'TAKİP ET' : 'FOLLOW FOR MORE'), W / 2, 372, 2, blink, 'center');
       if (EP.channel) drawText(ctx, EP.channel, W / 2, 394, 2, '#aaaaaa', 'center');
     }
   }
 
   /* ---------- frame ---------- */
   function seek(t) {
-    tags = []; counter = null; flash = null; shake = 0; extraHUD = [];
+    tags = []; counter = null; flash = null; shake = 0; extraHUD = []; rings = []; zoomPunch = 0;
     camPos.set(0, 0, 12); camLook.set(0, 0, 0);
     EP.update(E, LIMITED ? Math.floor(t * STEP + 1e-6) / STEP : t);
     if (LIMITED) outlineAll();
@@ -527,12 +739,20 @@ async function startReel(EP) {
     camera.position.copy(camPos);
     if (shake > 0) camera.position.add(new THREE.Vector3(noise1(t * 40, 1), noise1(t * 40, 2), 0).multiplyScalar(shake * 0.25));
     camera.lookAt(camLook);
-    renderer.render(scene, camera);
+    { const f = 40 * (1 - (camera.userData.stage && camera.userData.stage.visible ? 0 : zoomPunch)); if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } }
+    TIME.value = (t / EP.duration) % 1;
+    if (post) { camera.updateMatrixWorld(); post.render(camLook); } else renderer.render(scene, camera);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(glc, 0, 0, W, H);
     ctx.drawImage(vig, 0, 0);
-    if (flash) { ctx.globalAlpha = flash.a; ctx.fillStyle = flash.color; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    if (flash) {   // v2: a flash ADDS light (keeps the picture crisp) instead of laying a flat film over it
+      ctx.fillStyle = flash.color;
+      if (V2) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = flash.a; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = flash.a * flash.a * 0.5; }
+      else ctx.globalAlpha = flash.a;
+      ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    }
+    drawRings(t);
     for (const fn of extraHUD) fn(ctx, E);
-    drawTags(); drawCounter(); drawHook(t); drawCaption(t); drawEnd(t);
+    drawTags(); drawCounter(); drawHook(t); drawSeries(t); drawCaption(t); drawEnd(t); drawCta(t);
   }
 
   const D = EP.duration;

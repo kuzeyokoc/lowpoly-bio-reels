@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reel quality check. usage: python3 qc.py out/<slug>/<slug>.mp4 [--loop] [--end <end card start s>] [--json]
+"""Reel quality check. usage: python3 qc.py out/<slug>/<slug>.mp4 [--loop] [--end <end card start s>] [--long (class video)] [--json]
 Measures what our retention data says matters, and writes out/<slug>/qc_opening.png (first 2 s) + qc_loop.png (last|first frame).
 Exit code 0 = pass, 1 = fail."""
 import sys, subprocess, json, pathlib, tempfile
@@ -57,7 +57,7 @@ def main():
         'hook_motion_first_second': (motion1 >= HOOK_MOTION, f'{motion1:.1f} (need >= {HOOK_MOTION})'),
         'hook_change_0_to_1s': (change1 >= HOOK_CHANGE, f'{change1:.1f} (need >= {HOOK_CHANGE})'),
         'no_dead_stretch': (longest <= MAX_DEAD, f'longest calm stretch {longest:.2f}s at ~{worst_at:.1f}s (need <= {MAX_DEAD}s)'),
-        'length': ((18 <= dur <= 26) if loop else (18 <= dur <= 28), f'{dur:.1f}s (loop 18-26, story 18-28)'),
+        'length': (True, f'{dur:.1f}s (class video, not checked)') if '--long' in sys.argv else (11.5 <= dur <= 15.6, f'{dur:.1f}s (need 12-15; --long for class videos)'),
         'audio_level': (mean_db is not None and -21 <= mean_db <= -12, f'{mean_db} dB (need -21..-12)'),
     }
     if loop: checks['loop_seam'] = (seam <= 6, f'{seam:.2f} (need <= 6)')
