@@ -113,13 +113,16 @@
       "date": "2026-12-01",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=3rcLe2-GxCw"
+    },
+    {
+      "slug": "your-body-eats-its-dead-cells",
+      "title": "Your Body Eats Its Own Dead Cells",
+      "date": "2026-12-23",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=u0W61ECQ1YA"
     }
   ],
   "queue": [
-    {
-      "topic": "The cell that eats dead cells in your body",
-      "notes": "Macrophage as a hungry hero."
-    },
     "Brain freeze: why ice cream hurts your head",
     "How caffeine tricks your brain",
     "Why yawning is contagious",
