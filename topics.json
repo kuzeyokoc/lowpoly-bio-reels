@@ -120,10 +120,16 @@
       "date": "2026-12-23",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=u0W61ECQ1YA"
+    },
+    {
+      "slug": "why-you-get-brain-freeze",
+      "title": "Brain Freeze Isn't in Your Brain",
+      "date": "2026-12-23",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=DcslMhWeKDI"
     }
   ],
   "queue": [
-    "Brain freeze: why ice cream hurts your head",
     "How caffeine tricks your brain",
     "Why yawning is contagious",
     "How a tattoo stays in your skin",

@@ -493,7 +493,7 @@ async function startReel(EP) {
     ctx.fillStyle = `rgba(4,2,6,${0.78 * a})`; ctx.fillRect(0, 0, W, H);
     const pop = backOut(seg(t, END.start + 0.2, END.start + 0.6));
     let sc = 4; while (textW(END.word, sc) > W - 24 && sc > 2) sc--;
-    const s2 = Math.max(1, Math.round(sc * pop)); if (pop > 0) drawText(ctx, END.word, W / 2, 230 + (sc - s2) * 3, s2, P.accent, 'center');
+    const s2 = Math.max(1, Math.round(sc * pop)); if (t > END.start + 0.2 && pop > 0.05) drawText(ctx, END.word, W / 2, 230 + (sc - s2) * 3, s2, P.accent, 'center');
     if (END.sub) { const ls = wrapMarkup(END.sub, 26); ls.forEach((ln, i) => { const w = ln.reduce((a, p) => a + p.s.length, 0) * 12 - 2; if (t > END.start + 0.7) drawSegs(ctx, ln.map(p => ({ s: p.s, c: p.h ? P.hl : P.text })), Math.round(W / 2 - w / 2), 280 + i * 18, 2, '#000'); }); }
     if (t > END.start + 1.2) {
       const blink = Math.floor(t * 3) % 2 ? P.text : P.accent;
