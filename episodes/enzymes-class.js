@@ -25,7 +25,7 @@ const EPISODE = {
     [6.6, 'Enzymes are proteins that speed up chemical reactions.'],
     [10.8, 'Without them, digesting one meal could take weeks.'],
     [14.6, 'With them, it takes hours.'],
-    [18.4, 'Every enzyme has a special pocket, the active site.'],
+    [18.4, 'Every enzyme has a special hole, the active site.'],
     [22.6, 'Only one kind of molecule fits. That is the substrate.'],
     [26.8, 'The enzyme grips it and breaks it into products.'],
     [30.6, 'Then it lets go, unchanged, and grabs the next one.'],
@@ -70,12 +70,21 @@ const EPISODE = {
   setup(E) {
     const { scene, rng } = E, S = E.state, R = rng(11);
     S.enz = new E.THREE.Group(); scene.add(S.enz);
-    S.body = E.blob(0.9, 0x3aa0e0, { seed: 4, emissive: 0x06182a, tex: 'cell' }); S.enz.add(S.body);
+    { const TH = E.THREE, mk = (g, c) => new TH.Mesh(g, new TH.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.8, side: TH.DoubleSide }));
+      // enzyme = a sphere with a round HOLE cut in the top (the active site); dark inside so the hole reads
+      S.body = mk(new TH.SphereGeometry(0.9, 12, 8, 0, Math.PI * 2, 0.55, Math.PI - 0.55), 0x3aa0e0); S.enz.add(S.body);
+      S.inner = mk(new TH.SphereGeometry(0.84, 10, 7), 0x06121e); S.body.add(S.inner);
+      S.rim = mk(new TH.TorusGeometry(0.47, 0.05, 4, 12), 0x7fe0ff); S.rim.rotation.x = Math.PI / 2; S.rim.position.y = 0.77; S.body.add(S.rim);
+      S.hole = new TH.Object3D(); S.hole.position.set(0, 0.72, 0); S.body.add(S.hole);
+      // substrate = a round plug made of TWO halves that fill the hole together, then come apart as products
+      S.NS = 4; S.plA = []; S.plB = [];
+      for (let i = 0; i < S.NS; i++) { const a = mk(new TH.CylinderGeometry(0.42, 0.42, 0.3, 8, 1, false, 0, Math.PI), 0xffd23f), b = mk(new TH.CylinderGeometry(0.42, 0.42, 0.3, 8, 1, false, Math.PI, Math.PI), 0xff8a3f);
+        a.material.emissive.setRGB(0.25, 0.18, 0); b.material.emissive.setRGB(0.25, 0.08, 0); scene.add(a); scene.add(b); S.plA.push(a); S.plB.push(b); } }
     // the pocket: a dark dent at the top
-    S.pocket = E.blob(0.32, 0x081624, { seed: 6 }); S.pocket.position.set(0, 0.72, 0.25); S.pocket.scale.set(1.2, 0.8, 0.7); S.enz.add(S.pocket);
+
     // substrate = two halves that split into products
-    S.NS = 4; S.sa = E.swarm(S.NS, 0xffd23f, 0.2, 'oct'); S.sb = E.swarm(S.NS, 0xff8a3f, 0.2, 'oct'); scene.add(S.sa); scene.add(S.sb);
-    S.sa.material.emissive.setRGB(0.3, 0.22, 0); S.sb.material.emissive.setRGB(0.3, 0.1, 0);
+
+
     // background molecules drifting
     S.NM = 30; S.mol = E.swarm(S.NM, 0x5a7a9a, 0.06, 'oct'); scene.add(S.mol);
     S.mb = []; for (let i = 0; i < S.NM; i++) S.mb.push([(R() - 0.5) * 6, (R() - 0.5) * 9, -1.5 - R() * 2, R() * 6]);
@@ -100,33 +109,37 @@ const EPISODE = {
     S.enz.scale.setScalar(spring(seg(t, 4.0, 5.0)) * (1 - shrinkInCh6));
     S.body.scale.set(1 + 0.35 * den * Math.sin(t * 7), 1 - 0.3 * den * Math.sin(t * 5 + 1), 1 + 0.2 * den);
     S.body.rotation.z = den * 0.6 * Math.sin(t * 3);
-    S.pocket.scale.set(1.2 * (1 - 0.8 * den), 0.8 * (1 - 0.8 * den), 0.7);
+    S.rim.visible = den < 0.5; S.enz.rotation.x = 0.55;
     if (t > 66.8 && t < 68.4) E.shake(0.25);
     E.flash('#ff5a3a', 0.25 * Math.max(0, 1 - Math.abs(t - 67.2) / 0.2));
     S.body.material.color.setRGB(lerp(0.23, 0.85, den), lerp(0.63, 0.35, den), lerp(0.88, 0.25, den));
 
     // ---------- substrates: a reaction loop. each cycle: fly in, dock, split, products fly out ----------
     // chapter 1 (6..17): slow drifting, no enzyme work. chapter 2+ : cycles. chapter 4 denatured: bounce off.
+    S.enz.updateMatrixWorld(true); const H = S.hole.getWorldPosition(new E.THREE.Vector3());
+    const sc = S.enz.scale.x;
+    let grip = 0;
     const cyc = (t0, T, i) => { const u = ((t - t0) / T - i / S.NS); return u - Math.floor(u); };
     for (let i = 0; i < S.NS; i++) {
-      let ax = 0, ay = 0, bx = 0, by = 0, on = 0;
-      const top = 0.95; // docking point above the pocket
+      let x = 0, y = 0, z = 0.4, sep = 0, on = 0, spin = t * 0.8 + i, half = 0;
       if (t > 22 && t < 94) {
         const T = t < 36 ? 12 : 8, u = cyc(22, T, i), side = i % 2 ? 1 : -1;
-        on = t < 36 || i < 2 ? 1 : 0;   // during graphs keep only two moving so it stays calm
-        if (u < 0.35) { const k = easeOut(u / 0.35); ax = lerp(side * 2.6, 0, k); ay = lerp(2.4, top, k); bx = ax + 0.36; by = ay; }
-        else if (u < 0.55) { ax = -0.18 + 0.02 * Math.sin(t * 30); ay = top; bx = 0.18; by = top; }
-        else { const k = easeInOut((u - 0.55) / 0.45); ax = lerp(-0.2, -2.8, k); ay = lerp(top, 2.6 + side * 0.3, k); bx = lerp(0.2, 2.8, k); by = lerp(top, 2.2, k); }
-        if (den > 0.5 && u < 0.6) { const k = (u - 0.25) / 0.35; if (k > 0) { ax = lerp(0, side * 2.6, k); ay = lerp(top + 0.2, 2.8, k); bx = ax + 0.36; by = ay; } }
-        if (t > 94 - 1) on *= 1 - seg(t, 93, 94);
-      } else if (t > 6) {   // chapter 1: substrates float around the enzyme
-        const a = t * 0.4 + i * 1.57; ax = Math.cos(a) * 1.8; ay = Math.sin(a) * 1.6 + 0.3; bx = ax + 0.36; by = ay; on = spring(seg(t, 6 + i * 0.3, 7 + i * 0.3)) * (1 - seg(t, 21, 22));
+        on = (t < 36 || i < 2) ? 1 : 0;
+        if (u < 0.35) { const k = easeOut(u / 0.35); x = lerp(side * 2.4, H.x, k); y = lerp(2.8, H.y, k); z = lerp(0.6, H.z, k); spin = (1 - k) * 4; }
+        else if (u < 0.6) { x = H.x; y = H.y; z = H.z; spin = 0; grip = Math.max(grip, Math.sin(Math.PI * (u - 0.35) / 0.25)); if (u > 0.5) sep = 0.08 * Math.sin(t * 40); }
+        else { const k = easeInOut((u - 0.6) / 0.4); x = H.x; y = lerp(H.y, H.y + 1.6, k); z = H.z; sep = lerp(0.05, 2.4, k); spin = 0; half = k * 2; }
+        if (den > 0.5 && u < 0.6) { const k = clamp((u - 0.25) / 0.35); x = lerp(H.x, side * 2.6, k); y = lerp(H.y + 0.3, 3.0, k); spin = t * 3; grip = 0; sep = 0; }
+        on *= 1 - seg(t, 93, 94);
+      } else if (t > 6) {
+        const a = t * 0.4 + i * 1.57; x = Math.cos(a) * 1.9; y = Math.sin(a) * 1.6 + 0.6; on = spring(seg(t, 6 + i * 0.3, 7 + i * 0.3)) * (1 - seg(t, 21, 22));
       }
-      S.sa.set(i, ax, ay, 0.45, on, t + i); S.sb.set(i, bx, by, 0.45, on, -t + i);
+      const A = S.plA[i], B = S.plB[i];
+      for (const [m, d] of [[A, 1], [B, -1]]) { m.visible = on > 0.01; m.scale.setScalar(Math.max(0.001, on * sc)); m.position.set(x + d * sep, y, z); m.rotation.set(0.55 + spin * 0.3, spin, d * half); }
     }
-    S.sa.done(); S.sb.done();
-    if (t > 18.4 && t < 35.6 && t > 0) E.tag('ACTIVE SITE', S.pocket, '#5cd0ff', -60);
-    if (t > 23 && t < 30) E.tag('SUBSTRATE', new E.THREE.Vector3(-1.4, 2.0, 0.4), '#ffd23f', -14);
+    S.body.scale.y *= 1 - 0.07 * grip; S.body.scale.x *= 1 + 0.05 * grip;   // induced fit: the enzyme squeezes the substrate
+    if (t > 24 && t < 35.6 && grip > 0.3) E.tag('FITS!', S.hole, '#5cffb0', -70);
+    if (t > 18.4 && t < 35.6 && t > 0) E.tag('ACTIVE SITE (HOLE)', S.hole, '#5cd0ff', -110);
+    if (t > 23 && t < 30) E.tag('SUBSTRATE', new E.THREE.Vector3(-1.6, 2.4, 0.4), '#ffd23f', -14);
     if (t > 28.5 && t < 35.6) E.tag('PRODUCTS', new E.THREE.Vector3(1.9, 2.1, 0.4), '#ff8a3f', -14);
     if (t > 7 && t < 17.6) E.tag('ENZYME (PROTEIN)', S.body, '#5cd0ff', 70);
     if (t > 26 && t < 35.6) E.counter('REACTIONS', String(Math.floor((t - 26) * (t < 31 ? 1 : 30))), '#ffd23f');
