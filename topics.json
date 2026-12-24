@@ -138,10 +138,16 @@
       "date": "2026-12-24",
       "format": "story",
       "youtube": "https://www.youtube.com/watch?v=PbYTpviYN5w"
+    },
+    {
+      "slug": "how-caffeine-tricks-your-brain",
+      "title": "Coffee Is Lying to Your Brain",
+      "date": "2026-12-24",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=0PUHU1k0bqU"
     }
   ],
   "queue": [
-    "How caffeine tricks your brain",
     "Why yawning is contagious",
     "How a tattoo stays in your skin",
     "Why onions make you cry",
