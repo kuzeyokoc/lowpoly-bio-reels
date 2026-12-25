@@ -152,10 +152,16 @@
       "date": "2026-12-25",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=5bDdvMgqqqg"
+    },
+    {
+      "slug": "how-a-tattoo-stays-in-your-skin",
+      "title": "Your Body Ate Your Tattoo",
+      "date": "2026-12-25",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=k8jd71WRktc"
     }
   ],
   "queue": [
-    "How a tattoo stays in your skin",
     "Why onions make you cry",
     "How your liver breaks down alcohol",
     "What a hiccup really is (loop)",
