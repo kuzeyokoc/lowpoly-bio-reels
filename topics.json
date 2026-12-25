@@ -145,10 +145,16 @@
       "date": "2026-12-24",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=0PUHU1k0bqU"
+    },
+    {
+      "slug": "why-yawning-is-contagious",
+      "title": "Try Not to Yawn. You Will Lose.",
+      "date": "2026-12-25",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=5bDdvMgqqqg"
     }
   ],
   "queue": [
-    "Why yawning is contagious",
     "How a tattoo stays in your skin",
     "Why onions make you cry",
     "How your liver breaks down alcohol",
