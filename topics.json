@@ -2,7 +2,7 @@
   "channel": "",
   "series": {
     "name": "BODY VILLAINS",
-    "next": 2
+    "next": 3
   },
   "done": [
     {
@@ -159,10 +159,16 @@
       "date": "2026-12-25",
       "format": "story",
       "youtube": "https://www.youtube.com/watch?v=k8jd71WRktc"
+    },
+    {
+      "slug": "why-onions-make-you-cry",
+      "title": "This Onion Is Attacking Your Eyes",
+      "date": "2026-12-26",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=_Ig-EMlU1eE"
     }
   ],
   "queue": [
-    "Why onions make you cry",
     "How your liver breaks down alcohol",
     "What a hiccup really is (loop)",
     "How a scar forms",
