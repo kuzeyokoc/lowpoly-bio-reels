@@ -2,7 +2,7 @@
   "channel": "",
   "series": {
     "name": "BODY VILLAINS",
-    "next": 3
+    "next": 4
   },
   "done": [
     {
@@ -166,10 +166,16 @@
       "date": "2026-12-26",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=_Ig-EMlU1eE"
+    },
+    {
+      "slug": "how-your-liver-breaks-down-alcohol",
+      "title": "Your Liver Turns Alcohol Into Poison",
+      "date": "2026-12-26",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=9NLUlS_-txY"
     }
   ],
   "queue": [
-    "How your liver breaks down alcohol",
     "What a hiccup really is (loop)",
     "How a scar forms",
     "Why your muscles are sore the day after the gym",
