@@ -180,10 +180,16 @@
       "date": "2026-12-27",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=bPcV1oyBs8o"
+    },
+    {
+      "slug": "how-a-scar-forms",
+      "title": "Your Scar Is a Rush Job",
+      "date": "2026-12-27",
+      "format": "story",
+      "youtube": null
     }
   ],
   "queue": [
-    "How a scar forms",
     "Why your muscles are sore the day after the gym",
     "What happens in your body when you hold your breath",
     "Why antibiotics kill bacteria but not you",
