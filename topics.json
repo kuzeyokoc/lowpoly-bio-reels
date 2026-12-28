@@ -187,10 +187,16 @@
       "date": "2026-12-27",
       "format": "story",
       "youtube": null
+    },
+    {
+      "slug": "why-your-muscles-get-sore",
+      "title": "Your Workout Rips Your Muscles",
+      "date": "2026-12-28",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=RajOwY-eYMo"
     }
   ],
   "queue": [
-    "Why your muscles are sore the day after the gym",
     "What happens in your body when you hold your breath",
     "Why antibiotics kill bacteria but not you",
     "How your lungs swap oxygen for CO2 (loop)",
