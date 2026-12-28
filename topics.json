@@ -194,10 +194,16 @@
       "date": "2026-12-28",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=RajOwY-eYMo"
+    },
+    {
+      "slug": "what-happens-when-you-hold-your-breath",
+      "title": "Hold Your Breath. This Gas Will Win.",
+      "date": "2026-12-28",
+      "format": "loop",
+      "youtube": null
     }
   ],
   "queue": [
-    "What happens in your body when you hold your breath",
     "Why antibiotics kill bacteria but not you",
     "How your lungs swap oxygen for CO2 (loop)",
     "Autophagy: your cells eat themselves",
