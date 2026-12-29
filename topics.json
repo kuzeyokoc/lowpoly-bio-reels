@@ -2,7 +2,7 @@
   "channel": "",
   "series": {
     "name": "BODY VILLAINS",
-    "next": 4
+    "next": 5
   },
   "done": [
     {
@@ -201,10 +201,16 @@
       "date": "2026-12-28",
       "format": "loop",
       "youtube": null
+    },
+    {
+      "slug": "why-antibiotics-kill-germs-not-you",
+      "title": "This Pill Pops Germs. Why Not You?",
+      "date": "2026-12-29",
+      "format": "story",
+      "youtube": null
     }
   ],
   "queue": [
-    "Why antibiotics kill bacteria but not you",
     "How your lungs swap oxygen for CO2 (loop)",
     "Autophagy: your cells eat themselves",
     "Photosynthesis inside a chloroplast (loop)",
