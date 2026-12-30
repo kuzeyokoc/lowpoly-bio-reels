@@ -215,10 +215,16 @@
       "date": "2026-12-30",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=qTGOMg1Ijik"
+    },
+    {
+      "slug": "your-cells-eat-themselves",
+      "title": "Your Cells Eat Themselves When Hungry",
+      "date": "2026-12-30",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=DRzJhYk-mT0"
     }
   ],
   "queue": [
-    "Autophagy: your cells eat themselves",
     "Photosynthesis inside a chloroplast (loop)",
     "How muscles contract: myosin walking on actin (loop)",
     "How a fever helps fight infection",
