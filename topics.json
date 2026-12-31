@@ -229,10 +229,16 @@
       "date": "2026-12-31",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=_nevFUo6jY0"
+    },
+    {
+      "slug": "tiny-arms-move-your-body",
+      "title": "Why Dead Bodies Go Stiff",
+      "date": "2026-12-31",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=KNSobzCYJAY"
     }
   ],
   "queue": [
-    "How muscles contract: myosin walking on actin (loop)",
     "How a fever helps fight infection",
     "How your stomach digests a bite of food",
     "How insulin unlocks your cells",
