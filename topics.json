@@ -222,10 +222,16 @@
       "date": "2026-12-30",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=DRzJhYk-mT0"
+    },
+    {
+      "slug": "you-breathe-plant-waste",
+      "title": "You Are Breathing Plant Waste",
+      "date": "2026-12-31",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=_nevFUo6jY0"
     }
   ],
   "queue": [
-    "Photosynthesis inside a chloroplast (loop)",
     "How muscles contract: myosin walking on actin (loop)",
     "How a fever helps fight infection",
     "How your stomach digests a bite of food",
