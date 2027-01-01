@@ -243,10 +243,16 @@
       "date": "2027-01-01",
       "format": "story",
       "youtube": "https://www.youtube.com/watch?v=xE1DbHj_Uyo"
+    },
+    {
+      "slug": "why-your-stomach-doesnt-eat-you",
+      "title": "Your Stomach Melts Meat. Why Not You?",
+      "date": "2027-01-01",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=hZbWGdQcxuA"
     }
   ],
   "queue": [
-    "How your stomach digests a bite of food",
     "How insulin unlocks your cells",
     "Allergies: when the immune system overreacts",
     "How a bone heals after a fracture",
