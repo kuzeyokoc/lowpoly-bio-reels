@@ -2,7 +2,7 @@
   "channel": "",
   "series": {
     "name": "BODY VILLAINS",
-    "next": 5
+    "next": 6
   },
   "done": [
     {
@@ -236,10 +236,16 @@
       "date": "2026-12-31",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=KNSobzCYJAY"
+    },
+    {
+      "slug": "why-a-fever-makes-you-freeze",
+      "title": "Why Your Fever Makes You Freeze",
+      "date": "2027-01-01",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=xE1DbHj_Uyo"
     }
   ],
   "queue": [
-    "How a fever helps fight infection",
     "How your stomach digests a bite of food",
     "How insulin unlocks your cells",
     "Allergies: when the immune system overreacts",
