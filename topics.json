@@ -250,10 +250,16 @@
       "date": "2027-01-01",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=hZbWGdQcxuA"
+    },
+    {
+      "slug": "your-cells-hide-sugar-doors",
+      "title": "Your Cells Hide Secret Sugar Doors",
+      "date": "2027-01-02",
+      "format": "loop",
+      "youtube": "https://www.youtube.com/watch?v=x__S0u67vo4"
     }
   ],
   "queue": [
-    "How insulin unlocks your cells",
     "Allergies: when the immune system overreacts",
     "How a bone heals after a fracture",
     "How sperm meets egg: fertilization",
