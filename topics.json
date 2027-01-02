@@ -2,7 +2,7 @@
   "channel": "",
   "series": {
     "name": "BODY VILLAINS",
-    "next": 6
+    "next": 7
   },
   "done": [
     {
@@ -257,10 +257,16 @@
       "date": "2027-01-02",
       "format": "loop",
       "youtube": "https://www.youtube.com/watch?v=x__S0u67vo4"
+    },
+    {
+      "slug": "why-pollen-makes-you-sneeze",
+      "title": "Your Pollen Sneeze Is a Mistake",
+      "date": "2027-01-02",
+      "format": "story",
+      "youtube": "https://www.youtube.com/watch?v=RFv4tHbsb60"
     }
   ],
   "queue": [
-    "Allergies: when the immune system overreacts",
     "How a bone heals after a fracture",
     "How sperm meets egg: fertilization",
     "How DNA gets copied (loop)",
